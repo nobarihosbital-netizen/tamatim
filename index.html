@@ -1854,7 +1854,7 @@ function previewDoc(name,title,sub,head,rows,totals,widths,who,xls,style){
   '</div>'+
   '<div class="pdbar"><div class="mini" style="text-align:center;padding:6px 10px 0;color:#4b5563">على الآيفون: اختار «حفظ في الملفات» ثم «استبدال» عشان يتحدّث نفس الملف.</div><button class="xl" onclick="pdfXlsRun()">⬇️ حفظ إكسل</button><button id="pdSave" onclick="doPrint()">🖨️ حفظ / مشاركة PDF</button><button class="sec" onclick="closeDoc()">إغلاق</button></div>';
  const d=document.getElementById('printDoc');
- d.innerHTML='<div class="pdtop"><span>نسخة '+esc(V)+'</span><button onclick="checkUpdate()">↻ تحديث</button></div>'+'<div class="pdscale" id="pdscale"><div class="pdwrap" id="pdwrap">'+h+'</div></div>';
+ d.innerHTML='<div class="pdscale" id="pdscale"><div class="pdwrap" id="pdwrap">'+h+'</div></div>';
  d.classList.add('on');d.scrollTop=0;
  fitPd();
  requestAnimationFrame(()=>{fitPd();requestAnimationFrame(fitPd);});
