@@ -213,6 +213,9 @@ table.st tr:active td{background:#e8f2ec}
 #pdwrap .pd table{width:100%;margin:0;table-layout:auto;font-size:10.5px}
 #pdwrap .pd th,#pdwrap .pd td{padding:6px 3px;font-size:10.5px;white-space:nowrap}
 #pdwrap .pd td.wrap,#pdwrap .pd th.wrap{white-space:normal;word-break:break-word}
+.dayline{font-size:11.5px;font-weight:700;color:#0f3d24;background:#eef5ef;border:1px solid #d9e7dc;border-radius:9px;margin:8px 10px 0;padding:5px 10px;text-align:center;letter-spacing:.2px}
+#pBal .dayline{margin:6px 8px 0;padding:4px 8px;font-size:11px}
+.pd2day{margin:6px 26px 0;font-size:11px;font-weight:700;color:#0f3d24;background:#eef5ef;border:1px solid #d9e7dc;border-radius:8px;padding:4px 8px;text-align:center}
 #pdfStage .pd table{table-layout:auto!important;font-size:10.5px!important}
 #pdfStage .pd th,#pdfStage .pd td{padding:6px 3px!important;font-size:10.5px!important;white-space:nowrap;word-break:normal!important;word-wrap:normal!important}
 #pdfStage .pd td.wrap,#pdfStage .pd th.wrap{white-space:normal!important;word-break:break-word!important}
@@ -268,7 +271,7 @@ table.st tr:active td{background:#e8f2ec}
 </head>
 <body>
 <div class="hd">
-  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 54</i></span></div>
+  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 55</i></span></div>
   <div style="display:flex;gap:6px;align-items:center"><button id="btnReload" title="تحديث">🔄</button><button id="btnMenu">☰ القائمة</button></div>
 </div>
 
@@ -1061,7 +1064,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 //# sourceMappingURL=jspdf.umd.min.js.map
 </script>
 <script>
-const LS='tamatim_v1', V='54';
+const LS='tamatim_v1', V='55';
 let hadLS=false, S=load(), editing=null, curStmt=null, kindFilter='', stmtView='table', editingExp=null, editingEid=null, curBal=null, editingMoney=null, editingArd=null;
 
 function norm(o){if(!o||!o.moves)return null;o.kinds=o.kinds&&o.kinds.length?o.kinds:['دبل','دبابة'];o.srcs=o.srcs||[];o.parties=o.parties||[];o.moves=o.moves||[];o.seq=o.seq||(o.moves.length+1);o.landCost=o.landCost||{};o.expenses=o.expenses||[];o.eid=o.eid||[];o.money=o.money||[];o.landPay=o.landPay||[];return o;}
@@ -1083,6 +1086,24 @@ function idbGet(){return idbOpen().then(db=>new Promise((res,rej)=>{try{const tx
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
 function num(x){if(x===null||x===undefined||x==='')return 0;if(typeof x==='number')return isFinite(x)?x:0;const s=String(x).replace(/[^\d.\-]/g,'');return s?parseFloat(s)||0:0;}
 function money(n){n=Math.round((+n||0)*100)/100;return n.toLocaleString('en-US',{maximumFractionDigits:2});}
+function dayName(dd){
+ const ar=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+ let d=new Date();
+ if(dd){const p=String(dd).split('-');if(p.length===3)d=new Date(+p[0],+p[1]-1,+p[2]);}
+ return ar[d.getDay()];
+}
+function dayLine(dd){
+ const d=dd||today();const p=String(d).split('-');
+ const iso=p.length===3?d:today();const q=iso.split('-');
+ return dayName(iso)+' '+q[2]+'/'+q[1]+'/'+q[0];
+}
+function injectDayLines(){
+ document.querySelectorAll('.page').forEach(pg=>{
+  let el=pg.querySelector('.dayline');
+  if(!el){el=document.createElement('div');el.className='dayline';pg.insertBefore(el,pg.firstChild);}
+  el.textContent=dayLine();
+ });
+}
 function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function isoOf(d){if(!d)return '';if(typeof d==='string'){const m=d.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return m[1]+'-'+m[2]+'-'+m[3];return '';}if(d instanceof Date&&!isNaN(d))return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');return '';}
 function shortD(d){const p=(d||'').split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:(d||'');}
@@ -1110,7 +1131,7 @@ function movesOf(pid){return S.moves.filter(m=>m.p===pid).sort(cmpMv);}
 function ensureParty(name){name=(name||'').trim().replace(/\s+/g,' ');if(!name)return null;let p=S.parties.find(x=>x.name.trim()===name);if(!p){p={id:uid(),name:name,ex:false};S.parties.push(p);}return p;}
 function moneyCls(n){return n>0?'pos':(n<0?'neg':'zero');}
 
-function renderAll(){renderHome();renderDay();renderBal();renderBalOld();renderArd();renderCust();fillSelects();renderStmt();renderKinds();renderLand();}
+function renderAll(){injectDayLines();renderHome();renderDay();renderBal();renderBalOld();renderArd();renderCust();fillSelects();renderStmt();renderKinds();renderLand();}
 
 function dayVal(){const i=document.getElementById('dayPick');return (i&&i.value)?i.value:today();}
 function dayRows(dd){
@@ -1465,6 +1486,7 @@ function previewDoc(name,title,sub,head,rows,totals,widths,who,xls,style){
  const whoTxt=who||(sub?String(sub).replace(/\s*—\s*من.*$/,'').replace(/\s*—\s*\d+ حركة$/,'').trim():'');
  const h='<div class="pd">'+
   '<div class="pd2band"><div><div class="nm">محاسب محمد سيد عبدالسلام 01111408856</div><div class="sub">إدارة الحاج عيد ابو جبل</div></div></div>'+
+  '<div class="pd2day">'+esc(dayLine())+'</div>'+
   '<div class="pd2ttl">'+esc(tt)+'</div>'+
   (whoTxt?'<div class="pd2who">'+esc(whoTxt)+'</div>':'')+
   '<div class="pd2per">'+esc(rngLong())+'</div>'+
@@ -1599,7 +1621,7 @@ function pdfBalances(){
  (S.money||[]).forEach(e=>{if(!inRng(e.date))return;if(pickName.bal&&(e.name||'').trim()!==pickName.bal)return;if(e.type==='sub')tSub+=(+e.amount||0);else tAdd+=(+e.amount||0);});
  previewDoc(rngTitle('الأرصدة'),'⚖️ الأرصدة',rows.length+' حركة',['اليوم','اسم العميل','بوسطه ليد عيد','فلوس واصلة من عيد','ملحوظة','الرصيد'],rows,[['بوسطه ليد عيد',money(tAdd)],['فلوس واصلة من عيد',money(tSub)],['الصافي',money(tAdd-tSub)]],['12%','20%','15%','15%','22%','16%'],(pickName.bal||'كل العملاء'),exportBal,'rows');
 }
-function xlsHead(title){return [['محاسب محمد سيد عبدالسلام 01111408856'],['إدارة الحاج عيد ابو جبل'],[],[title+(rngLabel()?' — '+rngLabel():'')],[]];}
+function xlsHead(title){return [['محاسب محمد سيد عبدالسلام 01111408856'],['إدارة الحاج عيد ابو جبل'],[dayLine()],[title+(rngLabel()?' — '+rngLabel():'')],[]];}
 function exportLand(){
  const land=curLand();const mv=S.moves.filter(m=>m.src===land);
  const sales=mv.reduce((a,m)=>a+(+m.cost||0),0);
