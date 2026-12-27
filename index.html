@@ -113,7 +113,7 @@ td.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </head>
 <body>
 <div class="hd">
-  <div class="t2"><b>محاسب محمد سيد عبدالسلام</b><span>01111408856</span><span>إدارة الحاج عيد ابو جبل <i class="v" id="ver">5</i></span></div>
+  <div class="t2"><b>محاسب محمد سيد عبدالسلام</b><span>01111408856</span><span>إدارة الحاج عيد ابو جبل <i class="v" id="ver">6</i></span></div>
   <div style="display:flex;gap:6px;align-items:center"><button id="btnReload" title="تحديث">🔄</button><button id="btnMenu">☰ القائمة</button></div>
 </div>
 
@@ -191,7 +191,7 @@ td.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   <div id="balListWrap">
     <div class="sech"><span>أرصدة العملاء</span><span class="mini" id="bHint"></span></div>
     <div class="list" id="bCust"></div>
-    <div style="padding:8px 10px 0"><button class="btn" id="btnNewMoney">+ حركة (بوسطه / فلوس واصلة)</button></div>
+    <div style="padding:8px 10px 0"><button class="btn2" onclick="askRange(pdfBalances)">🖨️ حفظ PDF</button><button class="btn2" onclick="askRange(exportBal)">⬇️ حفظ إكسل</button><button class="btn" id="btnNewMoney">+ حركة (بوسطه / فلوس واصلة)</button></div>
   </div>
   <div id="balDetailWrap" style="display:none">
     <div class="card" style="padding:9px 12px;display:flex;justify-content:space-between;align-items:center">
@@ -201,8 +201,8 @@ td.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     <div class="card" id="dTotals" style="padding:0"></div>
     <div id="bLedger"></div>
     <div style="padding:8px 10px 0">
-      <button class="btn2" onclick="askRange(pdfBalances)">🖨️ معاينة PDF</button>
-      <button class="btn2" onclick="askRange(exportBal)">⬇️ تصدير إكسل</button>
+      <button class="btn2" onclick="askRange(pdfBalances)">🖨️ حفظ PDF</button>
+      <button class="btn2" onclick="askRange(exportBal)">⬇️ حفظ إكسل</button>
       <button class="btn" id="btnNewMoney2">+ حركة للعميل ده</button>
     </div>
   </div>
@@ -223,7 +223,7 @@ td.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   </div>
   <div class="sech"><span>مصروفات الأرض</span><span class="mini" id="expTotal"></span></div>
   <div class="list" id="expList"></div>
-  <div style="padding:0 10px"><button class="btn2" id="btnNewExp">+ مصروف</button><button class="btn2" onclick="askRange(pdfLand)">🖨️ معاينة PDF</button></div>
+  <div style="padding:0 10px"><button class="btn2" id="btnNewExp">+ مصروف</button><button class="btn2" onclick="askRange(pdfLand)">🖨️ حفظ PDF</button><button class="btn2" onclick="askRange(exportLand)">⬇️ حفظ إكسل</button></div>
   <div style="height:10px"></div>
 </div>
 
@@ -257,7 +257,7 @@ td.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   </div>
   <div class="sech"><span>دفعات الأرض</span><span class="mini" id="aCount"></span></div>
   <div id="ardTable"></div>
-  <div style="padding:8px 10px 0"><button class="btn" id="btnNewArd">+ دفعة على الأرض</button><button class="btn2" onclick="askRange(pdfArd)">🖨️ معاينة PDF</button></div>
+  <div style="padding:8px 10px 0"><button class="btn" id="btnNewArd">+ دفعة على الأرض</button><button class="btn2" onclick="askRange(pdfArd)">🖨️ حفظ PDF</button><button class="btn2" onclick="askRange(exportArd)">⬇️ حفظ إكسل</button></div>
   <div class="sech"><span>إجمالي كل الأراضي</span></div>
   <div class="card" id="ardTotals" style="padding:0"></div>
   <div style="height:10px"></div>
@@ -390,7 +390,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 
 </script>
 <script>
-const LS='tamatim_v1', V='5';
+const LS='tamatim_v1', V='6';
 let hadLS=false, S=load(), editing=null, curStmt=null, kindFilter='', stmtView='table', editingExp=null, editingEid=null, curBal=null, editingMoney=null, editingArd=null;
 
 function norm(o){if(!o||!o.moves)return null;o.kinds=o.kinds&&o.kinds.length?o.kinds:['دبل','دبابة'];o.srcs=o.srcs||[];o.parties=o.parties||[];o.moves=o.moves||[];o.seq=o.seq||(o.moves.length+1);o.landCost=o.landCost||{};o.expenses=o.expenses||[];o.eid=o.eid||[];o.money=o.money||[];o.landPay=o.landPay||[];return o;}
@@ -507,7 +507,7 @@ function renderStmt(){
   h+='<tr onclick="editMove(\''+m.id+'\')"><td>'+shortD(m.d)+'</td><td class="cut">'+esc(m.note||'')+'</td><td class="cut">'+esc(m.src||'')+'</td><td class="cut">'+esc(m.kind||'')+'</td><td>'+(m.qty||'')+'</td><td>'+money(m.cost)+'</td><td>'+(m.paid?money(m.paid):'')+(m.pd?'<div style="font-size:8.5px;color:#7b8794;font-weight:400">'+shortD(m.pd)+'</div>':'')+'</td><td class="'+moneyCls(r.rb)+'" style="font-weight:700">'+money(r.rb)+'</td></tr>';});
  h+='</tbody></table></div>';}
  h+='<div style="padding:0 10px"><button class="btn2" onclick="openAdd(\''+p.id+'\')">+ حركة للعميل ده</button>';
- h+='<button class="btn2" onclick="askRange(()=>pdfStatement(\''+p.id+'\'))">🖨️ معاينة PDF</button>';
+ h+='<button class="btn2" onclick="askRange(()=>pdfStatement(\''+p.id+'\'))">🖨️ حفظ PDF</button>';
  h+='<button class="btn2" onclick="askRange(()=>exportStmt(\''+p.id+'\'))">⬇️ تصدير كشف الإكسل</button>';
  h+='<button class="btn2" onclick="renameParty(\''+p.id+'\')">✏️ تعديل اسم العميل</button>';
  h+='<button class="btn2" onclick="toggleEx(\''+p.id+'\')">'+(p.ex?'✅ احسبه في الصافي':'🚫 استبعده من الصافي')+'</button></div>';
@@ -674,6 +674,33 @@ function pdfBalances(){
    rows.push([e.date?shortD(e.date):'',r.name,money(e.amount),(e.type==='sub'?'فلوس واصلة من عيد':'بوسطه ليد عيد'),e.note||'',money(run)]);});
   tot+=r.bal;});
  previewDoc(rngTitle('الأرصدة'),'الأرصدة',rngTitle('كل العملاء')+' — '+rows.length+' حركة',['اليوم','اسم العميل','بوسطه','النوع','ملحوظة','الرصيد'],rows,[['إجمالي الأرصدة',money(tot)]]);
+}
+function xlsHead(title){return [['محاسب محمد سيد عبدالسلام'],['01111408856'],['إدارة الحاج عيد ابو جبل'],[],[title+(rngLabel()?' — '+rngLabel():'')],[]];}
+function exportLand(){
+ const land=curLand();const mv=S.moves.filter(m=>m.src===land);
+ const sales=mv.reduce((a,m)=>a+(+m.cost||0),0);
+ const exps=(S.expenses||[]).filter(e=>e.land===land);
+ const expT=exps.reduce((a,e)=>a+(+e.amount||0),0);
+ const lc=(S.landCost||{})[land]||0;
+ const wb=XLSX.utils.book_new();
+ const rows=xlsHead('تصفية الارض - '+land);
+ rows.push(['المبيعات',sales],['المصروفات',expT],['تكلفة الأرض',lc],['الصافي',sales-expT-lc],[]);
+ rows.push(['اليوم','اسم المصروف','المبلغ']);
+ exps.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).forEach(e=>{if(!inRng(e.date))return;rows.push([e.date?shortD(e.date):'',e.name,+e.amount||0]);});
+ const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:16},{wch:24},{wch:14}];
+ setNum(ws,[1]);XLSX.utils.book_append_sheet(wb,ws,'تصفية الارض');
+ XLSX.writeFile(wb,'تصفية الارض - '+land+'.xlsx');
+}
+function exportArd(){
+ const land=document.getElementById('ardSel').value;const st=ardStats(land);
+ const wb=XLSX.utils.book_new();
+ const rows=xlsHead('الأراضي - '+land);
+ rows.push(['قيمة الأرض',st.val],['المدفوع',st.paid],['المتبقي',st.left],[]);
+ rows.push(['اليوم','اسم الارض','بوسطه','اسم','من بوسطه','ملحوظة']);
+ st.pays.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).forEach(x=>{if(!inRng(x.date))return;rows.push([x.date?shortD(x.date):'',land,+x.amount||0,x.name||'',x.from||'',x.note||'']);});
+ const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:12},{wch:14},{wch:12},{wch:18},{wch:18},{wch:20}];
+ setNum(ws,[2]);XLSX.utils.book_append_sheet(wb,ws,'الأراضي');
+ XLSX.writeFile(wb,'الأراضي - '+land+'.xlsx');
 }
 function pdfLand(){
  const land=curLand();const mv=S.moves.filter(m=>m.src===land);
