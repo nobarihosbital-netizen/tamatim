@@ -271,7 +271,7 @@ table.st tr:active td{background:#e8f2ec}
 </head>
 <body>
 <div class="hd">
-  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 66</i></span></div>
+  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 67</i></span></div>
   <div style="display:flex;gap:6px;align-items:center"><button id="btnReload" title="تحديث">🔄</button><button id="btnMenu">☰ القائمة</button></div>
 </div>
 
@@ -1131,7 +1131,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
  */function n(e){return e>=65&&e<=90||95===e||e>=97&&e<=122||e>=192&&e<=214||e>=216&&e<=246||e>=248&&e<=767||e>=880&&e<=893||e>=895&&e<=8191||e>=8204&&e<=8205||e>=8304&&e<=8591||e>=11264&&e<=12271||e>=12289&&e<=55295||e>=63744&&e<=64975||e>=65008&&e<=65533||e>=65536&&e<=983039}Object.defineProperty(r,"__esModule",{value:!0}),r.NC_NAME_START_CHAR="A-Z_a-z\xc0-\xd6\xd8-\xf6\xf8-\u02ff\u0370-\u037d\u037f-\u1fff\u200c-\u200d\u2070-\u218f\u2c00-\u2fef\u3001-\ud7ff\uf900-\ufdcf\ufdf0-\ufffd\ud800\udc00-\udb7f\udfff",r.NC_NAME_CHAR="-"+r.NC_NAME_START_CHAR+".0-9\xb7\u0300-\u036f\u203f-\u2040",r.NC_NAME_START_CHAR_RE=new RegExp("^["+r.NC_NAME_START_CHAR+"]$","u"),r.NC_NAME_CHAR_RE=new RegExp("^["+r.NC_NAME_CHAR+"]$","u"),r.NC_NAME_RE=new RegExp("^["+r.NC_NAME_START_CHAR+"]["+r.NC_NAME_CHAR+"]*$","u"),r.isNCNameStartChar=n,r.isNCNameChar=function(e){return n(e)||45===e||46===e||e>=48&&e<=57||183===e||e>=768&&e<=879||e>=8255&&e<=8256}},{}]},{},[15])(15)}));
 //# sourceMappingURL=exceljs.min.js.map</script>
 <script>
-const LS='tamatim_v1', V='66';
+const LS='tamatim_v1', V='67';
 let hadLS=false, S=load(), editing=null, curStmt=null, kindFilter='', stmtView='table', editingExp=null, editingEid=null, curBal=null, editingMoney=null, editingArd=null;
 
 function norm(o){if(!o||!o.moves)return null;o.kinds=o.kinds&&o.kinds.length?o.kinds:['دبل','دبابة'];o.srcs=o.srcs||[];o.parties=o.parties||[];o.moves=o.moves||[];o.seq=o.seq||(o.moves.length+1);o.landCost=o.landCost||{};o.expenses=o.expenses||[];o.eid=o.eid||[];o.money=o.money||[];o.landPay=o.landPay||[];return o;}
@@ -1932,7 +1932,7 @@ async function saveFixed(kind,blob){
  try{
   const file=new File([blob],name,{type:blob.type||'application/octet-stream'});
   if(navigator.canShare&&navigator.canShare({files:[file]})){
-   await navigator.share({files:[file],title:name});
+   await navigator.share({files:[file]});
    toast('اختار «حفظ في الملفات» ثم «استبدال»');
    return true;
   }
@@ -1963,7 +1963,7 @@ function saveWorkbook(wb,name){
   window.__lastXlsx={name:name,size:blob.size};
   const file=new File([blob],name,{type:blob.type});
   if(navigator.canShare&&navigator.canShare({files:[file]})){
-   navigator.share({files:[file],title:name}).then(()=>toast('اختار «حفظ في الملفات»')).catch(()=>dlBlob(blob,name));
+   navigator.share({files:[file]}).then(()=>toast('اختار «حفظ في الملفات»')).catch(()=>dlBlob(blob,name));
    return;
   }
   dlBlob(blob,name);
@@ -1978,7 +1978,7 @@ async function doPrint(){
  window.__lastPdf={name:nm,size:blob.size};
  const file=new File([blob],nm,{type:'application/pdf'});
  if(navigator.canShare&&navigator.canShare({files:[file]})){
-  try{await navigator.share({files:[file],title:nm});toast('اختار «حفظ في الملفات»');return;}
+  try{await navigator.share({files:[file]});toast('اختار «حفظ في الملفات» ثم «استبدال»');return;}
   catch(e){if(e&&e.name==='AbortError')return;}
  }
  const url=URL.createObjectURL(blob);
