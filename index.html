@@ -412,50 +412,48 @@ function exportWB(kind,pid){
 }
 function exportStmt(pid){exportWB('stmt',pid);}
 
+function parseWorkbook(wb){
+ const shName=wb.SheetNames.includes('العملاء')?'العملاء':wb.SheetNames[0];
+ const aoa=XLSX.utils.sheet_to_json(wb.Sheets[shName],{header:1,raw:true,defval:''});
+ let hi=-1,map={};
+ for(let i=0;i<Math.min(aoa.length,12);i++){const r=aoa[i].map(x=>String(x||'').trim());if(r.includes('اسم العميل')&&(r.includes('التكلفة')||r.includes('الإجمالي'))){hi=i;r.forEach((c,j)=>{map[c]=j;});break;}}
+ if(hi<0)throw new Error('مفيش صف عناوين فيه «اسم العميل» و«التكلفة»');
+ const col=(...names)=>{for(const n of names)if(map[n]!==undefined)return map[n];return -1;};
+ const cD=col('التاريخ'),cP=col('اسم العميل'),cN=col('ملحوظة'),cK=col('نوع الحمولة'),cQ=col('العدد'),cC=col('التكلفة','الإجمالي'),cPa=col('بوسطه','البوسطه'),cPd=col('تاريخ بوسطه','تاريخ البوسطه'),cO=col('الصادر'),cS=col('الارض','من'),cPlus=col('+');
+ const parties=[],moves=[];let seq=1;const pIndex={};
+ for(let i=hi+1;i<aoa.length;i++){
+  const r=aoa[i];if(!r)continue;
+  const nm=String(r[cP]||'').trim().replace(/\s+/g,' ');if(!nm)continue;
+  let kk='',qq='';
+  if(cK>=0&&String(r[cK]||'').trim()){const k=parseKind(r[cK],cQ>=0?r[cQ]:'');kk=k.kind;qq=k.qty;}
+  else if(cPlus>=0){const k=parseKind(r[cPlus],'');kk=k.kind;qq=k.qty;}
+  const cost=cC>=0?num(r[cC]):0, paid=cPa>=0?num(r[cPa]):0;
+  if(!kk&&!cost&&!paid&&!String(r[cN]||'').trim())continue;
+  if(!pIndex[nm]){pIndex[nm]={id:uid(),name:nm,ex:false};parties.push(pIndex[nm]);}
+  moves.push({id:uid(),seq:seq++,p:pIndex[nm].id,d:parseDate(cD>=0?r[cD]:''),out:cO>=0?String(r[cO]||''):'',note:cN>=0?String(r[cN]||''):'',kind:kk,qty:qq,cost:cost,paid:paid,pd:cPd>=0?(parseDate(r[cPd])||String(r[cPd]||'')):'',src:cS>=0?String(r[cS]||'').trim():''});
+ }
+ if(!moves.length)throw new Error('مفيش حركات في الملف');
+ const kinds=['دبل','دبابة'];moves.forEach(m=>{if(m.kind&&!kinds.includes(m.kind))kinds.push(m.kind);});
+ const srcs=[];moves.forEach(m=>{if(m.src&&!srcs.includes(m.src))srcs.push(m.src);});
+ const sn=wb.SheetNames.find(n=>n.trim()==='صافي');
+ if(sn){const na=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:''});const names=[];
+  for(let i=1;i<na.length;i++){const row=na[i]||[];const v=String(row[0]||'').trim();const val=row[1];
+   if(v&&val!==''&&val!==null&&val!==undefined&&isFinite(num(val)))names.push(v.replace(/\s+/g,' '));}
+  if(names.length){const set=new Set(names);parties.forEach(p=>{p.ex=!set.has(p.name);});}}
+ return {v:1,parties:parties,moves:moves,kinds:kinds,srcs:srcs,seq:seq};
+}
 function doImport(file){
  const rd=new FileReader();
  rd.onload=()=>{
   try{
-   let parsed=null;
-   const isJson=/\.(json|txt)$/i.test(file.name);
-   if(isJson){
+   if(/\.(json|txt)$/i.test(file.name)){
     const o=JSON.parse(rd.result);
     if(!o||!o.moves)throw new Error('الملف مش نسخة احتياطية صحيحة');
-    parsed=o;
+    applyImport(o);
    }else{
     const wb=XLSX.read(new Uint8Array(rd.result),{type:'array',cellDates:true});
-    const shName=wb.SheetNames.includes('العملاء')?'العملاء':wb.SheetNames[0];
-    const aoa=XLSX.utils.sheet_to_json(wb.Sheets[shName],{header:1,raw:true,defval:''});
-    let hi=-1,map={};
-    for(let i=0;i<Math.min(aoa.length,12);i++){const r=aoa[i].map(x=>String(x||'').trim());if(r.includes('اسم العميل')&&(r.includes('التكلفة')||r.includes('الإجمالي'))){hi=i;
-      r.forEach((c,j)=>{map[c]=j;});break;}}
-    if(hi<0)throw new Error('مفيش صف عناوين فيه «اسم العميل» و«التكلفة»');
-    const col=(...names)=>{for(const n of names)if(map[n]!==undefined)return map[n];return -1;};
-    const cD=col('التاريخ'),cP=col('اسم العميل'),cN=col('ملحوظة'),cK=col('نوع الحمولة'),cQ=col('العدد'),cC=col('التكلفة','الإجمالي'),cPa=col('بوسطه','البوسطه'),cPd=col('تاريخ بوسطه','تاريخ البوسطه'),cO=col('الصادر'),cS=col('الارض','من'),cPlus=col('+');
-    const parties=[],moves=[];let seq=1;
-    const pIndex={};
-    for(let i=hi+1;i<aoa.length;i++){
-     const r=aoa[i];if(!r)continue;
-     const nm=String(r[cP]||'').trim();if(!nm)continue;
-     let kk='',qq='';
-     if(cK>=0&&String(r[cK]||'').trim()){const k=parseKind(r[cK],cQ>=0?r[cQ]:'');kk=k.kind;qq=k.qty;}
-     else if(cPlus>=0){const k=parseKind(r[cPlus],'');kk=k.kind;qq=k.qty;}
-     const cost=cC>=0?num(r[cC]):0, paid=cPa>=0?num(r[cPa]):0;
-     if(!kk&&!cost&&!paid&&!String(r[cN]||'').trim())continue;
-     if(!pIndex[nm]){pIndex[nm]={id:uid(),name:nm,ex:false};parties.push(pIndex[nm]);}
-     moves.push({id:uid(),seq:seq++,p:pIndex[nm].id,d:parseDate(cD>=0?r[cD]:''),out:cO>=0?String(r[cO]||''):'',note:cN>=0?String(r[cN]||''):'',kind:kk,qty:qq,cost:cost,paid:paid,pd:cPd>=0?parseDate(r[cPd])||String(r[cPd]||''):'',src:cS>=0?String(r[cS]||'').trim():''});
-    }
-    if(!moves.length)throw new Error('مفيش حركات في الملف');
-    const kinds=['دبل','دبابة'];moves.forEach(m=>{if(m.kind&&!kinds.includes(m.kind))kinds.push(m.kind);});
-    const srcs=[];moves.forEach(m=>{if(m.src&&!srcs.includes(m.src))srcs.push(m.src);});
-    const hasNet=wb.SheetNames.some(n=>n.trim()==='صافي');
-    if(hasNet){const sn=wb.SheetNames.find(n=>n.trim()==='صافي');const na=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:''});
-     const names=[];for(let i=1;i<na.length;i++){const v=String((na[i]||[])[0]||'').trim();if(v&&isFinite(num((na[i]||[])[1]))&&String((na[i]||[])[1])!=='')names.push(v.replace(/\s+/g,' '));}
-     if(names.length){const set=new Set(names.map(x=>x.replace(/\s+/g,' ')));parties.forEach(p=>{p.ex=!set.has(p.name.replace(/\s+/g,' '));});}
-    }
-    parsed={v:1,parties:parties,moves:moves,kinds:kinds,srcs:srcs,seq:seq};
+    applyImport(parseWorkbook(wb));
    }
-   applyImport(parsed);
   }catch(e){alert('الاستيراد ما تمش: '+e.message);}
  };
  if(/\.(json|txt)$/i.test(file.name))rd.readAsText(file);else rd.readAsArrayBuffer(file);
