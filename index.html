@@ -188,6 +188,7 @@ td.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   <div class="hr"></div>
   <button class="btn2" id="mExport">⬇️ تصدير إكسل</button>
   <button class="btn2" id="mImport">⬆️ استيراد من إكسل</button>
+  <button class="btn2" id="mFileBk">⬇️ نسخة احتياطية (ملف على التليفون)</button>
   <button class="btn2" id="mBackup">🗄️ نسخة احتياطية نصية</button>
   <button class="btn2" id="mKinds">🚚 أنواع الحمولة</button>
   <button class="btn2" id="mClose">إغلاق</button>
@@ -252,9 +253,22 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 const LS='tamatim_v1', V='1';
 let S=load(), editing=null, curStmt=null, kindFilter='', stmtView='table', editingExp=null;
 
-function load(){try{const r=localStorage.getItem(LS);if(r){const o=JSON.parse(r);o.kinds=o.kinds&&o.kinds.length?o.kinds:['دبل','دبابة'];o.srcs=o.srcs||[];o.parties=o.parties||[];o.moves=o.moves||[];o.seq=o.seq||(o.moves.length+1);o.landCost=o.landCost||{};o.expenses=o.expenses||[];return o;}}catch(e){}
- return {v:1,parties:[],moves:[],kinds:['دبل','دبابة'],srcs:[],seq:1,landCost:{},expenses:[]};}
-function save(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){alert('مش قادر يحفظ على التليفون: '+e.message);}}
+function norm(o){if(!o||!o.moves)return null;o.kinds=o.kinds&&o.kinds.length?o.kinds:['دبل','دبابة'];o.srcs=o.srcs||[];o.parties=o.parties||[];o.moves=o.moves||[];o.seq=o.seq||(o.moves.length+1);o.landCost=o.landCost||{};o.expenses=o.expenses||[];return o;}
+function emptyState(){return {v:1,parties:[],moves:[],kinds:['دبل','دبابة'],srcs:[],seq:1,landCost:{},expenses:[]};}
+function load(){
+ for(const k of ['tamatim_v1','tamatim_v1_bak','tamatim','tamatim_v2']){
+  try{const r=localStorage.getItem(k);if(r){const o=norm(JSON.parse(r));if(o&&o.moves.length)return o;}}catch(e){}
+ }
+ return emptyState();
+}
+function save(){
+ const j=JSON.stringify(S);
+ try{localStorage.setItem(LS,j);localStorage.setItem(LS+'_bak',j);}catch(e){alert('مش قادر يحفظ على التليفون: '+e.message);}
+ idbSet(j);
+}
+function idbOpen(){return new Promise((res,rej)=>{try{const r=indexedDB.open('tamatim_db',1);r.onupgradeneeded=()=>{try{r.result.createObjectStore('kv');}catch(e){}};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);}catch(e){rej(e);}});}
+function idbSet(v){try{idbOpen().then(db=>{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(v,'state');}).catch(()=>{});}catch(e){}}
+function idbGet(){return idbOpen().then(db=>new Promise((res,rej)=>{try{const tx=db.transaction('kv','readonly');const q=tx.objectStore('kv').get('state');q.onsuccess=()=>res(q.result||null);q.onerror=()=>rej(q.error);}catch(e){rej(e);}})).catch(()=>null);}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
 function num(x){if(x===null||x===undefined||x==='')return 0;if(typeof x==='number')return isFinite(x)?x:0;const s=String(x).replace(/[^\d.\-]/g,'');return s?parseFloat(s)||0:0;}
 function money(n){n=Math.round((+n||0)*100)/100;return n.toLocaleString('en-US',{maximumFractionDigits:2});}
@@ -282,7 +296,11 @@ function renderHome(){
  document.getElementById('homeHint').textContent=S.moves.length?('آخر حركة '+shortD(S.moves.map(m=>m.d).sort().pop())):'';
  const hl=document.getElementById('homeList'), ho=document.getElementById('homeOther');
  hl.innerHTML='';ho.innerHTML='';
- if(!S.moves.length){hl.innerHTML='<div class="empty">مفيش بيانات لسه.<br>من «☰ القائمة» اعمل «استيراد من إكسل» واختار ملف حساباتك.</div>';}
+ if(!S.moves.length){hl.innerHTML='<div class="empty" style="padding:16px 12px">'+
+  '<div style="font-size:14.5px;font-weight:700;color:#14532d;margin-bottom:6px">ابدأ باستيراد ملف حساباتك</div>'+
+  '<div style="margin-bottom:12px">اضغط الزرار واختار ملف «اساسي.xlsx» من تليفونك. الاستيراد مرة واحدة بس، وبعدها البيانات بتتحفظ على التليفون.</div>'+
+  '<button class="btn" onclick="document.getElementById(\'fileIn\').click()">📥 استيراد ملف الإكسل</button>'+
+  '<button class="btn2" onclick="openBk()">استرجاع نسخة احتياطية نصية</button></div>';}
  const sorted=act.slice().sort((a,b)=>netOf(b.id)-netOf(a.id));
  sorted.forEach(p=>{const n=netOf(p.id);const c=S.moves.filter(m=>m.p===p.id).length;if(!c)return;
   const el=document.createElement('div');el.className='row';el.onclick=()=>openStmt(p.id);
@@ -523,6 +541,17 @@ function applyImport(o){
  setTimeout(()=>alert('تم استيراد '+S.moves.length+' حركة.\nصافي الحسابات: '+money(tot)),200);
 }
 
+function fileBackup(){
+ try{
+  const j=JSON.stringify(S);
+  const blob=new Blob([j],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='نسخة حسابات الطماطم.json';
+  document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);
+ }catch(e){alert('مش قادر ينزّل الملف: '+e.message);}
+}
 function openBk(){document.getElementById('bkText').value=JSON.stringify(S);show('shBk');}
 function restoreBk(){try{const o=JSON.parse(document.getElementById('bkText').value);if(!o.moves)throw new Error('نص غير صحيح');applyImport(o);hide('shBk');}catch(e){alert('النص مش نسخة صحيحة: '+e.message);}}
 function renderKinds(){
@@ -539,7 +568,7 @@ function renderBal(){
  const box=document.getElementById('balList');
  const ps=S.parties.filter(p=>S.moves.some(m=>m.p===p.id)&&(!q||p.name.indexOf(q)>=0)).sort((a,b)=>netOf(b.id)-netOf(a.id));
  box.innerHTML='';
- if(!ps.length){box.innerHTML='<div class="empty">مفيش حسابات'+(q?' بالاسم ده':'')+'.</div>';}
+ if(!ps.length){box.innerHTML=q?'<div class="empty">مفيش حسابات بالاسم ده.</div>':'<div class="empty" style="padding:16px 12px">مفيش حسابات لسه.<br><button class="btn" style="margin-top:10px" onclick="document.getElementById(\'fileIn\').click()">📥 استيراد ملف الإكسل</button></div>';}
  ps.forEach(p=>{const n=netOf(p.id);const el=document.createElement('div');el.className='row';el.onclick=()=>openStmt(p.id);
   el.innerHTML='<div><div class="nm">'+esc(p.name)+(p.ex?' <span class="badge g">خارج الصافي</span>':'')+'</div></div><div class="am '+moneyCls(n)+'">'+money(n)+'</div>';
   box.appendChild(el);});
@@ -607,6 +636,7 @@ function init(){
  document.getElementById('mClose').onclick=()=>hide('shMenu');
  document.getElementById('mExport').onclick=()=>{hide('shMenu');exportWB('all');};
  document.getElementById('mImport').onclick=()=>{hide('shMenu');document.getElementById('fileIn').click();};
+ document.getElementById('mFileBk').onclick=()=>{hide('shMenu');fileBackup();};
  document.getElementById('mBackup').onclick=()=>{hide('shMenu');openBk();};
  document.getElementById('mKinds').onclick=()=>{hide('shMenu');renderKinds();show('shKinds');};
  document.getElementById('bkClose').onclick=()=>hide('shBk');
@@ -632,6 +662,9 @@ function init(){
  document.getElementById('fKind').onchange=e=>{if(e.target.value==='__new'){const v=prompt('اسم نوع الحمولة الجديد:');if(v&&v.trim()){if(!S.kinds.includes(v.trim()))S.kinds.push(v.trim());save();fillSelects();e.target.value=v.trim();}else{e.target.value=S.kinds[0]||'';}}};
  document.querySelectorAll('.sheet').forEach(s=>s.onclick=e=>{if(e.target===s)s.classList.remove('on');});
  renderAll();
+ if(!S.moves.length){
+  idbGet().then(v=>{try{const o=norm(JSON.parse(v));if(o&&o.moves.length){S=o;save();renderAll();alert('تم استرجاع بياناتك المحفوظة ('+S.moves.length+' حركة).');}}catch(e){}});
+ }
 }
 init();
 </script>
