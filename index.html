@@ -271,7 +271,7 @@ table.st tr:active td{background:#e8f2ec}
 </head>
 <body>
 <div class="hd">
-  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 55</i></span></div>
+  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 56</i></span></div>
   <div style="display:flex;gap:6px;align-items:center"><button id="btnReload" title="تحديث">🔄</button><button id="btnMenu">☰ القائمة</button></div>
 </div>
 
@@ -394,6 +394,19 @@ table.st tr:active td{background:#e8f2ec}
   <div style="height:10px"></div>
 </div>
 
+<div class="page" id="pExp">
+  <div class="whobar" id="expWho"></div>
+  <div class="rngbar" data-tab="pExp"><div class="rb"><span>من</span><input type="date" class="rfrom"></div><div class="rb"><span>إلى</span><input type="date" class="rto"></div><button data-q="month" onclick="rngQuick('month',this)">الشهر ده</button><button data-q="all" onclick="rngQuick('all',this)">كله</button><div class="rngsum"></div></div>
+  <div class="card" style="padding:8px"><div class="lbl" style="margin-top:0">الأرض</div><select id="expFilterLand"></select></div>
+  <div class="grid">
+    <div class="kpi"><div class="t">إجمالي المصروفات</div><div class="n bad" id="xpTotal">0</div></div>
+    <div class="kpi"><div class="t">عدد البنود</div><div class="n" id="xpCount">0</div></div>
+  </div>
+  <div id="expTable"></div>
+  <div style="padding:8px 10px 0"><button class="btn" id="btnNewExp2">+ مصروف جديد</button><button class="btn2" onclick="askRange(pdfExp)">🖨️ حفظ PDF</button><button class="btn2" onclick="askRange(exportExp)">⬇️ حفظ إكسل</button></div>
+  <div style="height:10px"></div>
+</div>
+
 <div class="page" id="pLand">
   <div class="rngbar" data-tab="pLand"><div class="rb"><span>من</span><input type="date" class="rfrom"></div><div class="rb"><span>إلى</span><input type="date" class="rto"></div><button data-q="month" onclick="rngQuick('month',this)">الشهر ده</button><button data-q="all" onclick="rngQuick('all',this)">كله</button><div class="rngsum"></div></div>
   <div class="card" style="padding:8px"><select id="landSel"></select><button class="btn" id="btnNewLand2" style="margin-top:8px">+ أرض جديدة</button></div>
@@ -482,21 +495,23 @@ table.st tr:active td{background:#e8f2ec}
 
 <div class="tabs">
   <button data-p="pHome" class="on"><span class="ic">🏠</span>الرئيسية</button>
-  <button data-p="pBal"><span class="ic">⚖️</span>الأرصدة</button>
-  <button data-p="pLand"><span class="ic">🌱</span>التصفية</button>
-  <button data-p="pArd"><span class="ic">🏞️</span>الأراضي</button>
-  <button data-p="pLab"><span class="ic">👷</span>عمالة</button>
-  <button data-p="pNote"><span class="ic">📒</span>كناشة</button>
-  <button data-p="pCust"><span class="ic">👥</span>العملاء</button>
   <button data-p="pAdd"><span class="ic">➕</span>إضافة حركة</button>
-  <button data-p="pStmt"><span class="ic">📄</span>كشف حساب</button>
-  <button data-p="pSearch"><span class="ic">🔍</span>بحث</button>
+  <button data-p="pCust"><span class="ic">👥</span>عملاء</button>
+  <button data-p="pLab"><span class="ic">👷</span>عمالة</button>
+  <button data-p="pExp"><span class="ic">💸</span>مصاريف</button>
+  <button data-p="pNote"><span class="ic">📒</span>كناشة</button>
+  <button data-p="pArd"><span class="ic">🏞️</span>الأراضي</button>
+  <button data-p="pLand"><span class="ic">🌱</span>التصفية</button>
 </div>
 
 <div class="sheet" id="shMenu"><div class="in">
   <h3>القائمة</h3>
   <div class="hr"></div>
   <div class="mini" id="menuRng" style="margin-bottom:8px"></div>
+  <button class="btn2" onclick="hide('shMenu');go('pBal')">⚖️ الأرصدة</button>
+  <button class="btn2" onclick="hide('shMenu');go('pStmt')">📄 كشف حساب</button>
+  <button class="btn2" onclick="hide('shMenu');go('pSearch')">🔍 بحث</button>
+  <div class="hr"></div>
   <button class="btn2" id="mExport">⬇️ تصدير إكسل</button>
   <button class="btn2" id="mImport">⬆️ استيراد من إكسل</button>
   <button class="btn2" id="mFileBk">💾 حفظ نسخة على التليفون</button>
@@ -564,6 +579,10 @@ table.st tr:active td{background:#e8f2ec}
   <div class="flexr">
     <div><div class="lbl">المبلغ</div><input type="text" inputmode="numeric" id="expAmount" placeholder="0"></div>
     <div><div class="lbl">التاريخ</div><input type="date" id="expDate"></div>
+  </div>
+  <div class="flexr">
+    <div><div class="lbl">الأرض</div><select id="expLand"></select></div>
+    <div><div class="lbl">القائم بالدفع</div><input id="expPayer" placeholder="اسم" autocomplete="off"></div>
   </div>
   <div class="sticky"><button class="btn" id="expSave">حفظ المصروف</button><button class="btn3" id="expDel" style="display:none">حذف المصروف</button><button class="btn2" id="expClose">إغلاق</button></div>
 </div></div>
@@ -1064,7 +1083,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 //# sourceMappingURL=jspdf.umd.min.js.map
 </script>
 <script>
-const LS='tamatim_v1', V='55';
+const LS='tamatim_v1', V='56';
 let hadLS=false, S=load(), editing=null, curStmt=null, kindFilter='', stmtView='table', editingExp=null, editingEid=null, curBal=null, editingMoney=null, editingArd=null;
 
 function norm(o){if(!o||!o.moves)return null;o.kinds=o.kinds&&o.kinds.length?o.kinds:['دبل','دبابة'];o.srcs=o.srcs||[];o.parties=o.parties||[];o.moves=o.moves||[];o.seq=o.seq||(o.moves.length+1);o.landCost=o.landCost||{};o.expenses=o.expenses||[];o.eid=o.eid||[];o.money=o.money||[];o.landPay=o.landPay||[];return o;}
@@ -1131,7 +1150,7 @@ function movesOf(pid){return S.moves.filter(m=>m.p===pid).sort(cmpMv);}
 function ensureParty(name){name=(name||'').trim().replace(/\s+/g,' ');if(!name)return null;let p=S.parties.find(x=>x.name.trim()===name);if(!p){p={id:uid(),name:name,ex:false};S.parties.push(p);}return p;}
 function moneyCls(n){return n>0?'pos':(n<0?'neg':'zero');}
 
-function renderAll(){injectDayLines();renderHome();renderDay();renderBal();renderBalOld();renderArd();renderCust();fillSelects();renderStmt();renderKinds();renderLand();}
+function renderAll(){injectDayLines();renderHome();renderDay();renderExp();renderBal();renderBalOld();renderArd();renderCust();fillSelects();renderStmt();renderKinds();renderLand();}
 
 function dayVal(){const i=document.getElementById('dayPick');return (i&&i.value)?i.value:today();}
 function dayRows(dd){
@@ -2261,7 +2280,10 @@ function renderLand(){
 
 function openExp(id){
  editingExp=id||null;const e=id?(S.expenses||[]).find(x=>x.id===id):null;
- document.getElementById('expTitle').textContent=e?'تعديل مصروف':'مصروف جديد — '+(curLand()||'');
+ const els=document.getElementById('expLand');
+ if(els){els.innerHTML='<option value="">بدون أرض</option>'+(S.srcs||[]).map(x=>'<option>'+esc(x)+'</option>').join('');els.value=e?(e.land||''):(curLand()||'');}
+ const ep=document.getElementById('expPayer');if(ep)ep.value=e?(e.payer||''):'';
+ document.getElementById('expTitle').textContent=e?'تعديل مصروف':'مصروف جديد';
  document.getElementById('expName').value=e?(e.name||''):'';
  setMoneyVal('expAmount',e?e.amount:'');
  document.getElementById('expDate').value=e?(e.date||today()):today();
@@ -2275,19 +2297,79 @@ function saveExp(){
  const amount=num(document.getElementById('expAmount').value);
  if(!name){alert('اكتب اسم المصروف');return;}
  if(!amount){alert('اكتب المبلغ');return;}
- const rec={land:curLand(),name:name,amount:amount,date:document.getElementById('expDate').value||today()};
+ const landEl=document.getElementById('expLand');
+ const payEl=document.getElementById('expPayer');
+ const rec={land:(landEl?landEl.value:curLand())||'',name:name,amount:amount,date:document.getElementById('expDate').value||today(),payer:(payEl?payEl.value.trim():'')};
  if(editingExp){const i=S.expenses.findIndex(x=>x.id===editingExp);if(i>=0)S.expenses[i]=Object.assign({},S.expenses[i],rec);}
  else{rec.id=uid();S.expenses.push(rec);}
- save();editingExp=null;hide('shExp');renderLand();
+ save();editingExp=null;hide('shExp');renderLand();renderExp();renderDay();
 }
-async function delExp(){if(!editingExp)return;if(!(await uiConfirm('هل تتأكد من حذف المصروف؟','تأكيد الحذف')))return;S.expenses=S.expenses.filter(x=>x.id!==editingExp);save();editingExp=null;hide('shExp');renderLand();}
+async function delExp(){if(!editingExp)return;if(!(await uiConfirm('هل تتأكد من حذف المصروف؟','تأكيد الحذف')))return;S.expenses=S.expenses.filter(x=>x.id!==editingExp);save();editingExp=null;hide('shExp');renderLand();renderExp();renderDay();}
 
 function ntRows(){
  const sel=document.getElementById('ntFilterLand');
  const land=sel?sel.value:'__all';
  return (S.note||[]).filter(e=>inRng(e.date)&&(land==='__all'||(e.land||'')===land));
 }
-let ntView='table', labView='table', expView='list';
+let ntView='table', labView='table', expView='list', expView2='table';
+function setExpView2(v){expView2=(v==='stmt')?'stmt':'table';renderExp();}
+function expAllRows(){
+ const sel=document.getElementById('expFilterLand');const land=sel?sel.value:'__all';
+ return (S.expenses||[]).filter(e=>inRng(e.date)&&(land==='__all'||(e.land||'')===land));
+}
+function renderExp(){
+ const sel=document.getElementById('expFilterLand');
+ if(sel){const cur=sel.value||'__all';
+  sel.innerHTML='<option value="__all">كل الأراضي</option><option value="">بدون أرض</option>'+(S.srcs||[]).map(x=>'<option>'+esc(x)+'</option>').join('');
+  sel.value=cur||'__all';}
+ const rows=expAllRows().slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+ const tot=rows.reduce((a,e)=>a+(+e.amount||0),0);
+ const g=id=>document.getElementById(id);
+ if(g('xpTotal'))g('xpTotal').textContent=money(tot);
+ if(g('xpCount'))g('xpCount').textContent=rows.length;
+ const who=g('expWho');
+ if(who){const l=sel&&sel.value!=='__all'?(sel.value||'بدون أرض'):'كل الأراضي';
+  who.innerHTML='<div class="w1">'+esc(l)+'</div><div class="w2">'+esc(rngLong())+'</div>';}
+ const box=g('expTable');if(!box)return;
+ let h=viewChips(expView2,'setExpView2');
+ if(expView2==='stmt'){
+  const asc=rows.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''));let run=0;
+  h+='<div style="margin:0 8px"><table class="st fit"><colgroup><col style="width:20%"><col><col style="width:15%"><col style="width:18%"></colgroup><thead><tr><th>اليوم</th><th>البيان</th><th>الأرض</th><th>الرصيد</th></tr></thead><tbody>';
+  if(!asc.length)h+='<tr><td colspan="4" style="padding:16px;color:#8a949e">مفيش مصروفات في الفترة دي.</td></tr>';
+  asc.forEach(e=>{run+=(+e.amount||0);
+   h+='<tr onclick="openExp(\''+e.id+'\')"><td>'+shortD(e.date)+'</td><td class="cut" style="text-align:right">'+esc(e.name||'')+'</td><td class="cut">'+esc(e.land||'—')+'</td><td class="num bad" style="font-weight:700">'+money(run)+'</td></tr>';});
+  h+='</tbody></table></div>';
+ }else{
+  h+='<div style="margin:0 8px"><table class="st fit"><colgroup><col style="width:18%"><col><col style="width:14%"><col style="width:14%"><col style="width:15%"></colgroup><thead><tr><th>اليوم</th><th>البيان</th><th>الأرض</th><th>القائم</th><th>المبلغ</th></tr></thead><tbody>';
+  if(!rows.length)h+='<tr><td colspan="5" style="padding:16px;color:#8a949e">مفيش مصروفات في الفترة دي.</td></tr>';
+  rows.forEach(e=>{h+='<tr onclick="openExp(\''+e.id+'\')"><td>'+shortD(e.date)+'</td><td class="cut" style="text-align:right">'+esc(e.name||'')+'</td><td class="cut">'+esc(e.land||'—')+'</td><td class="cut" style="text-align:right">'+esc(e.payer||'')+'</td><td class="num bad">'+money(e.amount)+'</td></tr>';});
+  h+='</tbody></table></div>';
+ }
+ box.innerHTML=h;
+}
+function pdfExp(){
+ const rows=expAllRows().slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+ const tot=rows.reduce((a,e)=>a+(+e.amount||0),0);
+ const sel=document.getElementById('expFilterLand');
+ const who=sel&&sel.value!=='__all'?(sel.value||'بدون أرض'):'كل الأراضي';
+ if(expView2==='stmt'){
+  let run=0;const srows=rows.map(e=>{run+=(+e.amount||0);return [shortD(e.date),e.name||'',e.land||'—',money(e.amount),money(run)];});
+  previewDoc(rngTitle('كشف حساب المصاريف'),'🧾 كشف حساب المصاريف',rows.length+' بند',['اليوم','البيان','الأرض','المبلغ','الرصيد'],srows,[['إجمالي المصروفات',money(tot)]],['15%','37%','16%','16%','16%'],who,exportExp);
+  return;
+ }
+ const body=rows.map(e=>[shortD(e.date),e.name||'',e.land||'—',e.payer||'',money(e.amount)]);
+ previewDoc(rngTitle('المصاريف'),'💸 المصاريف',rows.length+' بند',['اليوم','البيان','الأرض','القائم بالدفع','المبلغ'],body,[['إجمالي المصروفات',money(tot)]],['14%','34%','16%','18%','18%'],who,exportExp);
+}
+function exportExp(){
+ const rows=expAllRows().slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+ const wb=XLSX.utils.book_new();
+ const out=xlsHead('المصاريف').concat([['اليوم','البيان','الأرض','القائم بالدفع','المبلغ']]);
+ rows.forEach(e=>out.push([shortD(e.date),e.name||'',e.land||'',e.payer||'',+e.amount||0]));
+ out.push([]);out.push(['','إجمالي المصروفات','','',rows.reduce((a,e)=>a+(+e.amount||0),0)]);
+ const ws=XLSX.utils.aoa_to_sheet(out);ws['!cols']=[{wch:14},{wch:30},{wch:18},{wch:18},{wch:14}];
+ setNum(ws,[4]);XLSX.utils.book_append_sheet(wb,ws,'المصاريف');
+ saveWorkbook(wb,'المصاريف.xlsx');
+}
 function setNtView(v){ntView=(v==='stmt')?'stmt':'table';renderNote();}
 function setLabView(v){labView=(v==='stmt')?'stmt':'table';renderLab();}
 function setExpView(v){expView=(v==='stmt')?'stmt':'list';renderLand();}
@@ -2605,7 +2687,7 @@ function restoreUiState(){
  updateWho();
  setTimeout(()=>window.scrollTo(0,o.y||0),80);
 }
-function go(p){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('on',x.id===p));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));if(p==='pSearch')renderSearch();if(p==='pCust')renderCust();if(p==='pHome')renderHome();if(p==='pBal')renderBal();if(p!=='pBal')curBal=null;if(p==='pBalOld')renderBalOld();if(p==='pLand')renderLand();if(p==='pEid')renderEid();if(p==='pNote')renderNote();if(p==='pLab')renderLab();if(p==='pArd')renderArd();syncBars();updateWho();window.scrollTo(0,0);}
+function go(p){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('on',x.id===p));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));if(p==='pSearch')renderSearch();if(p==='pCust')renderCust();if(p==='pHome')renderHome();if(p==='pBal')renderBal();if(p!=='pBal')curBal=null;if(p==='pBalOld')renderBalOld();if(p==='pLand')renderLand();if(p==='pEid')renderEid();if(p==='pNote')renderNote();if(p==='pLab')renderLab();if(p==='pArd')renderArd();if(p==='pExp')renderExp();syncBars();updateWho();window.scrollTo(0,0);}
 let askResolve=null;
 function uiAsk(title,msg,label,val,okText){
  return new Promise(res=>{
@@ -2675,6 +2757,7 @@ function init(){
  document.getElementById('landSel').onchange=renderLand;
  document.getElementById('landCostSave').onclick=()=>{const l=curLand();if(!l)return;S.landCost=S.landCost||{};S.landCost[l]=num(document.getElementById('landCostIn').value);save();renderLand();};
  document.getElementById('btnNewExp').onclick=()=>openExp(null);
+ {const b2=document.getElementById('btnNewExp2');if(b2)b2.onclick=()=>openExp(null);}
  document.getElementById('btnNewLab').onclick=()=>openLabor(null);
  document.getElementById('btnNewNote').onclick=()=>openNote(null);
  document.getElementById('ntFilterLand').onchange=()=>renderNote();
