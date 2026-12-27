@@ -271,7 +271,7 @@ table.st tr:active td{background:#e8f2ec}
 </head>
 <body>
 <div class="hd">
-  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 65</i></span></div>
+  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 66</i></span></div>
   <div style="display:flex;gap:6px;align-items:center"><button id="btnReload" title="تحديث">🔄</button><button id="btnMenu">☰ القائمة</button></div>
 </div>
 
@@ -516,6 +516,7 @@ table.st tr:active td{background:#e8f2ec}
   <button class="btn2" onclick="hide('shMenu');exportAllXlsx()">📗 حفظ إكسل (كل التابات)</button>
   <button class="btn2" id="mExport">⬇️ تصدير إكسل</button>
   <button class="btn2" id="mImport">⬆️ استيراد من إكسل</button>
+  <button class="btn2" id="mFileBk">💾 حفظ نسخة نصية (txt)</button>
   <button class="btn2" id="mRestore">📂 استرجاع من ملف</button>
   <button class="btn2" id="mBackup">🗄️ نسخة احتياطية نصية</button>
   <button class="btn2" id="mPdfMoves">🖨️ PDF لكل الحركات</button>
@@ -1130,7 +1131,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
  */function n(e){return e>=65&&e<=90||95===e||e>=97&&e<=122||e>=192&&e<=214||e>=216&&e<=246||e>=248&&e<=767||e>=880&&e<=893||e>=895&&e<=8191||e>=8204&&e<=8205||e>=8304&&e<=8591||e>=11264&&e<=12271||e>=12289&&e<=55295||e>=63744&&e<=64975||e>=65008&&e<=65533||e>=65536&&e<=983039}Object.defineProperty(r,"__esModule",{value:!0}),r.NC_NAME_START_CHAR="A-Z_a-z\xc0-\xd6\xd8-\xf6\xf8-\u02ff\u0370-\u037d\u037f-\u1fff\u200c-\u200d\u2070-\u218f\u2c00-\u2fef\u3001-\ud7ff\uf900-\ufdcf\ufdf0-\ufffd\ud800\udc00-\udb7f\udfff",r.NC_NAME_CHAR="-"+r.NC_NAME_START_CHAR+".0-9\xb7\u0300-\u036f\u203f-\u2040",r.NC_NAME_START_CHAR_RE=new RegExp("^["+r.NC_NAME_START_CHAR+"]$","u"),r.NC_NAME_CHAR_RE=new RegExp("^["+r.NC_NAME_CHAR+"]$","u"),r.NC_NAME_RE=new RegExp("^["+r.NC_NAME_START_CHAR+"]["+r.NC_NAME_CHAR+"]*$","u"),r.isNCNameStartChar=n,r.isNCNameChar=function(e){return n(e)||45===e||46===e||e>=48&&e<=57||183===e||e>=768&&e<=879||e>=8255&&e<=8256}},{}]},{},[15])(15)}));
 //# sourceMappingURL=exceljs.min.js.map</script>
 <script>
-const LS='tamatim_v1', V='65';
+const LS='tamatim_v1', V='66';
 let hadLS=false, S=load(), editing=null, curStmt=null, kindFilter='', stmtView='table', editingExp=null, editingEid=null, curBal=null, editingMoney=null, editingArd=null;
 
 function norm(o){if(!o||!o.moves)return null;o.kinds=o.kinds&&o.kinds.length?o.kinds:['دبل','دبابة'];o.srcs=o.srcs||[];o.parties=o.parties||[];o.moves=o.moves||[];o.seq=o.seq||(o.moves.length+1);o.landCost=o.landCost||{};o.expenses=o.expenses||[];o.eid=o.eid||[];o.money=o.money||[];o.landPay=o.landPay||[];return o;}
@@ -1906,7 +1907,7 @@ function prepPdf(){
   return b;
  }).catch(e=>{if(btn)btn.textContent='🖨️ حفظ / مشاركة PDF';return null;});
 }
-const FIXED={pdf:'حسابات الطماطم.pdf',xlsx:'حسابات الطماطم.xlsx',txt:'نسخة احتياطية.txt'};
+const FIXED={pdf:'حسابات الطماطم.pdf',xlsx:'حسابات الطماطم.xlsx',txt:'نسخة حسابات الطماطم.txt'};
 let fileHandles={};
 function fileKind(name){const n=String(name||'').toLowerCase();if(n.endsWith('.pdf'))return 'pdf';if(n.endsWith('.xlsx')||n.endsWith('.xls'))return 'xlsx';return 'txt';}
 async function saveFixed(kind,blob){
@@ -2218,9 +2219,16 @@ function bkCounts(o){
 function bkSummary(c){
  return 'عملاء: '+c.parties+' — حركات: '+c.moves+' — حركات فلوس: '+c.money+' — أراضي: '+c.lands+' — دفعات أرض: '+c.landPay+' — مصروفات: '+c.exps;
 }
+function bkTextBody(){
+ const c=o=>Array.isArray(o)?o.length:0;
+ const head=['نسخة حسابات الطماطم','محاسب محمد سيد عبدالسلام 01111408856 — إدارة الحاج عيد ابو جبل',dayLine(),
+  'العملاء: '+c(S.parties)+' — الحركات: '+c(S.moves)+' — كناشة: '+c(S.note)+' — عمالة: '+c(S.labor)+' — مصاريف: '+c(S.expenses)+' — دفعات الأرض: '+c(S.landPay)+' — حساب عيد: '+c(S.money)+'/'+c(S.eid),
+  '—'.repeat(20)].join('\n');
+ return head+'\n'+JSON.stringify(S)+'\n';
+}
 function fileBackup(){
  try{
-  const j=JSON.stringify(S);
+  const j=bkTextBody();
   const blob=new Blob([j],{type:'text/plain'});
   const kb=Math.max(1,Math.round(blob.size/1024));
   window.__lastBackup={name:FIXED.txt,size:blob.size,moves:(S.moves||[]).length};
@@ -2235,7 +2243,12 @@ function restoreRead(file){
  const rd=new FileReader();
  rd.onload=()=>{
   let o=null;
-  try{o=JSON.parse(rd.result);}catch(e){alert('الملف مش نسخة صحيحة (مش JSON).');return;}
+  try{
+   let t=String(rd.result||'');
+   const a=t.indexOf('{'),b=t.lastIndexOf('}');
+   if(a>0||b>0)t=t.slice(a,b+1);
+   o=JSON.parse(t);
+  }catch(e){alert('الملف مش نسخة صحيحة (مش JSON).');return;}
   if(!o||typeof o!=='object'||!Array.isArray(o.moves)||!Array.isArray(o.parties)){
    alert('الملف مش نسخة من التطبيق — لازم يكون فيه قائمة الحركات والعملاء.');
    return;
@@ -3111,6 +3124,7 @@ function init(){
  }catch(e){}
  document.getElementById('mExport').onclick=()=>{hide('shMenu');askRange(()=>exportWB('all'));};
  document.getElementById('mImport').onclick=()=>{hide('shMenu');document.getElementById('fileIn').click();};
+ document.getElementById('mFileBk').onclick=()=>{hide('shMenu');fileBackup();};
  document.getElementById('mRestore').onclick=()=>{hide('shMenu');restoreFromFile();};
  document.getElementById('bkFileIn').onchange=e=>{const f=e.target.files[0];if(f)restoreRead(f);e.target.value='';};
  document.getElementById('mBackup').onclick=()=>{hide('shMenu');openBk();};
