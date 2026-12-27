@@ -271,7 +271,7 @@ table.st tr:active td{background:#e8f2ec}
 </head>
 <body>
 <div class="hd">
-  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 67</i></span></div>
+  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 68</i></span></div>
   <div style="display:flex;gap:6px;align-items:center"><button id="btnReload" title="تحديث">🔄</button><button id="btnMenu">☰ القائمة</button></div>
 </div>
 
@@ -555,6 +555,7 @@ table.st tr:active td{background:#e8f2ec}
   <div id="ntOnWrap"><div class="lbl">تحسب على الأرض؟</div>
    <div class="modes"><button type="button" class="mode on" id="ntOnNo">لا</button><button type="button" class="mode" id="ntOnYes">نعم</button></div></div>
   <div class="lbl">اسم العميل (اختياري)</div><input id="ntParty" list="dlNtParty" placeholder="لو القيد على حساب عميل" autocomplete="off"><datalist id="dlNtParty"></datalist>
+  <div class="lbl">القائم بالدفع</div><input id="ntPayer" list="dlNtPayer" placeholder="اختياري" autocomplete="off"><datalist id="dlNtPayer"></datalist>
   <div class="lbl">ملحوظة</div><input id="ntNote" placeholder="اختياري">
   <div class="sticky"><button class="btn" id="ntSave">حفظ</button><button class="btn3" id="ntDel" style="display:none">حذف</button><button class="btn2" id="ntClose">إغلاق</button></div>
 </div></div>
@@ -1131,7 +1132,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
  */function n(e){return e>=65&&e<=90||95===e||e>=97&&e<=122||e>=192&&e<=214||e>=216&&e<=246||e>=248&&e<=767||e>=880&&e<=893||e>=895&&e<=8191||e>=8204&&e<=8205||e>=8304&&e<=8591||e>=11264&&e<=12271||e>=12289&&e<=55295||e>=63744&&e<=64975||e>=65008&&e<=65533||e>=65536&&e<=983039}Object.defineProperty(r,"__esModule",{value:!0}),r.NC_NAME_START_CHAR="A-Z_a-z\xc0-\xd6\xd8-\xf6\xf8-\u02ff\u0370-\u037d\u037f-\u1fff\u200c-\u200d\u2070-\u218f\u2c00-\u2fef\u3001-\ud7ff\uf900-\ufdcf\ufdf0-\ufffd\ud800\udc00-\udb7f\udfff",r.NC_NAME_CHAR="-"+r.NC_NAME_START_CHAR+".0-9\xb7\u0300-\u036f\u203f-\u2040",r.NC_NAME_START_CHAR_RE=new RegExp("^["+r.NC_NAME_START_CHAR+"]$","u"),r.NC_NAME_CHAR_RE=new RegExp("^["+r.NC_NAME_CHAR+"]$","u"),r.NC_NAME_RE=new RegExp("^["+r.NC_NAME_START_CHAR+"]["+r.NC_NAME_CHAR+"]*$","u"),r.isNCNameStartChar=n,r.isNCNameChar=function(e){return n(e)||45===e||46===e||e>=48&&e<=57||183===e||e>=768&&e<=879||e>=8255&&e<=8256}},{}]},{},[15])(15)}));
 //# sourceMappingURL=exceljs.min.js.map</script>
 <script>
-const LS='tamatim_v1', V='67';
+const LS='tamatim_v1', V='68';
 let hadLS=false, S=load(), editing=null, curStmt=null, kindFilter='', stmtView='table', editingExp=null, editingEid=null, curBal=null, editingMoney=null, editingArd=null;
 
 function norm(o){if(!o||!o.moves)return null;o.kinds=o.kinds&&o.kinds.length?o.kinds:['دبل','دبابة'];o.srcs=o.srcs||[];o.parties=o.parties||[];o.moves=o.moves||[];o.seq=o.seq||(o.moves.length+1);o.landCost=o.landCost||{};o.expenses=o.expenses||[];o.eid=o.eid||[];o.money=o.money||[];o.landPay=o.landPay||[];return o;}
@@ -2694,7 +2695,7 @@ function ntRows(){
  const land=sel?sel.value:'__all';
  return (S.note||[]).filter(e=>inRng(e.date)&&(land==='__all'||(e.land||'')===land));
 }
-let ntView='table', labView='table', expView='list', expView2='table';
+let ntView='table', labView='table', expView='list', expView2='table', ntPay='', labPay='', xpPay='';
 function setExpView2(v){expView2=(v==='stmt')?'stmt':'table';renderExp();}
 function expAllRows(){
  const sel=document.getElementById('expFilterLand');const land=sel?sel.value:'__all';
@@ -2716,7 +2717,10 @@ function renderExp(){
  const box=g('expTable');if(!box)return;
  let h=viewChips(expView2,'setExpView2');
  if(expView2==='stmt'){
-  const asc=rows.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''));let run=0;
+  const pays=[...new Set((S.expenses||[]).map(e=>(e.payer||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar'));
+  h+='<div class="card" style="padding:6px 8px;margin:4px 8px"><div class="lbl" style="margin-top:0">القائم بالدفع</div><select onchange="xpPay=this.value;renderExp()"><option value="">كل الأشخاص</option>'+pays.map(x=>'<option'+(x===xpPay?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></div>';
+  const base=rows.filter(e=>!xpPay||(e.payer||'').trim()===xpPay);
+  const asc=base.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''));let run=0;
   h+='<div style="margin:0 8px"><table class="st fit"><colgroup><col style="width:20%"><col><col style="width:15%"><col style="width:18%"></colgroup><thead><tr><th>اليوم</th><th>البيان</th><th>الأرض</th><th>الرصيد</th></tr></thead><tbody>';
   if(!asc.length)h+='<tr><td colspan="4" style="padding:16px;color:#8a949e">مفيش مصروفات في الفترة دي.</td></tr>';
   asc.forEach(e=>{run+=(+e.amount||0);
@@ -2731,10 +2735,11 @@ function renderExp(){
  box.innerHTML=h;
 }
 function pdfExp(){
- const rows=expAllRows().slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+ const all=expAllRows().filter(e=>!xpPay||(e.payer||'').trim()===xpPay);
+ const rows=all.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''));
  const tot=rows.reduce((a,e)=>a+(+e.amount||0),0);
  const sel=document.getElementById('expFilterLand');
- const who=sel&&sel.value!=='__all'?(sel.value||'بدون أرض'):'كل الأراضي';
+ const who=(sel&&sel.value!=='__all'?(sel.value||'بدون أرض'):'كل الأراضي')+(xpPay?(' — '+xpPay):'');
  if(expView2==='stmt'){
   let run=0;const srows=rows.map(e=>{run+=(+e.amount||0);return [shortD(e.date),e.name||'',e.land||'—',money(e.amount),money(run)];});
   previewDoc(rngTitle('كشف حساب المصاريف'),'🧾 كشف حساب المصاريف',rows.length+' بند',['اليوم','البيان','الأرض','المبلغ','الرصيد'],srows,[['إجمالي المصروفات',money(tot)]],['15%','37%','16%','16%','16%'],who,exportExp);
@@ -2744,7 +2749,7 @@ function pdfExp(){
  previewDoc(rngTitle('المصاريف'),'💸 المصاريف',rows.length+' بند',['اليوم','البيان','الأرض','القائم بالدفع','المبلغ'],body,[['إجمالي المصروفات',money(tot)]],['14%','34%','16%','18%','18%'],who,exportExp);
 }
 function exportExp(){
- const rows=expAllRows().slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+ const rows=expAllRows().filter(e=>!xpPay||(e.payer||'').trim()===xpPay).slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''));
  const wb=XLSX.utils.book_new();
  const out=xlsHead('المصاريف').concat([['اليوم','البيان','الأرض','القائم بالدفع','المبلغ']]);
  rows.forEach(e=>out.push([shortD(e.date),e.name||'',e.land||'',e.payer||'',+e.amount||0]));
@@ -2778,7 +2783,10 @@ function renderNote(){
  const box=document.getElementById('ntTable');
  let h=viewChips(ntView,'setNtView');
  if(ntView==='stmt'){
-  const asc=rows.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''));let run=0;
+  const pays=[...new Set((S.note||[]).map(e=>(e.payer||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar'));
+  h+='<div class="card" style="padding:6px 8px;margin:4px 8px"><div class="lbl" style="margin-top:0">القائم بالدفع</div><select onchange="ntPay=this.value;renderNote()"><option value="">كل الأشخاص</option>'+pays.map(x=>'<option'+(x===ntPay?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></div>';
+  const base=rows.filter(e=>!ntPay||(e.payer||'').trim()===ntPay);
+  const asc=base.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''));let run=0;
   h+='<div style="margin:0 8px"><table class="st fit"><colgroup><col style="width:17%"><col><col style="width:14%"><col style="width:11%"><col style="width:11%"><col style="width:15%"></colgroup><thead><tr><th>اليوم</th><th>البيان</th><th>الأرض</th><th>مدفوع</th><th>مقبوض</th><th>الرصيد</th></tr></thead><tbody>';
   if(!asc.length)h+='<tr><td colspan="6" style="padding:16px;color:#8a949e">مفيش قيود في الفترة دي.</td></tr>';
   asc.forEach(e=>{const isIn=e.dir==='in';run+=(isIn?1:-1)*(+e.amount||0);
@@ -2809,6 +2817,8 @@ function openNote(id){
  ls.value=e?(e.land||''):(curLand()||'');
  setNtOn(e?!!e.onLand:false);
  document.getElementById('ntNote').value=e?(e.note||''):'';
+ const npy=document.getElementById('ntPayer');if(npy)npy.value=e?(e.payer||''):'';
+ const dnpy=document.getElementById('dlNtPayer');if(dnpy)dnpy.innerHTML=[...new Set((S.note||[]).map(y=>y.payer).filter(Boolean))].map(n=>'<option value="'+esc(n)+'">').join('');
  document.getElementById('ntParty').value=e?(e.party||''):'';
  const dnp=document.getElementById('dlNtParty');
  if(dnp)dnp.innerHTML=S.parties.map(p=>'<option value="'+esc(p.name)+'">').join('');
@@ -2823,7 +2833,7 @@ function saveNote(){
  if(!name){alert('اكتب البيان');return;}
  if(!amount){alert('اكتب المبلغ');return;}
  const land=(document.getElementById('ntLand').value||'');
- const rec={date:document.getElementById('ntDate').value||today(),name:name,amount:amount,dir:ntDir,land:land,onLand:(ntOn&&!!land),note:document.getElementById('ntNote').value.trim(),party:document.getElementById('ntParty').value.trim()};
+ const rec={date:document.getElementById('ntDate').value||today(),name:name,amount:amount,dir:ntDir,land:land,onLand:(ntOn&&!!land),note:document.getElementById('ntNote').value.trim(),party:document.getElementById('ntParty').value.trim(),payer:((document.getElementById('ntPayer')||{}).value||'').trim()};
  S.note=S.note||[];
  if(editingNote){const i=S.note.findIndex(x=>x.id===editingNote);if(i>=0)S.note[i]=Object.assign({},S.note[i],rec);}
  else{rec.id=uid();S.note.push(rec);}
@@ -2837,11 +2847,11 @@ async function delNote(){
 }
 function noteStmtRows(){
  let run=0;
- return ntRows().slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(e=>{const isIn=e.dir==='in';run+=(isIn?1:-1)*(+e.amount||0);return {e:e,run:run};});
+ return ntRows().filter(e=>!ntPay||(e.payer||'').trim()===ntPay).slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(e=>{const isIn=e.dir==='in';run+=(isIn?1:-1)*(+e.amount||0);return {e:e,run:run};});
 }
 function labStmtRows(){
  let run=0;
- return labRows().slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(e=>{run+=(+e.amount||0)-(+e.paid||0);return {e:e,run:run};});
+ return labRows().filter(e=>!labPay||(e.payer||'').trim()===labPay).slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(e=>{run+=(+e.amount||0)-(+e.paid||0);return {e:e,run:run};});
 }
 function expStmtRows(){
  const land=curLand();let run=0;
@@ -2851,12 +2861,14 @@ function pdfNote(){
  const tOut=ntRows().filter(e=>e.dir!=='in').reduce((a,e)=>a+(+e.amount||0),0);
  const tIn=ntRows().filter(e=>e.dir==='in').reduce((a,e)=>a+(+e.amount||0),0);
  const sel=document.getElementById('ntFilterLand');
- const who=sel&&sel.value!=='__all'?(sel.value||'بدون أرض'):'كل الأراضي';
+ const who=(sel&&sel.value!=='__all'?(sel.value||'بدون أرض'):'كل الأراضي')+(ntPay?(' — '+ntPay):'');
  if(ntView==='stmt'){
   const st=noteStmtRows();
+  const fOut=st.filter(x=>x.e.dir!=='in').reduce((a,x)=>a+(+x.e.amount||0),0);
+  const fIn=st.filter(x=>x.e.dir==='in').reduce((a,x)=>a+(+x.e.amount||0),0);
   const srows=st.map(x=>[shortD(x.e.date),x.e.name||'',x.e.land||'—',(x.e.dir==='in'?'':money(x.e.amount)),(x.e.dir==='in'?money(x.e.amount):''),money(x.run)]);
   previewDoc(rngTitle('كشف حساب الكناشة'),'🧾 كشف حساب الكناشة',st.length+' قيد',['اليوم','البيان','الأرض','مدفوع','مقبوض','الرصيد'],srows,
-   [['إجمالي المدفوع',money(tOut)],['إجمالي المقبوض',money(tIn)],['الصافي',money(tIn-tOut)]],['13%','27%','13%','13%','13%','21%'],who,exportNoteStmt);
+   [['إجمالي المدفوع',money(fOut)],['إجمالي المقبوض',money(fIn)],['الصافي',money(fIn-fOut)]],['13%','27%','13%','13%','13%','21%'],who,exportNoteStmt);
   return;
  }
  const rows=ntRows().slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(e=>[shortD(e.date),e.name||'',(e.dir==='in'?'مقبوض':'مدفوع'),money(e.amount),e.land||'—',e.onLand?'نعم':'لا',e.note||'']);
@@ -2912,7 +2924,10 @@ function renderLab(){
  const box=document.getElementById('labTable');
  let h=viewChips(labView,'setLabView');
  if(labView==='stmt'){
-  const asc=rows.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''));let run=0;
+  const pays=[...new Set((S.labor||[]).map(e=>(e.payer||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar'));
+  h+='<div class="card" style="padding:6px 8px;margin:4px 8px"><div class="lbl" style="margin-top:0">القائم بالدفع</div><select onchange="labPay=this.value;renderLab()"><option value="">كل الأشخاص</option>'+pays.map(x=>'<option'+(x===labPay?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></div>';
+  const base=rows.filter(e=>!labPay||(e.payer||'').trim()===labPay);
+  const asc=base.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''));let run=0;
   h+='<div style="margin:0 8px"><table class="st fit"><colgroup><col style="width:17%"><col><col style="width:13%"><col style="width:11%"><col style="width:11%"><col style="width:14%"></colgroup><thead><tr><th>اليوم</th><th>اسم العمال</th><th>الأرض</th><th>المبلغ</th><th>المدفوع</th><th>المتبقي</th></tr></thead><tbody>';
   if(!asc.length)h+='<tr><td colspan="6" style="padding:16px;color:#8a949e">مفيش عمالة في الفترة دي.</td></tr>';
   asc.forEach(e=>{run+=(+e.amount||0)-(+e.paid||0);
@@ -2974,12 +2989,13 @@ async function delLabor(){
 function pdfLabor(){
  const tA=labRows().reduce((a,e)=>a+(+e.amount||0),0), tP=labRows().reduce((a,e)=>a+(+e.paid||0),0);
  const sel=document.getElementById('labFilterLand');
- const who=sel&&sel.value!=='__all'?(sel.value||'بدون أرض'):'كل الأراضي';
+ const who=(sel&&sel.value!=='__all'?(sel.value||'بدون أرض'):'كل الأراضي')+(labPay?(' — '+labPay):'');
  if(labView==='stmt'){
   const st=labStmtRows();
+  const fA=st.reduce((a,x)=>a+(+x.e.amount||0),0),fP=st.reduce((a,x)=>a+(+x.e.paid||0),0);
   const srows=st.map(x=>[shortD(x.e.date),x.e.name||'',x.e.land||'—',money(x.e.amount),money(x.e.paid),money(x.run)]);
   previewDoc(rngTitle('كشف حساب العمالة'),'🧾 كشف حساب العمالة',st.length+' سجل',['اليوم','اسم العمال','الأرض','المبلغ','المدفوع','المتبقي'],srows,
-   [['إجمالي المبلغ',money(tA)],['إجمالي المدفوع',money(tP)],['المتبقي',money(tA-tP)]],['14%','30%','14%','14%','14%','14%'],who,exportLaborStmt);
+   [['إجمالي المبلغ',money(fA)],['إجمالي المدفوع',money(fP)],['المتبقي',money(fA-fP)]],['14%','30%','14%','14%','14%','14%'],who,exportLaborStmt);
   return;
  }
  const rows=labRows().slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(e=>[shortD(e.date),e.name||'',e.land||'—',String(e.dubl||''),money(e.amount),money(e.paid),e.payer||'',money((+e.amount||0)-(+e.paid||0))]);
