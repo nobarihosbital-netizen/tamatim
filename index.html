@@ -190,7 +190,7 @@ table.st tr:active td{background:#e8f2ec}
 </head>
 <body>
 <div class="hd">
-  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span>إدارة الحاج عيد ابو جبل <i class="v" id="ver">15</i></span></div>
+  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span>إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 16</i></span></div>
   <div style="display:flex;gap:6px;align-items:center"><button id="btnReload" title="تحديث">🔄</button><button id="btnMenu">☰ القائمة</button></div>
 </div>
 
@@ -893,7 +893,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 
 </script>
 <script>
-const LS='tamatim_v1', V='15';
+const LS='tamatim_v1', V='16';
 let hadLS=false, S=load(), editing=null, curStmt=null, kindFilter='', stmtView='table', editingExp=null, editingEid=null, curBal=null, editingMoney=null, editingArd=null;
 
 function norm(o){if(!o||!o.moves)return null;o.kinds=o.kinds&&o.kinds.length?o.kinds:['دبل','دبابة'];o.srcs=o.srcs||[];o.parties=o.parties||[];o.moves=o.moves||[];o.seq=o.seq||(o.moves.length+1);o.landCost=o.landCost||{};o.expenses=o.expenses||[];o.eid=o.eid||[];o.money=o.money||[];o.landPay=o.landPay||[];return o;}
@@ -1791,10 +1791,19 @@ function show(id){document.getElementById(id).classList.add('on');}
 function hide(id){document.getElementById(id).classList.remove('on');}
 
 function init(){
- document.getElementById('ver').textContent=V;
+ document.getElementById('ver').textContent='نسخة '+V;
  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>go(b.dataset.p));
  document.getElementById('btnMenu').onclick=()=>{const m=document.getElementById('menuRng');if(m)m.innerHTML='الفترة الحالية: <b>'+esc(rngSumText())+'</b><br>بتتغير من الشريط اللي فوق التقرير في كل تاب.';show('shMenu');};
  document.getElementById('mClose').onclick=()=>hide('shMenu');
+ try{
+  if(!sessionStorage.getItem('upd16')){
+   sessionStorage.setItem('upd16','1');
+   fetch('./index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
+    const m=t.match(/const LS='tamatim_v1', V='(\d+)'/);
+    if(m&&m[1]&&m[1]!==V){location.replace(location.pathname+'?v='+m[1]);}
+   }).catch(()=>{});
+  }
+ }catch(e){}
  document.getElementById('mExport').onclick=()=>{hide('shMenu');askRange(()=>exportWB('all'));};
  document.getElementById('mImport').onclick=()=>{hide('shMenu');document.getElementById('fileIn').click();};
  document.getElementById('mFileBk').onclick=()=>{hide('shMenu');fileBackup();};
@@ -1812,7 +1821,7 @@ function init(){
  document.getElementById('landCostSave').onclick=()=>{const l=curLand();if(!l)return;S.landCost=S.landCost||{};S.landCost[l]=num(document.getElementById('landCostIn').value);save();renderLand();};
  document.getElementById('btnNewExp').onclick=()=>openExp(null);
  document.getElementById('mPdfMoves').onclick=()=>{hide('shMenu');askRange(pdfMoves);};
- document.getElementById('btnReload').onclick=()=>{location.reload();};
+ document.getElementById('btnReload').onclick=()=>{location.replace(location.pathname+'?v='+Date.now());};
  document.getElementById('mEid').onclick=()=>{hide('shMenu');renderEid();go('pEid');};
  document.getElementById('mBalOld').onclick=()=>{hide('shMenu');renderBalOld();go('pBalOld');};
  document.getElementById('btnNewMoney').onclick=()=>openMoney(null);
