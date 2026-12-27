@@ -167,6 +167,7 @@ table.st tr:active td{background:#e8f2ec}
 .pd th:nth-child(6n+6){background:#3d4a55}
 .pd td{padding:8px 5px;text-align:center;border:0;border-bottom:1px solid #e8eeea;border-left:1px solid #eef2ef;word-wrap:break-word;line-height:1.5}
 .pd tbody tr:nth-child(even) td{background:#f3f8f4}
+.pd tbody tr:last-child td{border-bottom:2px solid #cfd9d3}
 .pd td.r{text-align:right;font-weight:600}
 .pd td.num{font-variant-numeric:tabular-nums;font-weight:700}
 .pd td.bal{font-weight:800;color:#8f3a2f;background:#fdf3f1}
@@ -207,7 +208,7 @@ table.st tr:active td{background:#e8f2ec}
 </head>
 <body>
 <div class="hd">
-  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span>إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 19</i></span></div>
+  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span>إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 20</i></span></div>
   <div style="display:flex;gap:6px;align-items:center"><button id="btnReload" title="تحديث">🔄</button><button id="btnMenu">☰ القائمة</button></div>
 </div>
 
@@ -911,7 +912,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 
 </script>
 <script>
-const LS='tamatim_v1', V='19';
+const LS='tamatim_v1', V='20';
 let hadLS=false, S=load(), editing=null, curStmt=null, kindFilter='', stmtView='table', editingExp=null, editingEid=null, curBal=null, editingMoney=null, editingArd=null;
 
 function norm(o){if(!o||!o.moves)return null;o.kinds=o.kinds&&o.kinds.length?o.kinds:['دبل','دبابة'];o.srcs=o.srcs||[];o.parties=o.parties||[];o.moves=o.moves||[];o.seq=o.seq||(o.moves.length+1);o.landCost=o.landCost||{};o.expenses=o.expenses||[];o.eid=o.eid||[];o.money=o.money||[];o.landPay=o.landPay||[];return o;}
@@ -1222,14 +1223,15 @@ function buildPdfBlob(){
  if(!src)return Promise.reject(new Error('no doc'));
  const st=document.createElement('div');
  st.id='pdfStage';
- st.style.cssText='position:fixed;left:-20000px;top:0;width:794px;background:#fff';
+ st.style.cssText='position:fixed;left:-20000px;top:0;width:794px;background:#fff;padding:0 0 16px;overflow:visible';
  const cl=src.cloneNode(true);
  cl.style.width='794px';cl.style.maxWidth='none';
  cl.style.minHeight='1123px';cl.style.display='flex';cl.style.flexDirection='column';
  const ft=cl.querySelector('.pd2ft');if(ft)ft.style.marginTop='auto';
  st.appendChild(cl);document.body.appendChild(st);
  const done=()=>{try{st.remove();}catch(e){}};
- return html2canvas(cl,{scale:2,backgroundColor:'#ffffff',windowWidth:794,width:794,scrollX:0,scrollY:0,useCORS:true}).then(cv=>{
+ const H=Math.ceil(st.scrollHeight)+2;
+ return html2canvas(st,{scale:2,backgroundColor:'#ffffff',windowWidth:794,windowHeight:H,width:794,height:H,scrollX:0,scrollY:0,useCORS:true}).then(cv=>{
   const J=window.jspdf&&window.jspdf.jsPDF;
   if(!J)throw new Error('no jspdf');
   const pdf=new J({unit:'pt',format:'a4',compress:true});
