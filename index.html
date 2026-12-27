@@ -235,7 +235,7 @@ table.st tr:active td{background:#e8f2ec}
 </head>
 <body>
 <div class="hd">
-  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 35</i></span></div>
+  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 36</i></span></div>
   <div style="display:flex;gap:6px;align-items:center"><button id="btnReload" title="تحديث">🔄</button><button id="btnMenu">☰ القائمة</button></div>
 </div>
 
@@ -946,7 +946,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 
 </script>
 <script>
-const LS='tamatim_v1', V='35';
+const LS='tamatim_v1', V='36';
 let hadLS=false, S=load(), editing=null, curStmt=null, kindFilter='', stmtView='table', editingExp=null, editingEid=null, curBal=null, editingMoney=null, editingArd=null;
 
 function norm(o){if(!o||!o.moves)return null;o.kinds=o.kinds&&o.kinds.length?o.kinds:['دبل','دبابة'];o.srcs=o.srcs||[];o.parties=o.parties||[];o.moves=o.moves||[];o.seq=o.seq||(o.moves.length+1);o.landCost=o.landCost||{};o.expenses=o.expenses||[];o.eid=o.eid||[];o.money=o.money||[];o.landPay=o.landPay||[];return o;}
@@ -1074,7 +1074,17 @@ function renderStmt(){
 }
 function setKind(k){kindFilter=k;renderStmt();}
 function toggleEx(id){const p=partyById(id);if(!p)return;p.ex=!p.ex;save();renderAll();renderStmt();}
-function renameParty(id){const p=partyById(id);if(!p)return;const v=prompt('اسم العميل:',p.name);if(v===null)return;const nm=v.trim();if(!nm)return;const dup=S.parties.find(x=>x.id!==id&&x.name.trim()===nm);if(dup){if(!confirm('الاسم ده موجود. أدمج الحسابين؟'))return;S.moves.forEach(m=>{if(m.p===id)m.p=dup.id;});S.parties=S.parties.filter(x=>x.id!==id);curStmt=dup.id;}else{p.name=nm;}save();renderAll();renderStmt();}
+function renameParty(id){const p=partyById(id);if(!p)return;const v=prompt('اسم العميل:',p.name);if(v===null)return;const nm=v.trim();if(!nm)return;const dup=S.parties.find(x=>x.id!==id&&x.name.trim()===nm);if(dup){if(!confirm('الاسم ده موجود. أدمج الحسابين؟'))return;S.moves.forEach(m=>{if(m.p===id)m.p=dup.id;});S.parties=S.parties.filter(x=>x.id!==id);curStmt=dup.id;}else{
+  const oldName=p.name;
+  p.name=nm;
+  (S.money||[]).forEach(e=>{if((e.name||'').trim()===oldName)e.name=nm;});
+  (S.landPay||[]).forEach(x=>{if((x.name||'').trim()===oldName)x.name=nm;if((x.from||'').trim()===oldName)x.from=nm;});
+  if(pickName.bal===oldName)pickName.bal=nm;
+  if(pickName.stmt===oldName)pickName.stmt=nm;
+  if(pickName.ard===oldName)pickName.ard=nm;
+  if(curBal===oldName)curBal=nm;
+ }
+ save();renderAll();renderStmt();renderBal();renderArd();updateWho();}
 
 function openAdd(pid,id){
  editing=id||null;
