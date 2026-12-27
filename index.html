@@ -235,7 +235,7 @@ table.st tr:active td{background:#e8f2ec}
 </head>
 <body>
 <div class="hd">
-  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 37</i></span></div>
+  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 38</i></span></div>
   <div style="display:flex;gap:6px;align-items:center"><button id="btnReload" title="تحديث">🔄</button><button id="btnMenu">☰ القائمة</button></div>
 </div>
 
@@ -481,6 +481,13 @@ table.st tr:active td{background:#e8f2ec}
   <div class="lbl">من بوسطه</div><input id="ardFrom" list="dlFroms" placeholder="الجهة أو الحساب اللي اتدفع منه" autocomplete="off"><datalist id="dlFroms"></datalist>
   <div class="lbl">ملحوظة</div><input id="ardNote" placeholder="اختياري">
   <div class="sticky"><button class="btn" id="ardSaveBtn">حفظ</button><button class="btn3" id="ardDel" style="display:none">حذف الدفعة</button><button class="btn2" id="ardClose">إغلاق</button></div>
+</div></div>
+
+<div class="sheet" id="shAsk"><div class="in">
+  <h3 id="askTitle">تأكيد</h3>
+  <div class="mini" id="askMsg" style="white-space:pre-line;margin-top:4px"></div>
+  <div id="askField" style="display:none"><div class="lbl" id="askLbl"></div><input id="askIn" autocomplete="off"></div>
+  <div class="sticky" style="display:flex;gap:8px"><button class="btn" id="askOk" style="flex:1">موافق</button><button class="btn2" id="askCancel" style="flex:1;margin-top:0">إلغاء</button></div>
 </div></div>
 
 <div class="sheet" id="shLand"><div class="in">
@@ -946,7 +953,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 
 </script>
 <script>
-const LS='tamatim_v1', V='37';
+const LS='tamatim_v1', V='38';
 let hadLS=false, S=load(), editing=null, curStmt=null, kindFilter='', stmtView='table', editingExp=null, editingEid=null, curBal=null, editingMoney=null, editingArd=null;
 
 function norm(o){if(!o||!o.moves)return null;o.kinds=o.kinds&&o.kinds.length?o.kinds:['دبل','دبابة'];o.srcs=o.srcs||[];o.parties=o.parties||[];o.moves=o.moves||[];o.seq=o.seq||(o.moves.length+1);o.landCost=o.landCost||{};o.expenses=o.expenses||[];o.eid=o.eid||[];o.money=o.money||[];o.landPay=o.landPay||[];return o;}
@@ -1074,7 +1081,7 @@ function renderStmt(){
 }
 function setKind(k){kindFilter=k;renderStmt();}
 function toggleEx(id){const p=partyById(id);if(!p)return;p.ex=!p.ex;save();renderAll();renderStmt();}
-function renameParty(id){const p=partyById(id);if(!p)return;const v=prompt('اسم العميل:',p.name);if(v===null)return;const nm=v.trim();if(!nm)return;const dup=S.parties.find(x=>x.id!==id&&x.name.trim()===nm);if(dup){if(!confirm('الاسم ده موجود. أدمج الحسابين؟'))return;S.moves.forEach(m=>{if(m.p===id)m.p=dup.id;});S.parties=S.parties.filter(x=>x.id!==id);curStmt=dup.id;}else{
+async function renameParty(id){const p=partyById(id);if(!p)return;const v=await uiAsk('تعديل اسم العميل','اكتب الاسم الجديد','اسم العميل',p.name,'حفظ');if(v===null)return;const nm=v.trim();if(!nm)return;const dup=S.parties.find(x=>x.id!==id&&x.name.trim()===nm);if(dup){if(!(await uiConfirm('الاسم ده موجود بالفعل. أدمج الحسابين في حساب واحد؟','دمج حسابين')))return;S.moves.forEach(m=>{if(m.p===id)m.p=dup.id;});S.parties=S.parties.filter(x=>x.id!==id);curStmt=dup.id;}else{
   const oldName=p.name;
   p.name=nm;
   (S.money||[]).forEach(e=>{if((e.name||'').trim()===oldName)e.name=nm;});
@@ -1107,7 +1114,7 @@ function openAdd(pid,id){
 }
 function editMove(id){const m=S.moves.find(x=>x.id===id);if(!m)return;openAdd(null,id);}
 
-function saveMove(){
+async function saveMove(){
  const name=document.getElementById('fParty').value.trim();
  if(!name){alert('اكتب اسم العميل');return;}
  const p=ensureParty(name);
@@ -1115,14 +1122,14 @@ function saveMove(){
  const kind=document.getElementById('fKind').value;
  if(kind==='__new'){alert('ضيف نوع الحمولة من القائمة الأول');return;}
  const rec={p:p.id,d:d,note:document.getElementById('fNote').value.trim(),kind:kind,qty:num(document.getElementById('fQty').value),cost:num(document.getElementById('fCost').value),paid:num(document.getElementById('fPaid').value),pd:document.getElementById('fPaidDate').value||'',src:document.getElementById('fSrc').value.trim()};
- if(!rec.cost&&!rec.paid&&!confirm('الحركة من غير مبالغ. تحفظها كده؟'))return;
+ if(!rec.cost&&!rec.paid&&!(await uiConfirm('الحركة من غير مبالغ. تحفظها كده؟','تأكيد')))return;
  if(editing){const i=S.moves.findIndex(x=>x.id===editing);if(i>=0)S.moves[i]=Object.assign({},S.moves[i],rec);}
  else{rec.id=uid();rec.seq=S.seq++;S.moves.push(rec);}
  if(rec.src&&!(S.srcs||[]).includes(rec.src))S.srcs.push(rec.src);
  save();editing=null;curStmt=p.id;
  renderAll();openStmt(p.id);
 }
-function delMove(){if(!editing)return;if(!confirm('حذف الحركة نهائي؟'))return;S.moves=S.moves.filter(x=>x.id!==editing);save();editing=null;renderAll();go('pHome');}
+async function delMove(){if(!editing)return;if(!(await uiConfirm('هل تتأكد من حذف الحركة؟ الحذف نهائي.','تأكيد الحذف')))return;S.moves=S.moves.filter(x=>x.id!==editing);save();editing=null;renderAll();go('pHome');}
 
 function renderSearch(){
  const q=(document.getElementById('qSearch').value||'').trim();
@@ -1547,10 +1554,10 @@ function doImport(file){
  };
  if(/\.(json|txt)$/i.test(file.name))rd.readAsText(file);else rd.readAsArrayBuffer(file);
 }
-function applyImport(o){
+async function applyImport(o){
  o.parties=o.parties||[];o.moves=o.moves||[];o.kinds=o.kinds&&o.kinds.length?o.kinds:['دبل','دبابة'];o.srcs=o.srcs||[];o.seq=o.seq||(o.moves.length+1);
  const msg=S.moves.length?'عندك بيانات موجودة. استبدالها بالملف الجديد؟ (لو موافق هيتمسح القديم)':'استيراد '+o.moves.length+' حركة لـ '+o.parties.length+' عميل؟';
- if(!confirm(msg))return;
+ if(!(await uiConfirm(msg,'تأكيد')))return;
  S=o;save();curStmt=null;kindFilter='';
  renderAll();go('pHome');
  const tot=S.parties.filter(p=>!p.ex).reduce((a,p)=>a+netOf(p.id),0);
@@ -1598,13 +1605,15 @@ function restoreRead(file){
   }
   const nw=bkCounts(o),cur=bkCounts(S);
   const msg='الملف اللي اخترته فيه:\n'+bkSummary(nw)+'\n\nالموجود عندك دلوقتي:\n'+bkSummary(cur)+'\n\nاستبدال البيانات الحالية بالنسخة دي؟ (القديم هيتشال)';
-  if(!confirm(msg)){toast('اتلغى الاسترجاع');return;}
-  S=o;
-  S.kinds=S.kinds&&S.kinds.length?S.kinds:['دبل','دبابة'];
-  S.srcs=S.srcs||[];S.seq=S.seq||(S.moves.length+1);
-  save();curStmt=null;curBal=null;kindFilter='';
-  renderAll();go('pHome');
-  setTimeout(()=>alert('تم الاسترجاع — '+S.moves.length+' حركة و '+S.parties.length+' عميل.'),150);
+  uiConfirm(msg,'استرجاع من ملف').then(ok=>{
+   if(!ok){toast('اتلغى الاسترجاع');return;}
+   S=o;
+   S.kinds=S.kinds&&S.kinds.length?S.kinds:['دبل','دبابة'];
+   S.srcs=S.srcs||[];S.seq=S.seq||(S.moves.length+1);
+   save();curStmt=null;curBal=null;kindFilter='';
+   renderAll();go('pHome');
+   setTimeout(()=>alert('تم الاسترجاع — '+S.moves.length+' حركة و '+S.parties.length+' عميل.'),150);
+  });
  };
  rd.onerror=()=>alert('مش قادر يقرا الملف.');
  rd.readAsText(file);
@@ -1645,14 +1654,14 @@ function moneyRows(){
 }
 function balBack(){curBal=null;renderBal();updateWho();}
 function balParty(){return S.parties.find(p=>(p.name||'').trim()===curBal)||null;}
-function renBalName(){
+async function renBalName(){
  const old=curBal;if(!old)return;
- const v=prompt('اسم العميل الجديد:',old);if(v===null)return;
+ const v=await uiAsk('تعديل اسم العميل','اكتب الاسم الجديد','اسم العميل',old,'حفظ');if(v===null)return;
  const nm=v.trim();if(!nm||nm===old)return;
  const p=balParty();
  const dup=S.parties.find(x=>(x.name||'').trim()===nm);
  if(dup&&(!p||dup.id!==p.id)){
-  if(!confirm('الاسم ده موجود. أدمج الحسابين؟'))return;
+  if(!(await uiConfirm('الاسم ده موجود بالفعل. أدمج الحسابين في حساب واحد؟','دمج حسابين')))return;
   if(p){S.moves.forEach(m=>{if(m.p===p.id)m.p=dup.id;});S.parties=S.parties.filter(x=>x.id!==p.id);}
  }else if(p){p.name=nm;}
  (S.money||[]).forEach(e=>{if((e.name||'').trim()===old)e.name=nm;});
@@ -1663,14 +1672,14 @@ function renBalName(){
  if(curBal===old)curBal=nm;
  save();renderAll();renderStmt();renderBal();renderArd();renderCust();updateWho();toast('اتغيّر الاسم');
 }
-function delBalName(){
+async function delBalName(){
  const old=curBal;if(!old)return;
  const p=balParty();
  const nm=p?S.moves.filter(m=>m.p===p.id).length:0;
  const nmon=(S.money||[]).filter(e=>(e.name||'').trim()===old).length;
  if(nm+nmon>0){
-  if(!confirm('«'+old+'» عنده '+nm+' حركة و '+nmon+' حركة فلوس.\nلو مسحته هيتمسحوا معاه — تحذف؟'))return;
- }else if(!confirm('تحذف العميل «'+old+'»؟'))return;
+  if(!(await uiConfirm('هل تتأكد من الحذف؟\n«'+old+'» عنده '+nm+' حركة و '+nmon+' حركة فلوس، وهيتمسحوا معاه.','تأكيد الحذف')))return;
+ }else if(!(await uiConfirm('هل تتأكد من حذف العميل «'+old+'»؟','تأكيد الحذف')))return;
  if(p){S.moves=S.moves.filter(m=>m.p!==p.id);S.parties=S.parties.filter(x=>x.id!==p.id);if(curStmt===p.id)curStmt=null;}
  S.money=(S.money||[]).filter(e=>(e.name||'').trim()!==old);
  S.landPay=(S.landPay||[]).filter(x=>(x.name||'').trim()!==old&&(x.from||'').trim()!==old);
@@ -1678,15 +1687,15 @@ function delBalName(){
  if(curBal===old)curBal=null;
  save();renderAll();renderBal();renderCust();updateWho();toast('اتحذف العميل');
 }
-function delParty(id){
+async function delParty(id){
  const p=partyById(id);if(!p)return;
  const nm=S.moves.filter(m=>m.p===id).length;
  const nmon=(S.money||[]).filter(e=>(e.name||'').trim()===p.name).length;
  const n=nm+nmon;
  if(n>0){
-  if(!confirm('«'+p.name+'» عنده '+nm+' حركة و '+nmon+' حركة فلوس.\nلو مسحت العميل هيتمسحوا معاه — تحذف؟'))return;
+  if(!(await uiConfirm('هل تتأكد من الحذف؟\n«'+p.name+'» عنده '+nm+' حركة و '+nmon+' حركة فلوس، وهيتمسحوا معاه.','تأكيد الحذف')))return;
  }else{
-  if(!confirm('تحذف العميل «'+p.name+'»؟'))return;
+  if(!(await uiConfirm('هل تتأكد من حذف العميل «'+p.name+'»؟','تأكيد الحذف')))return;
  }
  S.moves=S.moves.filter(m=>m.p!==id);
  S.money=(S.money||[]).filter(e=>(e.name||'').trim()!==p.name);
@@ -1788,7 +1797,7 @@ function saveMoney(){
  else{rec.id=uid();S.money.push(rec);}
  save();curBal=name;editingMoney=null;hide('shMoney');renderBal();
 }
-function delMoney(){if(!editingMoney)return;if(!confirm('حذف الحركة؟'))return;S.money=S.money.filter(x=>x.id!==editingMoney);save();editingMoney=null;hide('shMoney');renderBal();}
+async function delMoney(){if(!editingMoney)return;if(!(await uiConfirm('هل تتأكد من الحذف؟','تأكيد الحذف')))return;S.money=S.money.filter(x=>x.id!==editingMoney);save();editingMoney=null;hide('shMoney');renderBal();}
 
 function landList(){return (S.srcs||[]).slice();}
 let landTarget=null, pickName={bal:'',stmt:'',ard:''};
@@ -1834,10 +1843,10 @@ function pkBind(kind){
 }
 function pkBindAll(){['bal','stmt','ard'].forEach(pkBind);}
 function curArdLand(){const s=document.getElementById('ardSel');return s?s.value:'';}
-function renameLand(){
+async function renameLand(){
  const old=curArdLand();
  if(!old){toast('اختار أرض الأول');return;}
- const v=prompt('اسم الأرض الجديد:',old);
+ const v=await uiAsk('تعديل اسم الأرض','اكتب الاسم الجديد','اسم الأرض',old,'حفظ');
  if(v===null)return;
  const nm=v.trim();
  if(!nm||nm===old)return;
@@ -1849,13 +1858,14 @@ function renameLand(){
  if(S.landCost&&Object.prototype.hasOwnProperty.call(S.landCost,old)){S.landCost[nm]=S.landCost[old];delete S.landCost[old];}
  save();renderAll();renderArd();renderLand();toast('اتغيّر اسم الأرض');
 }
-function delLand(){
+async function delLand(){
  const land=curArdLand();
  if(!land){toast('اختار أرض الأول');return;}
  const nm=S.moves.filter(m=>m.src===land).length;
  const np=(S.landPay||[]).filter(x=>x.land===land).length;
  const n=nm+np;
- if(n>0&&!confirm('«'+land+'» فيها '+n+' حركة مرتبطة.\nلو مسحت الأرض، الحركات هتفضل موجودة بس من غير أرض.\nتحذف؟'))return;
+ if(n>0&&!(await uiConfirm('هل تتأكد من الحذف؟\n«'+land+'» فيها '+n+' حركة مرتبطة، والحركات هتفضل موجودة بس من غير أرض.','تأكيد الحذف')))return;
+ else if(n===0&&!(await uiConfirm('هل تتأكد من حذف الأرض «'+land+'»؟','تأكيد الحذف')))return;
  S.moves.forEach(m=>{if(m.src===land)m.src='';});
  (S.landPay||[]).forEach(x=>{if(x.land===land)x.land='';});
  (S.expenses||[]).forEach(e=>{if(e.land===land)e.land='';});
@@ -1952,7 +1962,7 @@ function saveArd(){
  else{rec.id=uid();S.landPay.push(rec);}
  save();editingArd=null;hide('shArd');document.getElementById('ardSel').value=land;renderArd();
 }
-function delArd(){if(!editingArd)return;if(!confirm('حذف الدفعة؟'))return;S.landPay=S.landPay.filter(y=>y.id!==editingArd);save();editingArd=null;hide('shArd');renderArd();}
+async function delArd(){if(!editingArd)return;if(!(await uiConfirm('هل تتأكد من حذف الدفعة؟','تأكيد الحذف')))return;S.landPay=S.landPay.filter(y=>y.id!==editingArd);save();editingArd=null;hide('shArd');renderArd();}
 
 function curLand(){const el=document.getElementById('landSel');return el?el.value:'';}
 function renderLand(){
@@ -2001,7 +2011,7 @@ function saveExp(){
  else{rec.id=uid();S.expenses.push(rec);}
  save();editingExp=null;hide('shExp');renderLand();
 }
-function delExp(){if(!editingExp)return;if(!confirm('حذف المصروف؟'))return;S.expenses=S.expenses.filter(x=>x.id!==editingExp);save();editingExp=null;hide('shExp');renderLand();}
+async function delExp(){if(!editingExp)return;if(!(await uiConfirm('هل تتأكد من حذف المصروف؟','تأكيد الحذف')))return;S.expenses=S.expenses.filter(x=>x.id!==editingExp);save();editingExp=null;hide('shExp');renderLand();}
 
 function renderEid(){
  const list=(S.eid||[]).slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''));
@@ -2038,7 +2048,7 @@ function saveEid(){
  else{rec.id=uid();S.eid.push(rec);}
  save();editingEid=null;hide('shEid');renderEid();
 }
-function delEid(){if(!editingEid)return;if(!confirm('حذف الحركة؟'))return;S.eid=S.eid.filter(x=>x.id!==editingEid);save();editingEid=null;hide('shEid');renderEid();}
+async function delEid(){if(!editingEid)return;if(!(await uiConfirm('هل تتأكد من الحذف؟','تأكيد الحذف')))return;S.eid=S.eid.filter(x=>x.id!==editingEid);save();editingEid=null;hide('shEid');renderEid();}
 
 function saveUiState(){
  try{
@@ -2065,6 +2075,30 @@ function restoreUiState(){
  setTimeout(()=>window.scrollTo(0,o.y||0),80);
 }
 function go(p){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('on',x.id===p));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));if(p==='pSearch')renderSearch();if(p==='pCust')renderCust();if(p==='pHome')renderHome();if(p==='pBal')renderBal();if(p!=='pBal')curBal=null;if(p==='pBalOld')renderBalOld();if(p==='pLand')renderLand();if(p==='pEid')renderEid();if(p==='pArd')renderArd();syncBars();updateWho();window.scrollTo(0,0);}
+let askResolve=null;
+function uiAsk(title,msg,label,val,okText){
+ return new Promise(res=>{
+  askResolve=res;
+  document.getElementById('askTitle').textContent=title||'';
+  document.getElementById('askMsg').textContent=msg||'';
+  const f=document.getElementById('askField');
+  if(label){f.style.display='block';document.getElementById('askLbl').textContent=label;const i=document.getElementById('askIn');i.value=val||'';setTimeout(()=>{try{i.focus();i.select();}catch(e){}},180);}
+  else f.style.display='none';
+  document.getElementById('askOk').textContent=okText||'موافق';
+  show('shAsk');
+ });
+}
+function uiConfirm(msg,title){return uiAsk(title||'تأكيد',msg||'هل تتأكد من الحذف؟',null,'',title==='تأكيد الحذف'?'حذف':'موافق').then(v=>v!==null);}
+function uiAlert(msg,title){return uiAsk(title||'ملاحظة',msg||'',null,'','تم').then(()=>{});}
+function uiBindAsk(){
+ document.getElementById('askOk').onclick=()=>{
+  const f=document.getElementById('askField');
+  const v=(f&&f.style.display!=='none')?document.getElementById('askIn').value:true;
+  const r=askResolve;askResolve=null;hide('shAsk');if(r)r(v);
+ };
+ document.getElementById('askCancel').onclick=()=>{const r=askResolve;askResolve=null;hide('shAsk');if(r)r(null);};
+}
+window.alert=function(m){uiAlert(String(m));};
 function show(id){document.getElementById(id).classList.add('on');}
 function hide(id){document.getElementById(id).classList.remove('on');}
 
@@ -2073,6 +2107,7 @@ function init(){
  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>go(b.dataset.p));
  document.getElementById('btnMenu').onclick=()=>{const m=document.getElementById('menuRng');if(m)m.innerHTML='الفترة الحالية: <b>'+esc(rngSumText())+'</b><br>بتتغير من الشريط اللي فوق التقرير في كل تاب.';show('shMenu');};
  document.getElementById('mClose').onclick=()=>hide('shMenu');
+ uiBindAsk();
  pkBindAll();
  document.getElementById('btnRenLand').onclick=renameLand;
  document.getElementById('btnRenCust').onclick=renBalName;
@@ -2130,7 +2165,7 @@ function init(){
  document.getElementById('expClose').onclick=()=>hide('shExp');
  document.getElementById('qSearch').oninput=renderSearch;
  document.getElementById('stmtParty').onchange=e=>{curStmt=e.target.value;kindFilter='';renderStmt();updateWho();};
- document.getElementById('btnNewParty').onclick=()=>{const v=prompt('اسم العميل الجديد:');if(v&&v.trim()){const p=ensureParty(v);save();renderAll();openStmt(p.id);}};
+ document.getElementById('btnNewParty').onclick=async()=>{const v=await uiAsk('عميل جديد','اكتب اسم العميل','اسم العميل','','حفظ');if(v&&v.trim()){const p=ensureParty(v);save();renderAll();openStmt(p.id);}};
  document.getElementById('btnSave').onclick=saveMove;
  document.getElementById('btnDelMove').onclick=delMove;
  document.getElementById('fSrc').onchange=e=>{if(e.target.value==='__new'){const back=(S.srcs||[])[0]||'';e.target.value=back;openNewLand('fSrc');}};
@@ -2139,7 +2174,7 @@ function init(){
  document.getElementById('landClose').onclick=()=>hide('shLand');
  document.getElementById('landNameIn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();saveNewLand();}};
  document.getElementById('landNameIn').oninput=e=>{const v=e.target.value.trim();const dup=(S.srcs||[]).includes(v);document.getElementById('landDupWarn').style.display=(v&&dup)?'block':'none';};
- document.getElementById('fKind').onchange=e=>{if(e.target.value==='__new'){const v=prompt('اسم نوع الحمولة الجديد:');if(v&&v.trim()){if(!S.kinds.includes(v.trim()))S.kinds.push(v.trim());save();fillSelects();e.target.value=v.trim();}else{e.target.value=S.kinds[0]||'';}}};
+ document.getElementById('fKind').onchange=async e=>{if(e.target.value==='__new'){const v=await uiAsk('نوع حمولة جديد','اكتب اسم النوع','اسم النوع','','حفظ');if(v&&v.trim()){if(!S.kinds.includes(v.trim()))S.kinds.push(v.trim());save();fillSelects();e.target.value=v.trim();}else{e.target.value=S.kinds[0]||'';}}};
  document.querySelectorAll('.sheet').forEach(s=>s.onclick=e=>{if(e.target===s)s.classList.remove('on');});
  renderAll();
  syncBars();
