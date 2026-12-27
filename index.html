@@ -123,7 +123,7 @@ table.st.fit th{font-size:9px;letter-spacing:-.2px}
 .rngbar .rb span{display:block;font-size:10px;color:#6b7280;margin-bottom:3px;font-weight:600}
 .rngbar input{width:100%;padding:7px 6px;border:1px solid #d5dae0;border-radius:8px;font-size:12px;font-family:inherit;background:#fff}
 .rngbar button{background:#fff;border:1px solid #d5dae0;border-radius:8px;padding:7px 8px;font-size:11px;font-family:inherit;color:#14532d;font-weight:600;white-space:nowrap}
-@media print{@page{size:A4;margin:12mm}@media print{.pdscale{height:auto!important;overflow:visible!important}.pdwrap{position:static!important;width:auto!important;transform:none!important}.pd{width:auto!important;padding:0!important}}body>*{display:none!important}#printDoc{display:block!important;position:static!important;background:#fff!important;padding:0!important;overflow:visible!important}.pdbar{display:none!important}.pd{box-shadow:none!important;padding:0!important;min-height:0!important;width:auto!important}.pd table{font-size:11.5px}.pd th{background:#14532d!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.pd tbody tr:nth-child(even) td{background:#f4f8f5!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media print{@page{size:A4;margin:12mm}.pdscale{height:auto!important;overflow:visible!important}.pdwrap{position:static!important;width:auto!important;transform:none!important}.pd{width:auto!important;padding:0!important}body>*{display:none!important}#printDoc{display:block!important;position:static!important;background:#fff!important;padding:0!important;overflow:visible!important}.pdbar{display:none!important}.pd{box-shadow:none!important;padding:0!important;min-height:0!important;width:auto!important}.pd table{font-size:11.5px}.pd th{background:#14532d!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.pd tbody tr:nth-child(even) td{background:#f4f8f5!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 #toast{position:fixed;top:60px;left:50%;transform:translateX(-50%);background:#14532d;color:#fff;padding:9px 16px;border-radius:20px;font-size:12.5px;z-index:70;opacity:0;transition:opacity .25s;pointer-events:none}
 #toast.on{opacity:1}
 .dupw{display:none;background:#fff8e6;border:1px solid #f0dca8;color:#7a5b12;border-radius:9px;padding:7px 9px;font-size:11px;margin-top:5px;line-height:1.6}
@@ -134,7 +134,7 @@ td.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </head>
 <body>
 <div class="hd">
-  <div class="t2"><b>محاسب محمد سيد عبدالسلام</b><span>01111408856</span><span>إدارة الحاج عيد ابو جبل <i class="v" id="ver">9</i></span></div>
+  <div class="t2"><b>محاسب محمد سيد عبدالسلام</b><span>01111408856</span><span>إدارة الحاج عيد ابو جبل <i class="v" id="ver">10</i></span></div>
   <div style="display:flex;gap:6px;align-items:center"><button id="btnReload" title="تحديث">🔄</button><button id="btnMenu">☰ القائمة</button></div>
 </div>
 
@@ -234,7 +234,7 @@ td.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 <div class="page" id="pLand">
   <div class="rngbar" data-tab="pLand"><div class="rb"><span>من</span><input type="date" class="rfrom"></div><div class="rb"><span>إلى</span><input type="date" class="rto"></div><button onclick="rngQuick('month',this)">الشهر ده</button><button onclick="rngQuick('all',this)">كله</button></div>
-  <div class="card" style="padding:8px"><select id="landSel"></select></div>
+  <div class="card" style="padding:8px"><select id="landSel"></select><button class="btn" id="btnNewLand2" style="margin-top:8px">+ أرض جديدة</button></div>
   <div class="grid">
     <div class="kpi"><div class="t">إجمالي المبيعات</div><div class="n" id="lSales">0</div></div>
     <div class="kpi"><div class="t">إجمالي المصروفات</div><div class="n" id="lExp">0</div></div>
@@ -269,7 +269,7 @@ td.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 <div class="page" id="pArd">
   <div class="rngbar" data-tab="pArd"><div class="rb"><span>من</span><input type="date" class="rfrom"></div><div class="rb"><span>إلى</span><input type="date" class="rto"></div><button onclick="rngQuick('month',this)">الشهر ده</button><button onclick="rngQuick('all',this)">كله</button></div>
-  <div class="card" style="padding:8px"><select id="ardSel"></select></div>
+  <div class="card" style="padding:8px"><select id="ardSel"></select><button class="btn" id="btnNewLand" style="margin-top:8px">+ أرض جديدة</button></div>
   <div class="grid">
     <div class="kpi"><div class="t">قيمة الأرض</div><div class="n" id="aVal">0</div></div>
     <div class="kpi"><div class="t">المدفوع</div><div class="n good" id="aPaid">0</div></div>
@@ -372,6 +372,13 @@ td.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   <div class="sticky"><button class="btn" id="ardSaveBtn">حفظ</button><button class="btn3" id="ardDel" style="display:none">حذف الدفعة</button><button class="btn2" id="ardClose">إغلاق</button></div>
 </div></div>
 
+<div class="sheet" id="shLand"><div class="in">
+  <h3>أرض جديدة</h3>
+  <div class="lbl">اسم الأرض</div><input id="landNameIn" placeholder="مثال: أرض الطريق" autocomplete="off">
+  <div class="mini" id="landDupWarn" style="display:none;color:#b42318;margin-top:6px">الاسم ده موجود بالفعل — هيتم اختياره.</div>
+  <div class="sticky"><button class="btn" id="landSaveBtn">حفظ واختيار</button><button class="btn2" id="landClose">إغلاق</button></div>
+</div></div>
+
 <div class="sheet" id="shRange"><div class="in">
   <h3>الفترة</h3>
   <div class="mini">اختار من وإلى، أو استخدم الاختصارات.</div>
@@ -415,7 +422,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 
 </script>
 <script>
-const LS='tamatim_v1', V='9';
+const LS='tamatim_v1', V='10';
 let hadLS=false, S=load(), editing=null, curStmt=null, kindFilter='', stmtView='table', editingExp=null, editingEid=null, curBal=null, editingMoney=null, editingArd=null;
 
 function norm(o){if(!o||!o.moves)return null;o.kinds=o.kinds&&o.kinds.length?o.kinds:['دبل','دبابة'];o.srcs=o.srcs||[];o.parties=o.parties||[];o.moves=o.moves||[];o.seq=o.seq||(o.moves.length+1);o.landCost=o.landCost||{};o.expenses=o.expenses||[];o.eid=o.eid||[];o.money=o.money||[];o.landPay=o.landPay||[];return o;}
@@ -1050,10 +1057,39 @@ function saveMoney(){
 function delMoney(){if(!editingMoney)return;if(!confirm('حذف الحركة؟'))return;S.money=S.money.filter(x=>x.id!==editingMoney);save();editingMoney=null;hide('shMoney');renderBal();}
 
 function landList(){return (S.srcs||[]).slice();}
+let landTarget=null;
+function openNewLand(t){
+ landTarget=t||null;
+ const inp=document.getElementById('landNameIn');inp.value='';
+ document.getElementById('landDupWarn').style.display='none';
+ show('shLand');setTimeout(()=>{try{inp.focus();}catch(e){}},150);
+}
+function saveNewLand(){
+ const inp=document.getElementById('landNameIn');
+ const v=inp.value.trim();
+ if(!v){alert('اكتب اسم الأرض');inp.focus();return;}
+ S.srcs=S.srcs||[];
+ const had=S.srcs.includes(v);
+ if(!had)S.srcs.push(v);
+ save();
+ const t=landTarget;landTarget=null;
+ hide('shLand');
+ fillSelects();
+ fillLandSel('ardSel',document.getElementById('ardSel').value);
+ fillLandSel('landSel',document.getElementById('landSel').value);
+ if(t==='fSrc'){fillLandSel('fSrc',v);document.getElementById('fSrc').value=v;}
+ else if(t==='ardLand'){fillLandSel('ardLand',v);document.getElementById('ardLand').value=v;}
+ else{document.getElementById('ardSel').value=v;fillLandSel('ardSel',v);renderArd();}
+ if(document.getElementById('pLand').classList.contains('on'))renderLand();
+ toast(had?'تم — الأرض موجودة وتم اختيارها':'تم — الأرض اتضافت: '+v);
+}
 function fillLandSel(id,val){
  const el=document.getElementById(id);if(!el)return;
- el.innerHTML=landList().map(x=>'<option>'+esc(x)+'</option>').join('')+'<option value="__new">+ أرض جديدة</option>';
- if(val&&landList().includes(val))el.value=val;
+ const L=landList().slice().sort((a,b)=>a.localeCompare(b,'ar'));
+ const withNew=(id==='fSrc'||id==='ardLand');
+ if(!L.length&&!withNew){el.innerHTML='<option value="">— مفيش أراضي لسه —</option>';return;}
+ el.innerHTML=L.map(x=>'<option>'+esc(x)+'</option>').join('')+(withNew?'<option value="__new">+ أرض جديدة</option>':'');
+ if(val&&L.includes(val))el.value=val;
 }
 function ardStats(land){
  const pays=(S.landPay||[]).filter(x=>x.land===land&&inRng(x.date));
@@ -1237,7 +1273,7 @@ function init(){
  document.getElementById('ardSaveBtn').onclick=saveArd;
  document.getElementById('ardDel').onclick=delArd;
  document.getElementById('ardClose').onclick=()=>hide('shArd');
- document.getElementById('ardLand').onchange=e=>{if(e.target.value==='__new'){const v=prompt('اسم الأرض الجديدة:');if(v&&v.trim()){if(!(S.srcs||[]).includes(v.trim())){S.srcs=S.srcs||[];S.srcs.push(v.trim());save();}fillLandSel('ardLand',v.trim());fillLandSel('ardSel',v.trim());fillSelects();e.target.value=v.trim();}else{e.target.value=(S.srcs||[])[0]||'';}}};
+ document.getElementById('ardLand').onchange=e=>{if(e.target.value==='__new'){const back=(S.srcs||[])[0]||'';e.target.value=back;openNewLand('ardLand');}};
  document.getElementById('mSave').onclick=saveMoney;
  document.getElementById('mDel').onclick=delMoney;
  document.getElementById('mClose').onclick=()=>hide('shMoney');
@@ -1253,7 +1289,12 @@ function init(){
  document.getElementById('btnNewParty').onclick=()=>{const v=prompt('اسم العميل الجديد:');if(v&&v.trim()){const p=ensureParty(v);save();renderAll();openStmt(p.id);}};
  document.getElementById('btnSave').onclick=saveMove;
  document.getElementById('btnDelMove').onclick=delMove;
- document.getElementById('fSrc').onchange=e=>{if(e.target.value==='__new'){const v=prompt('اسم الأرض الجديدة:');if(v&&v.trim()){if(!(S.srcs||[]).includes(v.trim())){S.srcs=S.srcs||[];S.srcs.push(v.trim());save();}fillSelects();e.target.value=v.trim();}else{e.target.value=(S.srcs||[])[0]||'';}}};
+ document.getElementById('fSrc').onchange=e=>{if(e.target.value==='__new'){const back=(S.srcs||[])[0]||'';e.target.value=back;openNewLand('fSrc');}};
+ ['btnNewLand','btnNewLand2'].forEach(id=>{const b=document.getElementById(id);if(b)b.onclick=()=>openNewLand('ardSel');});
+ document.getElementById('landSaveBtn').onclick=saveNewLand;
+ document.getElementById('landClose').onclick=()=>hide('shLand');
+ document.getElementById('landNameIn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();saveNewLand();}};
+ document.getElementById('landNameIn').oninput=e=>{const v=e.target.value.trim();const dup=(S.srcs||[]).includes(v);document.getElementById('landDupWarn').style.display=(v&&dup)?'block':'none';};
  document.getElementById('fKind').onchange=e=>{if(e.target.value==='__new'){const v=prompt('اسم نوع الحمولة الجديد:');if(v&&v.trim()){if(!S.kinds.includes(v.trim()))S.kinds.push(v.trim());save();fillSelects();e.target.value=v.trim();}else{e.target.value=S.kinds[0]||'';}}};
  document.querySelectorAll('.sheet').forEach(s=>s.onclick=e=>{if(e.target===s)s.classList.remove('on');});
  renderAll();
