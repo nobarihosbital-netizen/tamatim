@@ -274,7 +274,7 @@ table.st tr:active td{background:#e8f2ec}
 </head>
 <body>
 <div class="hd">
-  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 82</i></span></div>
+  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 83</i></span></div>
   <div style="display:flex;gap:6px;align-items:center"><button id="btnReload" title="تحديث">↻ تحديث</button><button id="btnMenu">☰ القائمة</button></div>
 </div>
 
@@ -1136,7 +1136,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
  */function n(e){return e>=65&&e<=90||95===e||e>=97&&e<=122||e>=192&&e<=214||e>=216&&e<=246||e>=248&&e<=767||e>=880&&e<=893||e>=895&&e<=8191||e>=8204&&e<=8205||e>=8304&&e<=8591||e>=11264&&e<=12271||e>=12289&&e<=55295||e>=63744&&e<=64975||e>=65008&&e<=65533||e>=65536&&e<=983039}Object.defineProperty(r,"__esModule",{value:!0}),r.NC_NAME_START_CHAR="A-Z_a-z\xc0-\xd6\xd8-\xf6\xf8-\u02ff\u0370-\u037d\u037f-\u1fff\u200c-\u200d\u2070-\u218f\u2c00-\u2fef\u3001-\ud7ff\uf900-\ufdcf\ufdf0-\ufffd\ud800\udc00-\udb7f\udfff",r.NC_NAME_CHAR="-"+r.NC_NAME_START_CHAR+".0-9\xb7\u0300-\u036f\u203f-\u2040",r.NC_NAME_START_CHAR_RE=new RegExp("^["+r.NC_NAME_START_CHAR+"]$","u"),r.NC_NAME_CHAR_RE=new RegExp("^["+r.NC_NAME_CHAR+"]$","u"),r.NC_NAME_RE=new RegExp("^["+r.NC_NAME_START_CHAR+"]["+r.NC_NAME_CHAR+"]*$","u"),r.isNCNameStartChar=n,r.isNCNameChar=function(e){return n(e)||45===e||46===e||e>=48&&e<=57||183===e||e>=768&&e<=879||e>=8255&&e<=8256}},{}]},{},[15])(15)}));
 //# sourceMappingURL=exceljs.min.js.map</script>
 <script>
-const LS='tamatim_v1', V='82';
+const LS='tamatim_v1', V='83';
 let hadLS=false, S=load(), editing=null, curStmt=null, kindFilter='', stmtView='table', editingExp=null, editingEid=null, curBal=null, editingMoney=null, editingArd=null;
 
 function norm(o){if(!o||!o.moves)return null;o.kinds=o.kinds&&o.kinds.length?o.kinds:['دبل','دبابة'];o.srcs=o.srcs||[];o.parties=o.parties||[];o.moves=o.moves||[];o.seq=o.seq||(o.moves.length+1);o.landCost=o.landCost||{};o.expenses=o.expenses||[];o.eid=o.eid||[];o.money=o.money||[];o.landPay=o.landPay||[];return o;}
@@ -1158,6 +1158,7 @@ function idbGet(){return idbOpen().then(db=>new Promise((res,rej)=>{try{const tx
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
 function num(x){if(x===null||x===undefined||x==='')return 0;if(typeof x==='number')return isFinite(x)?x:0;const s=String(x).replace(/[^\d.\-]/g,'');return s?parseFloat(s)||0:0;}
 function money(n){n=Math.round((+n||0)*100)/100;return n.toLocaleString('en-US',{maximumFractionDigits:2});}
+function safeName(s){return String(s==null?'':s).replace(/[\/\\:*?"<>|]/g,'-').replace(/\s+/g,' ').trim();}
 function dayName(dd){
  const ar=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
  let d=new Date();
@@ -1831,6 +1832,7 @@ function previewDoc(name,title,sub,head,rows,totals,widths,who,xls,style,fname){
  pdfXlsFn=xls||null;
  pdfName=name;
  pdfFileName=fname||'';
+ if(!pdfFileName){const wn=String(who||'').trim();if(wn&&wn!=='—'&&!/^كل/.test(wn))pdfFileName='كشف حساب '+wn;}
  const cg=widths?'<colgroup>'+widths.map(w=>'<col style="width:'+w+'">').join('')+'</colgroup>':'';
  const bi=head.length-1, balCol=/رصيد|المتبقي|الصافي/.test(String(head[bi]||''));
  const body=rows.map(r=>'<tr>'+r.map((c,i)=>'<td class="'+((i===1)?'wrap ':'')+((i===1&&/اسم/.test(String(head[1]||'')))?'r ':'')+((i>=r.length-3)?'num ':'')+((balCol&&i===bi)?'bal':'')+'">'+esc(c)+'</td>').join('')+'</tr>').join('');
@@ -1910,7 +1912,7 @@ function buildPdfBlob(){
 function prepPdf(){
  pdfBlob=null;const btn=document.getElementById('pdSave');
  if(btn)btn.textContent='⏳ بيتجهز الـ PDF...';
- const nm=(pdfFileName||pdfName||'تقرير')+'.pdf';
+ const nm=safeName(pdfFileName||pdfName||'تقرير')+'.pdf';
  pdfJob=buildPdfBlob().then(b=>{
   pdfBlob=b;window.__lastPdf={name:nm,size:b.size};
   if(btn)btn.textContent='🖨️ حفظ / مشاركة PDF';
@@ -1967,6 +1969,7 @@ function dlBlobNow(blob,name){
  toast('الملف جاهز: '+name);
 }
 function saveWorkbook(wb,name){
+ name=safeName(name)||'حسابات الطماطم.xlsx';
  try{
   const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});
   const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
@@ -1980,7 +1983,7 @@ function saveWorkbook(wb,name){
  }catch(e){try{saveWorkbook(wb,name);}catch(e2){alert('تعذر حفظ الملف');}}
 }
 async function doPrint(){
- const nm=pdfFileName?(pdfFileName+'.pdf'):FIXED.pdf;
+ const nm=pdfFileName?(safeName(pdfFileName)+'.pdf'):FIXED.pdf;
  let blob=pdfBlob;
  if(!blob){try{blob=await (pdfJob||buildPdfBlob());pdfBlob=blob;}catch(e){blob=null;}}
  if(!blob){toast('تعذر تجهيز PDF — جرّب الطباعة');try{window.print();}catch(e){}return;}
@@ -2431,7 +2434,7 @@ function exportBal(){
  ws['!cols']=[{wch:12},{wch:20},{wch:12},{wch:26},{wch:20},{wch:12}];
  setNum(ws,[2,5]);
  XLSX.utils.book_append_sheet(wb,ws,'الأرصدة');
- saveWorkbook(wb,'أرصدة العملاء.xlsx');
+ saveWorkbook(wb,((pickName.bal?('كشف حساب '+pickName.bal):'أرصدة العملاء'))+'.xlsx');
 }
 function openMoney(id){
  editingMoney=id||null;const e=id?(S.money||[]).find(x=>x.id===id):null;
@@ -2786,7 +2789,7 @@ function exportExp(){
  out.push([]);out.push(['','إجمالي المصروفات','','',rows.reduce((a,e)=>a+(+e.amount||0),0)]);
  const ws=XLSX.utils.aoa_to_sheet(out);ws['!cols']=[{wch:14},{wch:30},{wch:18},{wch:18},{wch:14}];
  setNum(ws,[4]);XLSX.utils.book_append_sheet(wb,ws,'المصاريف');
- saveWorkbook(wb,'المصاريف.xlsx');
+ saveWorkbook(wb,((xpPay?('كشف حساب '+xpPay):'المصاريف'))+'.xlsx');
 }
 function setNtView(v){ntView=(v==='stmt')?'stmt':'table';renderNote();}
 function setLabView(v){labView=(v==='stmt')?'stmt':'table';renderLab();}
@@ -2919,7 +2922,7 @@ function exportNoteStmt(){
  out.push([]);out.push(['','إجمالي المدفوع','',tOut,'','']);out.push(['','إجمالي المقبوض','','',tIn,'']);out.push(['','الصافي','','','',tIn-tOut]);
  const ws=XLSX.utils.aoa_to_sheet(out);ws['!cols']=[{wch:14},{wch:26},{wch:16},{wch:12},{wch:12},{wch:14}];
  XLSX.utils.book_append_sheet(wb,ws,'كشف الكناشة');
- saveWorkbook(wb,'كشف حساب الكناشة.xlsx');
+ saveWorkbook(wb,((ntPay?('كشف حساب '+ntPay):'كشف حساب الكناشة'))+'.xlsx');
 }
 function exportNote(){
  if(ntView==='stmt'){exportNoteStmt();return;}
@@ -3048,7 +3051,7 @@ function exportLaborStmt(){
  out.push([]);out.push(['','إجمالي المبلغ','',tA,tP,'']);out.push(['','المتبقي','','','',tA-tP]);
  const ws=XLSX.utils.aoa_to_sheet(out);ws['!cols']=[{wch:14},{wch:24},{wch:16},{wch:14},{wch:14},{wch:14}];
  XLSX.utils.book_append_sheet(wb,ws,'كشف العمالة');
- saveWorkbook(wb,'كشف حساب العمالة.xlsx');
+ saveWorkbook(wb,((labPay?('كشف حساب '+labPay):'كشف حساب العمالة'))+'.xlsx');
 }
 function exportLabor(){
  if(labView==='stmt'){exportLaborStmt();return;}
