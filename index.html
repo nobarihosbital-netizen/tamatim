@@ -274,7 +274,7 @@ table.st tr:active td{background:#e8f2ec}
 </head>
 <body>
 <div class="hd">
-  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 80</i></span></div>
+  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 81</i></span></div>
   <div style="display:flex;gap:6px;align-items:center"><button id="btnReload" title="تحديث">↻ تحديث</button><button id="btnMenu">☰ القائمة</button></div>
 </div>
 
@@ -1136,7 +1136,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
  */function n(e){return e>=65&&e<=90||95===e||e>=97&&e<=122||e>=192&&e<=214||e>=216&&e<=246||e>=248&&e<=767||e>=880&&e<=893||e>=895&&e<=8191||e>=8204&&e<=8205||e>=8304&&e<=8591||e>=11264&&e<=12271||e>=12289&&e<=55295||e>=63744&&e<=64975||e>=65008&&e<=65533||e>=65536&&e<=983039}Object.defineProperty(r,"__esModule",{value:!0}),r.NC_NAME_START_CHAR="A-Z_a-z\xc0-\xd6\xd8-\xf6\xf8-\u02ff\u0370-\u037d\u037f-\u1fff\u200c-\u200d\u2070-\u218f\u2c00-\u2fef\u3001-\ud7ff\uf900-\ufdcf\ufdf0-\ufffd\ud800\udc00-\udb7f\udfff",r.NC_NAME_CHAR="-"+r.NC_NAME_START_CHAR+".0-9\xb7\u0300-\u036f\u203f-\u2040",r.NC_NAME_START_CHAR_RE=new RegExp("^["+r.NC_NAME_START_CHAR+"]$","u"),r.NC_NAME_CHAR_RE=new RegExp("^["+r.NC_NAME_CHAR+"]$","u"),r.NC_NAME_RE=new RegExp("^["+r.NC_NAME_START_CHAR+"]["+r.NC_NAME_CHAR+"]*$","u"),r.isNCNameStartChar=n,r.isNCNameChar=function(e){return n(e)||45===e||46===e||e>=48&&e<=57||183===e||e>=768&&e<=879||e>=8255&&e<=8256}},{}]},{},[15])(15)}));
 //# sourceMappingURL=exceljs.min.js.map</script>
 <script>
-const LS='tamatim_v1', V='80';
+const LS='tamatim_v1', V='81';
 let hadLS=false, S=load(), editing=null, curStmt=null, kindFilter='', stmtView='table', editingExp=null, editingEid=null, curBal=null, editingMoney=null, editingArd=null;
 
 function norm(o){if(!o||!o.moves)return null;o.kinds=o.kinds&&o.kinds.length?o.kinds:['دبل','دبابة'];o.srcs=o.srcs||[];o.parties=o.parties||[];o.moves=o.moves||[];o.seq=o.seq||(o.moves.length+1);o.landCost=o.landCost||{};o.expenses=o.expenses||[];o.eid=o.eid||[];o.money=o.money||[];o.landPay=o.landPay||[];return o;}
@@ -2037,7 +2037,7 @@ function exportLand(){
  exps.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).forEach(e=>{if(!inRng(e.date))return;erun2+=(+e.amount||0);rows.push([e.date?shortD(e.date):'',e.name,+e.amount||0,erun2]);});
  const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:16},{wch:24},{wch:14},{wch:14}];
  setNum(ws,[1,2]);XLSX.utils.book_append_sheet(wb,ws,'تصفية الارض');
- saveWorkbook(wb,'تصفية الارض - '+land+'.xlsx');
+ saveWorkbook(wb,'تصفية أرض '+land+'.xlsx');
 }
 function exportArd(){
  const land=document.getElementById('ardSel').value;const st=ardStats(land);
@@ -2048,7 +2048,7 @@ function exportArd(){
  st.pays.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).forEach(x=>{if(!inRng(x.date))return;rows.push([x.date?shortD(x.date):'',land,+x.amount||0,ardCells(x).acc,ardCells(x).mid,ardCells(x).note]);});
  const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:12},{wch:14},{wch:12},{wch:18},{wch:18},{wch:20}];
  setNum(ws,[2]);XLSX.utils.book_append_sheet(wb,ws,'الأراضي');
- saveWorkbook(wb,'الأراضي - '+land+'.xlsx');
+ saveWorkbook(wb,'دفعات أرض '+land+'.xlsx');
 }
 function pdfLand(){
  const land=curLand();const mv=S.moves.filter(m=>m.src===land);
@@ -2058,13 +2058,13 @@ function pdfLand(){
  const lc=(S.landCost||{})[land]||0;
  let erun=0;
  const rows=exps.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(e=>{erun+=(+e.amount||0);return [e.date?shortD(e.date):'',e.name,money(e.amount),money(erun)];});
- previewDoc(rngTitle('تصفية الارض - '+land),'🌱 تصفية الأرض',rngTitle(land),['اليوم','المصروف','المبلغ','الرصيد'],rows,
+ previewDoc('تصفية أرض '+land,'🌱 تصفية الأرض',rngTitle(land),['اليوم','المصروف','المبلغ','الرصيد'],rows,
   [['إجمالي المبيعات',money(sales)],['إجمالي المصروفات',money(expT)],['تكلفة الأرض',money(lc)],['الصافي',money(sales-expT-lc)]],null,land,exportLand);
 }
 function pdfArd(){
  const land=document.getElementById('ardSel').value;const st=ardStats(land);
  const rows=st.pays.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(x=>{const c=ardCells(x);return [x.date?shortD(x.date):'',land,money(x.amount),c.acc,c.mid,c.note];});
- previewDoc(rngTitle('الأراضي - '+land),'🏞️ دفعات الأرض',rngTitle(land),['اليوم','اسم الارض','بوسطه','اسم','من بوسطه','ملحوظة'],rows,
+ previewDoc('دفعات أرض '+land,'🏞️ دفعات الأرض',rngTitle(land),['اليوم','اسم الارض','بوسطه','اسم','من بوسطه','ملحوظة'],rows,
   [['قيمة الأرض',money(st.val)],['المدفوع',money(st.paid)],['المتبقي',money(st.left)]],null,land+(pickName.ard?' — '+pickName.ard:''),exportArd);
 }
 function pdfMoves(){
