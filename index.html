@@ -65,7 +65,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid #14532d33;border-color
 .tabs{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e3e8ec;display:flex;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
 .tabs button{flex:1;background:none;border:0;padding:6px 0 7px;font-family:inherit;font-size:9px;color:#7b8794;display:flex;flex-direction:column;align-items:center;gap:2px}
 .tabs button .ic{font-size:17px;line-height:1}
-.tabs button.on{color:#14532d;font-weight:700}
+.tabs button.on{color:#fff;font-weight:700;background:#0f3d24;border-radius:11px;margin:3px 2px;padding:4px 0 5px;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.tabs button.on .ic{transform:translateY(-1px)}
 .tabs button.on .ic{filter:none}
 .mini{font-size:11px;color:#6b7280;line-height:1.6}
 .badge{background:#e8f1eb;color:#14532d;border-radius:6px;padding:1px 6px;font-size:10.5px;font-weight:600}
@@ -234,7 +235,7 @@ table.st tr:active td{background:#e8f2ec}
 </head>
 <body>
 <div class="hd">
-  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 33</i></span></div>
+  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 34</i></span></div>
   <div style="display:flex;gap:6px;align-items:center"><button id="btnReload" title="تحديث">🔄</button><button id="btnMenu">☰ القائمة</button></div>
 </div>
 
@@ -944,7 +945,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 
 </script>
 <script>
-const LS='tamatim_v1', V='33';
+const LS='tamatim_v1', V='34';
 let hadLS=false, S=load(), editing=null, curStmt=null, kindFilter='', stmtView='table', editingExp=null, editingEid=null, curBal=null, editingMoney=null, editingArd=null;
 
 function norm(o){if(!o||!o.moves)return null;o.kinds=o.kinds&&o.kinds.length?o.kinds:['دبل','دبابة'];o.srcs=o.srcs||[];o.parties=o.parties||[];o.moves=o.moves||[];o.seq=o.seq||(o.moves.length+1);o.landCost=o.landCost||{};o.expenses=o.expenses||[];o.eid=o.eid||[];o.money=o.money||[];o.landPay=o.landPay||[];return o;}
@@ -1999,7 +2000,7 @@ function restoreUiState(){
  updateWho();
  setTimeout(()=>window.scrollTo(0,o.y||0),80);
 }
-function go(p){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('on',x.id===p));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));if(p==='pSearch')renderSearch();if(p==='pCust')renderCust();if(p==='pHome')renderHome();if(p==='pBal')renderBal();if(p!=='pBal')curBal=null;if(p==='pBalOld')renderBalOld();if(p==='pLand')renderLand();if(p==='pEid')renderEid();if(p==='pArd')renderArd();syncBars();window.scrollTo(0,0);}
+function go(p){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('on',x.id===p));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));if(p==='pSearch')renderSearch();if(p==='pCust')renderCust();if(p==='pHome')renderHome();if(p==='pBal')renderBal();if(p!=='pBal')curBal=null;if(p==='pBalOld')renderBalOld();if(p==='pLand')renderLand();if(p==='pEid')renderEid();if(p==='pArd')renderArd();syncBars();updateWho();window.scrollTo(0,0);}
 function show(id){document.getElementById(id).classList.add('on');}
 function hide(id){document.getElementById(id).classList.remove('on');}
 
