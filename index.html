@@ -271,6 +271,7 @@ td.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   <div class="lbl">اليوم</div><input type="date" id="mDate">
   <div class="lbl">اسم العميل</div><input id="mName" list="dlNames" placeholder="اكتب أو اختار العميل" autocomplete="off"><datalist id="dlNames"></datalist>
   <div class="lbl">بوسطه</div><input type="number" inputmode="decimal" id="mAmount" placeholder="0">
+  <div class="lbl">ملحوظة</div><input id="mNote" placeholder="اختياري">
   <div class="sticky"><button class="btn" id="mSave">حفظ</button><button class="btn3" id="mDel" style="display:none">حذف الحركة</button><button class="btn2" id="mClose">إغلاق</button></div>
 </div></div>
 
@@ -660,10 +661,10 @@ function renderBal(){
  document.getElementById('bSum').textContent=list.length?(list.length+' حركة — الرصيد '+money(run)):'';
  let h='';
  if(curBal){
-  h+='<div style="margin:0 8px"><table class="st fit"><colgroup><col style="width:46px"><col><col style="width:58px"><col style="width:60px"><col style="width:60px"></colgroup><thead><tr><th>اليوم</th><th>اسم العميل</th><th>بوسطه</th><th>النوع</th><th>الرصيد بعده</th></tr></thead><tbody>';
-  if(!r2.length)h+='<tr><td colspan="5" style="padding:16px;color:#8a949e">مفيش حركات للعميل ده.</td></tr>';
+  h+='<div style="margin:0 8px"><table class="st fit"><colgroup><col style="width:42px"><col style="width:72px"><col style="width:50px"><col style="width:36px"><col style="width:58px"><col style="width:52px"></colgroup><thead><tr><th>اليوم</th><th>اسم العميل</th><th>بوسطه</th><th>النوع</th><th>ملحوظة</th><th>الرصيد</th></tr></thead><tbody>';
+  if(!r2.length)h+='<tr><td colspan="6" style="padding:16px;color:#8a949e">مفيش حركات للعميل ده.</td></tr>';
   r2.forEach(x=>{const e=x.e;
-   h+='<tr onclick="openMoney(\''+e.id+'\')"><td>'+shortD(e.date)+'</td><td class="cut" style="text-align:right">'+esc(e.name||'')+'</td><td>'+money(e.amount)+'</td><td class="cut" style="font-size:9px">'+(e.type==='sub'?'واصلة من عيد':'ليد عيد')+'</td><td class="'+moneyCls(x.rb)+'" style="font-weight:700">'+money(x.rb)+'</td></tr>';});
+   h+='<tr onclick="openMoney(\''+e.id+'\')"><td>'+shortD(e.date)+'</td><td class="cut" style="text-align:right">'+esc(e.name||'')+'</td><td>'+money(e.amount)+'</td><td class="cut" style="font-size:9px">'+(e.type==='sub'?'من عيد':'ليد عيد')+'</td><td class="cut" style="text-align:right">'+esc(e.note||'')+'</td><td class="'+moneyCls(x.rb)+'" style="font-weight:700">'+money(x.rb)+'</td></tr>';});
   h+='</tbody></table></div>';
   const tAdd=list.reduce((a,e)=>a+(e.type==='sub'?0:(+e.amount||0)),0);
   const tSub=list.reduce((a,e)=>a+(e.type==='sub'?(+e.amount||0):0),0);
@@ -678,18 +679,18 @@ function renderBal(){
 function exportBal(){
  const rows=moneyRows();
  const wb=XLSX.utils.book_new();
- const hdr=['اليوم','اسم العميل','بوسطه','النوع','الرصيد بعده'];
+ const hdr=['اليوم','اسم العميل','بوسطه','النوع','ملحوظة','الرصيد'];
  const out=[hdr];
  rows.forEach(r=>{
   const list=(S.money||[]).filter(e=>(e.name||'').trim()===r.name).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
   let run=0;
   list.forEach(e=>{run+=(e.type==='sub'?-(+e.amount||0):(+e.amount||0));
-   out.push([e.date?shortD(e.date):'',r.name,+e.amount||0,(e.type==='sub'?'فلوس واصلة من عيد للعميل':'بوسطه ليد عيد ابو جبل'),run]);});
+   out.push([e.date?shortD(e.date):'',r.name,+e.amount||0,(e.type==='sub'?'فلوس واصلة من عيد للعميل':'بوسطه ليد عيد ابو جبل'),e.note||'',run]);});
  });
  const tot=rows.reduce((a,r)=>a+r.bal,0);
- out.push([]);out.push(['','الإجمالي والمتبقي','', '', tot]);
+ out.push([]);out.push(['','الإجمالي والمتبقي','','','',tot]);
  const ws=XLSX.utils.aoa_to_sheet(out);
- ws['!cols']=[{wch:12},{wch:20},{wch:12},{wch:26},{wch:12}];
+ ws['!cols']=[{wch:12},{wch:20},{wch:12},{wch:26},{wch:20},{wch:12}];
  XLSX.utils.book_append_sheet(wb,ws,'الأرصدة');
  XLSX.writeFile(wb,'أرصدة العملاء.xlsx');
 }
@@ -703,6 +704,7 @@ function openMoney(id){
  document.getElementById('mDate').value=e?(e.date||today()):today();
  document.getElementById('mName').value=e?(e.name||''):(curBal||'');
  document.getElementById('mAmount').value=e?(e.amount||''):'';
+ document.getElementById('mNote').value=e?(e.note||''):'';
  document.getElementById('mDel').style.display=e?'block':'none';
  show('shMoney');
 }
@@ -711,7 +713,7 @@ function saveMoney(){
  if(!name){alert('اكتب اسم العميل');return;}
  const amount=num(document.getElementById('mAmount').value);
  if(!amount){alert('اكتب المبلغ');return;}
- const rec={type:document.getElementById('mType').value,date:document.getElementById('mDate').value||today(),name:name,amount:amount};
+ const rec={type:document.getElementById('mType').value,date:document.getElementById('mDate').value||today(),name:name,amount:amount,note:document.getElementById('mNote').value.trim()};
  S.money=S.money||[];
  if(editingMoney){const i=S.money.findIndex(x=>x.id===editingMoney);if(i>=0)S.money[i]=Object.assign({},S.money[i],rec);}
  else{rec.id=uid();S.money.push(rec);}
