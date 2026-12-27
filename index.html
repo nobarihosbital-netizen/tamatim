@@ -16,7 +16,8 @@ html,body{margin:0;padding:0}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif;background:#eef1f4;color:#1b2430;font-size:13px;direction:rtl;padding-top:52px;padding-bottom:72px;-webkit-text-size-adjust:100%}
 .hd{position:fixed;top:0;left:0;right:0;height:52px;background:#14532d;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 12px;z-index:20;padding-top:env(safe-area-inset-top);height:calc(52px + env(safe-area-inset-top))}
 .hd .t2{display:flex;flex-direction:column;line-height:1.2;min-width:0}
-.hd .t2 b{font-size:12px;font-weight:700;white-space:nowrap}
+.hd .t2 b{font-size:11.5px;font-weight:700;white-space:nowrap}
+.hd .t2 b .ph{font-weight:400;opacity:.9;font-size:10.5px;margin-inline-start:5px}
 .hd .t2 span{font-size:9.5px;opacity:.85;white-space:nowrap;line-height:1.25}
 .hd .t2 i.v{font-style:normal}
 .hd .v{background:rgba(255,255,255,.18);border-radius:8px;padding:2px 7px;font-size:11px;margin-inline-start:6px}
@@ -126,18 +127,63 @@ table.st.fit th{font-size:9px;letter-spacing:-.2px}
 .rngbar button.on{background:#14532d;color:#fff;border-color:#14532d}
 .rngbar .rngsum{flex:0 0 100%;font-size:11px;color:#4b5563;border-top:1px dashed #e6e9ec;padding-top:6px;margin-top:1px}
 .rngbar .rngsum b{color:#14532d}
-@media print{@page{size:A4;margin:12mm}.pdscale{height:auto!important;overflow:visible!important}.pdwrap{position:static!important;width:auto!important;transform:none!important}.pd{width:auto!important;padding:0!important}body>*{display:none!important}#printDoc{display:block!important;position:static!important;background:#fff!important;padding:0!important;overflow:visible!important}.pdbar{display:none!important}.pd{box-shadow:none!important;padding:0!important;min-height:0!important;width:auto!important}.pd table{font-size:11.5px}.pd th{background:#14532d!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.pd tbody tr:nth-child(even) td{background:#f4f8f5!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media print{@page{size:A4;margin:12mm}.pdscale{height:auto!important;overflow:visible!important}.pdwrap{position:static!important;width:auto!important;transform:none!important}.pd{width:auto!important;padding:0!important}body>*{display:none!important}#printDoc{display:block!important;position:static!important;background:#fff!important;padding:0!important;overflow:visible!important}.pdbar{display:none!important}.pd{box-shadow:none!important;padding:0!important;min-height:0!important;width:auto!important}.pd table{font-size:11.5px}.pd,.pd *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}.pd tbody tr:nth-child(even) td{background:#f4f8f5!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 #toast{position:fixed;top:60px;left:50%;transform:translateX(-50%);background:#14532d;color:#fff;padding:9px 16px;border-radius:20px;font-size:12.5px;z-index:70;opacity:0;transition:opacity .25s;pointer-events:none}
 #toast.on{opacity:1}
 .dupw{display:none;background:#fff8e6;border:1px solid #f0dca8;color:#7a5b12;border-radius:9px;padding:7px 9px;font-size:11px;margin-top:5px;line-height:1.6}
 .dupw.on{display:block}
 .dupw button{background:#14532d;color:#fff;border:0;border-radius:7px;padding:4px 9px;font-size:11px;font-family:inherit;margin-inline-start:6px}
 td.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ===== الشكل ٢ — أعمدة ملوّنة + صفوف متبادلة + بلوكات إجماليات ===== */
+.hd{background:#0f3d24}
+table.st th{background:#0f3d24;color:#fff;font-weight:700;border-bottom:0}
+table.st th:nth-child(6n+2){background:#177a45}
+table.st th:nth-child(6n+3){background:#b07d1a}
+table.st th:nth-child(6n+4){background:#2f6b8f}
+table.st th:nth-child(6n+5){background:#8f3a2f}
+table.st th:nth-child(6n+6){background:#3d4a55}
+table.st tbody tr:nth-child(even) td{background:#f3f8f4}
+table.st tr:active td{background:#e8f2ec}
+.kpi{border-right:4px solid #177a45}
+.grid>.kpi:nth-child(2){border-right-color:#b07d1a}
+.grid>.kpi:nth-child(3){border-right-color:#8f3a2f}
+.grid>.kpi:nth-child(4){border-right-color:#2f6b8f}
+.sech{border-right:3px solid #0f3d24;padding-right:8px;margin-right:12px}
+.pd{padding:0 0 30px;color:#1b2a35}
+.pd2band{background:#0f3d24;color:#fff;padding:15px 26px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.pd2band .nm{font-size:15px;font-weight:800}
+.pd2band .sub{font-size:11px;opacity:.88;margin-top:3px}
+.pd2band .per{font-size:11px;background:rgba(255,255,255,.16);padding:6px 10px;border-radius:6px;white-space:nowrap}
+.pd2ttl{font-size:22px;font-weight:800;margin:18px 26px 2px;color:#0f3d24}
+.pd2sub{font-size:11.5px;color:#6b7883;margin:0 26px 12px}
+.pd table{width:calc(100% - 52px);margin:0 26px;border-collapse:collapse;font-size:11.5px;table-layout:fixed}
+.pd th{padding:9px 5px;color:#fff;font-weight:700;font-size:10.5px;text-align:center;border:0;border-left:1px solid rgba(255,255,255,.25);background:#0f3d24}
+.pd th:nth-child(6n+2){background:#177a45}
+.pd th:nth-child(6n+3){background:#b07d1a}
+.pd th:nth-child(6n+4){background:#2f6b8f}
+.pd th:nth-child(6n+5){background:#8f3a2f}
+.pd th:nth-child(6n+6){background:#3d4a55}
+.pd td{padding:8px 5px;text-align:center;border:0;border-bottom:1px solid #e8eeea;border-left:1px solid #eef2ef;word-wrap:break-word;line-height:1.5}
+.pd tbody tr:nth-child(even) td{background:#f3f8f4}
+.pd td.r{text-align:right;font-weight:600}
+.pd td.num{font-variant-numeric:tabular-nums;font-weight:700}
+.pd td.bal{font-weight:800;color:#8f3a2f;background:#fdf3f1}
+.pd tbody tr:nth-child(even) td.bal{background:#fbe9e6}
+.pd2tot{display:flex;gap:10px;margin:16px 26px 0}
+.pd2tot .bx{flex:1;border-radius:8px;padding:10px 12px;color:#fff}
+.pd2tot .bx span{display:block;font-size:10px;opacity:.92;margin-bottom:5px;line-height:1.35}
+.pd2tot .bx b{font-size:15px;font-variant-numeric:tabular-nums}
+.pd2tot .b1{background:#177a45}.pd2tot .b2{background:#b07d1a}.pd2tot .b3{background:#8f3a2f}
+.pd2more{margin:14px 26px 0;font-size:11.5px;color:#3d4a55}
+.pd2more div{display:flex;justify-content:space-between;padding:5px 2px;border-bottom:1px dashed #e2e8e4}
+.pd2more b{font-variant-numeric:tabular-nums}
+.pd2ft{margin:26px 26px 0;font-size:9.5px;color:#9aa6b0;text-align:center;border-top:1px solid #eceff1;padding-top:8px}
 </style>
 </head>
 <body>
 <div class="hd">
-  <div class="t2"><b>محاسب محمد سيد عبدالسلام</b><span>01111408856</span><span>إدارة الحاج عيد ابو جبل <i class="v" id="ver">11</i></span></div>
+  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span>إدارة الحاج عيد ابو جبل <i class="v" id="ver">12</i></span></div>
   <div style="display:flex;gap:6px;align-items:center"><button id="btnReload" title="تحديث">🔄</button><button id="btnMenu">☰ القائمة</button></div>
 </div>
 
@@ -669,16 +715,22 @@ function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t
 function previewDoc(name,title,sub,head,rows,totals,widths){
  pdfName=name;
  const cg=widths?'<colgroup>'+widths.map(w=>'<col style="width:'+w+'">').join('')+'</colgroup>':'';
- const body=rows.map(r=>'<tr>'+r.map((c,i)=>'<td class="'+((i===1)?'r':(i>=r.length-3?'num':''))+'">'+esc(c)+'</td>').join('')+'</tr>').join('');
- const cards=(totals||[]).slice(-3);
- const kp=cards.length?'<div class="pdkpis">'+cards.map((c,i)=>'<div class="k '+(i===cards.length-1&&cards.length>1?'red':'')+(i===0?' cream':'')+'"><span>'+esc(c[0])+'</span><b>'+esc(c[1])+'</b></div>').join('')+'</div>':'';
+ const bi=head.length-1, balCol=/رصيد|المتبقي|الصافي/.test(String(head[bi]||''));
+ const body=rows.map(r=>'<tr>'+r.map((c,i)=>'<td class="'+((i===1&&/اسم/.test(String(head[1]||'')))?'r ':'')+((i>=r.length-3)?'num ':'')+((balCol&&i===bi)?'bal':'')+'">'+esc(c)+'</td>').join('')+'</tr>').join('');
+ const T=totals||[];
+ const blocks=T.slice(-3), more=T.slice(0,Math.max(0,T.length-3));
+ const moreH=more.length?'<div class="pd2more">'+more.map(t=>'<div><span>'+esc(t[0])+'</span><b>'+esc(t[1])+'</b></div>').join('')+'</div>':'';
+ const totH=blocks.length?'<div class="pd2tot">'+blocks.map((c,i)=>'<div class="bx b'+(i+1)+'"><span>'+esc(c[0])+'</span><b>'+esc(c[1])+'</b></div>').join('')+'</div>':'';
+ const per=rngLabel();let tt=title;
+ if(per&&tt.length>per.length+3&&tt.slice(-(per.length+3))===' — '+per)tt=tt.slice(0,tt.length-per.length-3);
  const h='<div class="pd">'+
-  '<div class="pdhead"><div class="t1">محاسب محمد سيد عبدالسلام</div><div class="t2">01111408856</div><div class="t3">إدارة الحاج عيد ابو جبل</div></div>'+
-  '<div class="pdband"><div class="pdtitle">'+esc(title)+'</div><div class="pdsub">'+esc(sub||'')+'</div></div>'+
-  kp+
-  '<table style="margin-top:14px">'+cg+'<thead><tr>'+head.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table>'+
-  (totals&&totals.length?'<div class="pdtot">'+totals.map(t=>'<div><span>'+esc(t[0])+'</span><b class="'+(/^-|-$/.test(String(t[1]).replace(/,/g,''))?'negv':'')+'">'+esc(t[1])+'</b></div>').join('')+'</div>':'')+
-  '<div class="pdfoot"><span>محاسب محمد سيد عبدالسلام — إدارة الحاج عيد ابو جبل</span><span>تاريخ الطباعة: '+new Date().toLocaleDateString('ar-EG')+'</span></div>'+
+  '<div class="pd2band"><div><div class="nm">محاسب محمد سيد عبدالسلام 01111408856</div><div class="sub">إدارة الحاج عيد ابو جبل</div></div>'+
+  (per?'<div class="per">'+esc(per)+'</div>':'')+'</div>'+
+  '<div class="pd2ttl">'+esc(tt)+'</div>'+
+  (sub?'<div class="pd2sub">'+esc(sub)+'</div>':'')+
+  '<table>'+cg+'<thead><tr>'+head.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table>'+
+  moreH+totH+
+  '<div class="pd2ft"><span>محاسب محمد سيد عبدالسلام — إدارة الحاج عيد ابو جبل</span><span>تاريخ الطباعة: '+new Date().toLocaleDateString('ar-EG')+'</span></div>'+
   '</div>'+
   '<div class="pdbar"><button onclick="doPrint()">🖨️ حفظ / مشاركة PDF</button><button class="sec" onclick="closeDoc()">إغلاق</button></div>';
  const d=document.getElementById('printDoc');
@@ -725,7 +777,7 @@ function pdfBalances(){
   tot+=r.bal;});
  previewDoc(rngTitle('الأرصدة'),'⚖️ الأرصدة',rngTitle('كل العملاء')+' — '+rows.length+' حركة',['اليوم','اسم العميل','بوسطه','النوع','ملحوظة','الرصيد'],rows,[['إجمالي الأرصدة',money(tot)]],['12%','22%','14%','18%','20%','14%']);
 }
-function xlsHead(title){return [['محاسب محمد سيد عبدالسلام'],['01111408856'],['إدارة الحاج عيد ابو جبل'],[],[title+(rngLabel()?' — '+rngLabel():'')],[]];}
+function xlsHead(title){return [['محاسب محمد سيد عبدالسلام 01111408856'],['إدارة الحاج عيد ابو جبل'],[],[title+(rngLabel()?' — '+rngLabel():'')],[]];}
 function exportLand(){
  const land=curLand();const mv=S.moves.filter(m=>m.src===land);
  const sales=mv.reduce((a,m)=>a+(+m.cost||0),0);
@@ -998,7 +1050,7 @@ function exportBal(){
  const rows=moneyRows();
  const wb=XLSX.utils.book_new();
  const hdr=['اليوم','اسم العميل','بوسطه','النوع','ملحوظة','الرصيد'];
- const out=[['محاسب محمد سيد عبدالسلام'],['01111408856'],['إدارة الحاج عيد ابو جبل'],[],['الأرصدة'+(rngLabel()?' — '+rngLabel():'')],[],hdr];
+ const out=[['محاسب محمد سيد عبدالسلام 01111408856'],['إدارة الحاج عيد ابو جبل'],[],['الأرصدة'+(rngLabel()?' — '+rngLabel():'')],[],hdr];
  rows.forEach(r=>{
   const list=(S.money||[]).filter(e=>(e.name||'').trim()===r.name).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
   let run=0;
