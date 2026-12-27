@@ -240,7 +240,7 @@ table.st tr:active td{background:#e8f2ec}
 </head>
 <body>
 <div class="hd">
-  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 42</i></span></div>
+  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 43</i></span></div>
   <div style="display:flex;gap:6px;align-items:center"><button id="btnReload" title="تحديث">🔄</button><button id="btnMenu">☰ القائمة</button></div>
 </div>
 
@@ -273,6 +273,10 @@ table.st tr:active td{background:#e8f2ec}
     <datalist id="dlParties"></datalist>
     <div class="lbl">نوع الحركة</div>
     <div class="modes"><button type="button" class="mode on" id="mLoad">🚚 حمولة</button><button type="button" class="mode" id="mPay">💵 دفعة بوسطه (بدون حمولة)</button></div>
+    <div id="payLand" style="display:none">
+      <div class="lbl">تحتسب على الأرض؟</div>
+      <div class="modes"><button type="button" class="mode on" id="plNo">لا</button><button type="button" class="mode" id="plYes">نعم</button></div>
+    </div>
     <div class="lbl">ملحوظة</div><input id="fNote" placeholder="اختياري">
     <div id="loadFields">
       <div class="flexr">
@@ -962,7 +966,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 
 </script>
 <script>
-const LS='tamatim_v1', V='42';
+const LS='tamatim_v1', V='43';
 let hadLS=false, S=load(), editing=null, curStmt=null, kindFilter='', stmtView='table', editingExp=null, editingEid=null, curBal=null, editingMoney=null, editingArd=null;
 
 function norm(o){if(!o||!o.moves)return null;o.kinds=o.kinds&&o.kinds.length?o.kinds:['دبل','دبابة'];o.srcs=o.srcs||[];o.parties=o.parties||[];o.moves=o.moves||[];o.seq=o.seq||(o.moves.length+1);o.landCost=o.landCost||{};o.expenses=o.expenses||[];o.eid=o.eid||[];o.money=o.money||[];o.landPay=o.landPay||[];return o;}
@@ -1113,6 +1117,7 @@ function openAdd(pid,id){
  document.getElementById('fNote').value=m?(m.note||''):'';
  fillSelects();
  setMoveMode((m&&!m.kind&&!(+m.cost||0)&&(+m.paid||0))?'pay':'load');
+ setPayLand(!!(m&&m.src&&!m.kind&&!(+m.cost||0)));
  const kf=document.getElementById('fKind');
  kf.value=m&&m.kind&&S.kinds.includes(m.kind)?m.kind:(S.kinds[0]||'');
  document.getElementById('fQty').value=m?(m.qty||1):1;
@@ -1124,16 +1129,24 @@ function openAdd(pid,id){
 }
 function editMove(id){const m=S.moves.find(x=>x.id===id);if(!m)return;openAdd(null,id);}
 
-let moveMode='load';
+let moveMode='load', payLand=false;
+function setPayLand(v){
+ payLand=!!v;
+ const bN=document.getElementById('plNo'), bY=document.getElementById('plYes'), sw=document.getElementById('srcWrap');
+ if(bN)bN.classList.toggle('on',!payLand);
+ if(bY)bY.classList.toggle('on',payLand);
+ if(sw)sw.style.display=(moveMode==='pay'&&!payLand)?'none':'block';
+}
 function setMoveMode(m){
  moveMode=(m==='pay')?'pay':'load';
  const lf=document.getElementById('loadFields'), sw=document.getElementById('srcWrap');
  const bL=document.getElementById('mLoad'), bP=document.getElementById('mPay');
  if(lf)lf.style.display=moveMode==='pay'?'none':'block';
- if(sw)sw.style.display=moveMode==='pay'?'none':'block';
+ const pl=document.getElementById('payLand');if(pl)pl.style.display=moveMode==='pay'?'block':'none';
+ if(sw)sw.style.display=(moveMode==='pay'&&!payLand)?'none':'block';
  if(bL)bL.classList.toggle('on',moveMode==='load');
  if(bP)bP.classList.toggle('on',moveMode==='pay');
- const pl=document.getElementById('fPaidLbl');if(pl)pl.textContent=moveMode==='pay'?'المبلغ المدفوع بوسطه':'بوسطه';
+ const pll=document.getElementById('fPaidLbl');if(pll)pll.textContent=moveMode==='pay'?'المبلغ المدفوع بوسطه':'بوسطه';
 }
 async function saveMove(){
  const name=document.getElementById('fParty').value.trim();
@@ -1143,7 +1156,10 @@ async function saveMove(){
  if(moveMode==='pay'){
   const paid=num(document.getElementById('fPaid').value);
   if(!paid){alert('اكتب المبلغ المدفوع بوسطه');return;}
-  const rec={p:p.id,d:d,note:document.getElementById('fNote').value.trim(),kind:'',qty:'',cost:0,paid:paid,pd:document.getElementById('fPaidDate').value||'',src:''};
+  const landSel=document.getElementById('fSrc');
+  const land=payLand?(landSel.value||'').trim():'';
+  if(payLand&&!land){alert('اختار الأرض اللي الدفعة تتحسب عليها، أو اختار «لا»');return;}
+  const rec={p:p.id,d:d,note:document.getElementById('fNote').value.trim(),kind:'',qty:'',cost:0,paid:paid,pd:document.getElementById('fPaidDate').value||'',src:land};
   if(editing){const i=S.moves.findIndex(x=>x.id===editing);if(i>=0)S.moves[i]=Object.assign({},S.moves[i],rec);}
   else{rec.id=uid();rec.seq=S.seq++;S.moves.push(rec);}
   save();editing=null;curStmt=p.id;
@@ -2147,6 +2163,8 @@ function init(){
  document.getElementById('mClose').onclick=()=>hide('shMenu');
  document.getElementById('mLoad').onclick=()=>setMoveMode('load');
  document.getElementById('mPay').onclick=()=>setMoveMode('pay');
+ document.getElementById('plNo').onclick=()=>setPayLand(false);
+ document.getElementById('plYes').onclick=()=>setPayLand(true);
  uiBindAsk();
  pkBindAll();
  document.getElementById('btnRenLand').onclick=renameLand;
