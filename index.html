@@ -241,7 +241,7 @@ table.st tr:active td{background:#e8f2ec}
 </head>
 <body>
 <div class="hd">
-  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 51</i></span></div>
+  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 52</i></span></div>
   <div style="display:flex;gap:6px;align-items:center"><button id="btnReload" title="تحديث">🔄</button><button id="btnMenu">☰ القائمة</button></div>
 </div>
 
@@ -252,6 +252,17 @@ table.st tr:active td{background:#e8f2ec}
     <div class="kpi"><div class="t">الصافي</div><div class="n" id="kNet">0</div></div>
     <div class="kpi"><div class="t">عملاء / حركات</div><div class="n" id="kCount">0</div></div>
   </div>
+  <div class="sech"><span>تقرير اليوم</span><span class="mini" id="dayHint"></span></div>
+  <div class="card" style="padding:8px"><div class="lbl" style="margin-top:0">يوم التقرير</div><input type="date" id="dayPick" onchange="renderDay()"></div>
+  <div class="grid">
+    <div class="kpi"><div class="t">بوسطه</div><div class="n" id="dBay">0</div></div>
+    <div class="kpi"><div class="t">واصلة</div><div class="n good" id="dWasl">0</div></div>
+    <div class="kpi"><div class="t">مدفوع</div><div class="n bad" id="dOut">0</div></div>
+    <div class="kpi"><div class="t">مقبوض</div><div class="n good" id="dIn">0</div></div>
+    <div class="kpi" style="grid-column:1/-1"><div class="t">الصافي</div><div class="n" id="dNet">0</div></div>
+  </div>
+  <div id="dayTable"></div>
+  <div style="padding:8px 10px 0"><button class="btn2" onclick="pdfDay()">🖨️ حفظ PDF</button><button class="btn2" onclick="exportDay()">⬇️ حفظ إكسل</button></div>
   <div class="sech"><span>صافي الحسابات</span><span class="mini" id="homeHint"></span></div>
   <div class="list" id="homeList"></div>
   <div id="homeOther"></div>
@@ -579,7 +590,7 @@ table.st tr:active td{background:#e8f2ec}
 <input type="file" id="fileIn" accept=".xlsx,.xls,.csv,.json,.txt" style="display:none">
 <input type="file" id="bkFileIn" accept=".json,.txt,application/json" style="display:none">
 <script>
-const LS='tamatim_v1', V='51';
+const LS='tamatim_v1', V='52';
 let hadLS=false, S=load(), editing=null, curStmt=null, kindFilter='', stmtView='table', editingExp=null, editingEid=null, curBal=null, editingMoney=null, editingArd=null;
 
 function norm(o){if(!o||!o.moves)return null;o.kinds=o.kinds&&o.kinds.length?o.kinds:['دبل','دبابة'];o.srcs=o.srcs||[];o.parties=o.parties||[];o.moves=o.moves||[];o.seq=o.seq||(o.moves.length+1);o.landCost=o.landCost||{};o.expenses=o.expenses||[];o.eid=o.eid||[];o.money=o.money||[];o.landPay=o.landPay||[];return o;}
@@ -628,8 +639,74 @@ function movesOf(pid){return S.moves.filter(m=>m.p===pid).sort(cmpMv);}
 function ensureParty(name){name=(name||'').trim().replace(/\s+/g,' ');if(!name)return null;let p=S.parties.find(x=>x.name.trim()===name);if(!p){p={id:uid(),name:name,ex:false};S.parties.push(p);}return p;}
 function moneyCls(n){return n>0?'pos':(n<0?'neg':'zero');}
 
-function renderAll(){renderHome();renderBal();renderBalOld();renderArd();renderCust();fillSelects();renderStmt();renderKinds();renderLand();}
+function renderAll(){renderHome();renderDay();renderBal();renderBalOld();renderArd();renderCust();fillSelects();renderStmt();renderKinds();renderLand();}
 
+function dayVal(){const i=document.getElementById('dayPick');return (i&&i.value)?i.value:today();}
+function dayRows(dd){
+ const d=dd||dayVal();const R=[];
+ (S.moves||[]).forEach((m,i)=>{
+  if(m.d===d)R.push({k:'حمولة',cls:'cost',desc:pname(m.p)+(m.kind?(' — '+m.kind):'')+(m.qty?(' '+m.qty):'')+(m.src?(' — '+m.src):''),amt:+m.cost||0,open:'editMove',id:m.id,o:i});
+  if((+m.paid||0)>0&&(m.pd||m.d)===d)R.push({k:'بوسطه',cls:'pay',desc:pname(m.p)+(m.src?(' — '+m.src):''),amt:+m.paid||0,open:'editMove',id:m.id,o:i+0.5});
+ });
+ (S.landPay||[]).forEach((x,i)=>{if(x.date===d)R.push({k:'بوسطه أرض',cls:'pay',desc:(x.land||'')+(x.name?(' — '+x.name):'')+(x.from?(' — من '+x.from):''),amt:+x.amount||0,open:'openArd',id:x.id,o:1000+i});});
+ (S.note||[]).forEach((e,i)=>{if(e.date!==d)return;const isIn=e.dir==='in';
+  R.push({k:isIn?'كناشة مقبوض':'كناشة مدفوع',cls:isIn?'in':'out',desc:(e.name||'')+(e.party?(' — عميل: '+e.party):'')+(e.land?(' — '+e.land):''),amt:+e.amount||0,open:'openNote',id:e.id,o:2000+i});});
+ (S.labor||[]).forEach((e,i)=>{if(e.date!==d)return;if((+e.paid||0)>0)R.push({k:'عمالة مدفوع',cls:'out',desc:(e.name||'')+(e.land?(' — '+e.land):'')+(e.payer?(' — '+e.payer):''),amt:+e.paid||0,open:'openLabor',id:e.id,o:3000+i});});
+ (S.expenses||[]).forEach((e,i)=>{if(e.date!==d)return;R.push({k:'مصروف',cls:'out',desc:(e.name||'')+(e.land?(' — '+e.land):''),amt:+e.amount||0,open:'openExp',id:e.id,o:4000+i});});
+ (S.money||[]).forEach((e,i)=>{if(e.date!==d)return;const isSub=e.type==='sub';
+  R.push({k:isSub?'واصلة من عيد':'بوسطه ليد عيد',cls:isSub?'in':'pay',desc:e.name||'',amt:+e.amount||0,open:'openMoney',id:e.id,o:5000+i});});
+ (S.eid||[]).forEach((e,i)=>{if(e.date!==d)return;const isSub=e.type==='sub';
+  R.push({k:isSub?'واصلة من عيد':'بوسطه ليد عيد',cls:isSub?'in':'pay',desc:e.name||'',amt:+e.amount||0,open:'openEid',id:e.id,o:6000+i});});
+ return R.sort((a,b)=>a.o-b.o);
+}
+function dayTotals(R){
+ let bay=0,wasl=0,out=0,inc=0,cost=0;
+ R.forEach(r=>{
+  if(r.k==='بوسطه'||r.k==='بوسطه أرض'||r.k==='بوسطه ليد عيد')bay+=r.amt;
+  else if(r.k==='واصلة من عيد')wasl+=r.amt;
+  else if(r.cls==='out')out+=r.amt;
+  else if(r.cls==='in')inc+=r.amt;
+  else cost+=r.amt;
+ });
+ return {bay:bay,wasl:wasl,out:out,inc:inc,cost:cost,net:(inc+wasl)-(out+bay)};
+}
+function renderDay(){
+ const ip=document.getElementById('dayPick');
+ if(ip&&!ip.value)ip.value=today();
+ const d=dayVal();const R=dayRows(d),T=dayTotals(R);
+ const g=id=>document.getElementById(id);
+ if(g('dBay'))g('dBay').textContent=money(T.bay);
+ if(g('dWasl'))g('dWasl').textContent=money(T.wasl);
+ if(g('dOut'))g('dOut').textContent=money(T.out);
+ if(g('dIn'))g('dIn').textContent=money(T.inc);
+ const el=g('dNet');if(el){el.textContent=money(T.net);el.className='n '+moneyCls(T.net);}
+ if(g('dayHint'))g('dayHint').textContent=fullD(d)+(R.length?(' — '+R.length+' حركة'):'');
+ const box=g('dayTable');if(!box)return;
+ let h='<div style="margin:0 8px"><table class="st fit"><colgroup><col style="width:33%"><col><col style="width:23%"></colgroup><thead><tr><th>النوع</th><th>البيان</th><th>المبلغ</th></tr></thead><tbody>';
+ if(!R.length)h+='<tr><td colspan="3" style="padding:16px;color:#8a949e">مفيش حاجة مسجلة في اليوم ده.</td></tr>';
+ R.forEach(r=>{
+  h+='<tr onclick="'+r.open+'(\''+r.id+'\')"><td class="cut">'+esc(r.k)+'</td><td class="cut" style="text-align:right">'+esc(r.desc||'')+'</td><td class="num '+(r.cls==='in'?'good':(r.cls==='out'?'bad':''))+'">'+money(r.amt)+'</td></tr>';});
+ h+='</tbody></table></div>';
+ if(T.cost)h+='<div class="mini" style="padding:6px 12px">تكلفة حمولات اليوم: <b>'+money(T.cost)+'</b></div>';
+ box.innerHTML=h;
+}
+function pdfDay(){
+ const d=dayVal();const R=dayRows(d),T=dayTotals(R);
+ const rows=R.map(r=>[fullD(d),r.k,r.desc||'',money(r.amt)]);
+ previewDoc('تقرير يوم '+fullD(d),'📅 تقرير اليوم','عدد الحركات: '+R.length,['اليوم','النوع','البيان','المبلغ'],rows,
+  [['بوسطه',money(T.bay)],['واصلة',money(T.wasl)],['مدفوع',money(T.out)],['مقبوض',money(T.inc)],['الصافي',money(T.net)]],['17%','23%','38%','22%'],'',exportDay,'rows');
+}
+function exportDay(){
+ const d=dayVal();const R=dayRows(d),T=dayTotals(R);
+ const wb=XLSX.utils.book_new();
+ const out=xlsHead('تقرير يوم '+fullD(d)).concat([['اليوم','النوع','البيان','المبلغ']]);
+ R.forEach(r=>out.push([fullD(d),r.k,r.desc||'',+r.amt||0]));
+ out.push([]);
+ out.push(['','بوسطه','',T.bay]);out.push(['','واصلة','',T.wasl]);out.push(['','مدفوع','',T.out]);out.push(['','مقبوض','',T.inc]);out.push(['','الصافي','',T.net]);
+ const ws=XLSX.utils.aoa_to_sheet(out);ws['!cols']=[{wch:14},{wch:22},{wch:40},{wch:14}];
+ setNum(ws,[3]);XLSX.utils.book_append_sheet(wb,ws,'تقرير اليوم');
+ saveWorkbook(wb,'تقرير يوم '+fullD(d)+'.xlsx');
+}
 function renderHome(){
  const act=S.parties.filter(p=>!p.ex);
  let owe=0,cr=0;act.forEach(p=>{const n=netOf(p.id);if(n>0)owe+=n;else cr+=-n;});
@@ -638,6 +715,7 @@ function renderHome(){
  document.getElementById('kCredit').textContent=money(cr);
  const net=owe-cr;const kn=document.getElementById('kNet');kn.textContent=money(net);kn.className='n '+moneyCls(net);
  document.getElementById('kCount').textContent=withMoves.length+' / '+S.moves.length;
+ renderDay();
  document.getElementById('homeHint').textContent=S.moves.length?('آخر حركة '+shortD(S.moves.map(m=>m.d).sort().pop())):'';
  const hl=document.getElementById('homeList'), ho=document.getElementById('homeOther');
  hl.innerHTML='';ho.innerHTML='';
