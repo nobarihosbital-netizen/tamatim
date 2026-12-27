@@ -178,6 +178,17 @@ table.st tr:active td{background:#e8f2ec}
 .pd2tot .bx{flex:1;border-radius:8px;padding:10px 12px;color:#fff}
 .pd2tot .bx span{display:block;font-size:10px;opacity:.92;margin-bottom:5px;line-height:1.35}
 .pd2tot .bx b{font-size:15px;font-variant-numeric:tabular-nums}
+.pd2rows{margin:16px 26px 0;border:1px solid #dfe6e2;border-radius:8px;overflow:hidden;background:#fff}
+.pd2rows>div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;font-size:12.5px;border-bottom:1px solid #eef2ef}
+.pd2rows>div:last-child{border-bottom:0}
+.pd2rows>div span{font-weight:700;color:#25333d}
+.pd2rows>div b{font-size:14.5px;font-variant-numeric:tabular-nums}
+.pd2rows .r1{border-right:5px solid #177a45}.pd2rows .r1 b{color:#177a45}
+.pd2rows .r2{border-right:5px solid #b07d1a}.pd2rows .r2 b{color:#b07d1a}
+.pd2rows .r3{border-right:5px solid #8f3a2f;background:#fdf3f1}.pd2rows .r3 b{color:#8f3a2f}
+#pdwrap .pd2rows{margin:12px 14px 0}
+#pdwrap .pd2rows>div{padding:8px 10px;font-size:11.5px}
+#pdwrap .pd2rows>div b{font-size:13px}
 .pd2tot .b1{background:#177a45}.pd2tot .b2{background:#b07d1a}.pd2tot .b3{background:#8f3a2f}.pd2tot .b4{background:#2f6b8f}
 .pd2more{margin:14px 26px 0;font-size:11.5px;color:#3d4a55}
 .pd2more div{display:flex;justify-content:space-between;padding:5px 2px;border-bottom:1px dashed #e2e8e4}
@@ -210,7 +221,7 @@ table.st tr:active td{background:#e8f2ec}
 </head>
 <body>
 <div class="hd">
-  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 21</i></span></div>
+  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 22</i></span></div>
   <div style="display:flex;gap:6px;align-items:center"><button id="btnReload" title="تحديث">🔄</button><button id="btnMenu">☰ القائمة</button></div>
 </div>
 
@@ -292,6 +303,7 @@ table.st tr:active td{background:#e8f2ec}
   <div id="balListWrap">
     <div class="sech"><span>أرصدة العملاء</span><span class="mini" id="bHint"></span></div>
     <div class="list" id="bCust"></div>
+    <div class="card" id="balRows" style="padding:0"></div>
     <div style="padding:8px 10px 0"><button class="btn2" onclick="askRange(pdfBalances)">🖨️ حفظ PDF</button><button class="btn2" onclick="askRange(exportBal)">⬇️ حفظ إكسل</button><button class="btn" id="btnNewMoney">+ حركة (بوسطه / فلوس واصلة)</button></div>
   </div>
   <div id="balDetailWrap" style="display:none">
@@ -914,7 +926,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 
 </script>
 <script>
-const LS='tamatim_v1', V='21';
+const LS='tamatim_v1', V='22';
 let hadLS=false, S=load(), editing=null, curStmt=null, kindFilter='', stmtView='table', editingExp=null, editingEid=null, curBal=null, editingMoney=null, editingArd=null;
 
 function norm(o){if(!o||!o.moves)return null;o.kinds=o.kinds&&o.kinds.length?o.kinds:['دبل','دبابة'];o.srcs=o.srcs||[];o.parties=o.parties||[];o.moves=o.moves||[];o.seq=o.seq||(o.moves.length+1);o.landCost=o.landCost||{};o.expenses=o.expenses||[];o.eid=o.eid||[];o.money=o.money||[];o.landPay=o.landPay||[];return o;}
@@ -1176,7 +1188,7 @@ function rngQuick(kind){
 function askRange(cb){if(cb)cb();}
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1800);}
 function pdfXlsRun(){if(pdfXlsFn){try{pdfXlsFn();}catch(e){toast('تعذر التصدير');}}else toast('مفيش إكسل للتقرير ده');}
-function previewDoc(name,title,sub,head,rows,totals,widths,who,xls){
+function previewDoc(name,title,sub,head,rows,totals,widths,who,xls,style){
  pdfXlsFn=xls||null;
  pdfName=name;
  const cg=widths?'<colgroup>'+widths.map(w=>'<col style="width:'+w+'">').join('')+'</colgroup>':'';
@@ -1184,7 +1196,9 @@ function previewDoc(name,title,sub,head,rows,totals,widths,who,xls){
  const body=rows.map(r=>'<tr>'+r.map((c,i)=>'<td class="'+((i===1&&/اسم/.test(String(head[1]||'')))?'r ':'')+((i>=r.length-3)?'num ':'')+((balCol&&i===bi)?'bal':'')+'">'+esc(c)+'</td>').join('')+'</tr>').join('');
  const T=totals||[];
  const moreH='';
- const totH=T.length?'<div class="pd2tot">'+T.map((c,i)=>'<div class="bx b'+((i%4)+1)+'"><span>'+esc(c[0])+'</span><b>'+esc(c[1])+'</b></div>').join('')+'</div>':'';
+ const totH=!T.length?'':(style==='rows'
+  ?'<div class="pd2rows">'+T.map((c,i)=>'<div class="r'+((i%4)+1)+'"><span>'+esc(c[0])+'</span><b>'+esc(c[1])+'</b></div>').join('')+'</div>'
+  :'<div class="pd2tot">'+T.map((c,i)=>'<div class="bx b'+((i%4)+1)+'"><span>'+esc(c[0])+'</span><b>'+esc(c[1])+'</b></div>').join('')+'</div>');
  const per=rngLabel();let tt=title;
  if(per&&tt.length>per.length+3&&tt.slice(-(per.length+3))===' — '+per)tt=tt.slice(0,tt.length-per.length-3);
  const whoTxt=who||(sub?String(sub).replace(/\s*—\s*من.*$/,'').replace(/\s*—\s*\d+ حركة$/,'').trim():'');
@@ -1240,11 +1254,12 @@ function buildPdfBlob(){
   const pw=pdf.internal.pageSize.getWidth(), ph=pdf.internal.pageSize.getHeight();
   const ih=cv.height*pw/cv.width;
   const img=cv.toDataURL('image/jpeg',0.92);
-  let y=0,first=true;
-  while(y<ih){
-   if(!first)pdf.addPage();
-   pdf.addImage(img,'JPEG',0,-y,pw,ih,undefined,'FAST');
-   y+=ph;first=false;
+  const EPS=8;
+  let pages=1;
+  if(ih>ph+EPS)pages=Math.ceil((ih-EPS)/ph);
+  for(let i=0;i<pages;i++){
+   if(i)pdf.addPage();
+   pdf.addImage(img,'JPEG',0,-i*ph,pw,ih,undefined,'FAST');
   }
   return pdf.output('blob');
  }).then(b=>{done();return b;},e=>{done();throw e;});
@@ -1318,7 +1333,7 @@ function pdfBalances(){
    rows.push([e.date?shortD(e.date):'',r.name,money(e.amount),(e.type==='sub'?'فلوس واصلة من عيد':'بوسطه ليد عيد'),e.note||'',money(run)]);});
   tot+=r.bal;});
  (S.money||[]).forEach(e=>{if(!inRng(e.date))return;if(e.type==='sub')tSub+=(+e.amount||0);else tAdd+=(+e.amount||0);});
- previewDoc(rngTitle('الأرصدة'),'⚖️ الأرصدة',rows.length+' حركة',['اليوم','اسم العميل','بوسطه','النوع','ملحوظة','الرصيد'],rows,[['بوسطه ليد عيد',money(tAdd)],['فلوس واصلة من عيد',money(tSub)],['الصافي',money(tAdd-tSub)]],['12%','22%','14%','18%','20%','14%'],'عدد العملاء: '+rows0.length,exportBal);
+ previewDoc(rngTitle('الأرصدة'),'⚖️ الأرصدة',rows.length+' حركة',['اليوم','اسم العميل','بوسطه','النوع','ملحوظة','الرصيد'],rows,[['بوسطه ليد عيد',money(tAdd)],['فلوس واصلة من عيد',money(tSub)],['الصافي',money(tAdd-tSub)]],['12%','22%','14%','18%','20%','14%'],'عدد العملاء: '+rows0.length,exportBal,'rows');
 }
 function xlsHead(title){return [['محاسب محمد سيد عبدالسلام 01111408856'],['إدارة الحاج عيد ابو جبل'],[],[title+(rngLabel()?' — '+rngLabel():'')],[]];}
 function exportLand(){
@@ -1563,6 +1578,14 @@ function renderBal(){
  const detail=!!curBal;
  document.getElementById('balListWrap').style.display=detail?'none':'block';
  document.getElementById('balDetailWrap').style.display=detail?'block':'none';
+ const br=document.getElementById('balRows');
+ if(br){
+  let tA=0,tS=0;
+  (S.money||[]).forEach(e=>{if(!inRng(e.date))return;if(e.type==='sub')tS+=(+e.amount||0);else tA+=(+e.amount||0);});
+  br.innerHTML='<div class="tot"><span>الفلوس بوسطه ليد عيد</span><b class="good">'+money(tA)+'</b></div>'+
+   '<div class="tot"><span>الفلوس الواصلة من عيد</span><b class="bad">'+money(tS)+'</b></div>'+
+   '<div class="tot" style="background:#f7faf8"><span>الصافي</span><b class="'+moneyCls(tA-tS)+'">'+money(tA-tS)+'</b></div>';
+ }
  if(!detail){
   const box=document.getElementById('bCust');box.innerHTML='';
   if(!rows.length)box.innerHTML='<div class="empty">مفيش حركات فلوس لسه.<br>اضغط «+ حركة» تحت.</div>';
@@ -1601,7 +1624,12 @@ function exportBal(){
    out.push([e.date?shortD(e.date):'',r.name,+e.amount||0,(e.type==='sub'?'فلوس واصلة من عيد للعميل':'بوسطه ليد عيد ابو جبل'),e.note||'',run]);});
  });
  const tot=rows.reduce((a,r)=>a+r.bal,0);
- out.push([]);out.push(['','الإجمالي والمتبقي','','','',tot]);
+ let tA2=0,tS2=0;
+ (S.money||[]).forEach(e=>{if(!inRng(e.date))return;if(e.type==='sub')tS2+=(+e.amount||0);else tA2+=(+e.amount||0);});
+ out.push([]);
+ out.push(['','الفلوس بوسطه ليد عيد','','','',tA2]);
+ out.push(['','الفلوس الواصلة من عيد','','','',tS2]);
+ out.push(['','الصافي','','','',tA2-tS2]);
  const ws=XLSX.utils.aoa_to_sheet(out);
  ws['!cols']=[{wch:12},{wch:20},{wch:12},{wch:26},{wch:20},{wch:12}];
  setNum(ws,[2,5]);
