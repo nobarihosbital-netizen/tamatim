@@ -186,11 +186,27 @@ table.st tr:active td{background:#e8f2ec}
 .pd2who{font-size:19px;font-weight:800;color:#14212b;margin:10px 26px 0;line-height:1.3}
 .pd2per{font-size:12px;color:#0f3d24;font-weight:700;margin:3px 26px 0}
 .pd2band{position:relative;z-index:1}
+#pdscale{position:static!important;overflow:visible!important;height:auto!important;background:#eef1f4}
+#pdwrap{position:static!important;width:100%!important;transform:none!important}
+#pdwrap .pd{width:100%!important;max-width:794px;box-shadow:none}
+#pdwrap .pd table{width:100%;margin:0;table-layout:auto;font-size:10.5px}
+#pdwrap .pd th,#pdwrap .pd td{padding:6px 3px;font-size:10.5px;word-break:break-word}
+#pdwrap .pd2band{padding:12px 14px}
+#pdwrap .pd2band .nm{font-size:12.5px}
+#pdwrap .pd2band .sub{font-size:10px}
+#pdwrap .pd2ttl{font-size:19px;margin:14px 14px 2px}
+#pdwrap .pd2who{font-size:17px;margin:8px 14px 0}
+#pdwrap .pd2per{font-size:11.5px;margin:3px 14px 0}
+#pdwrap .pd2sub{font-size:11px;margin:0 14px 10px}
+#pdwrap .pd2tot{margin:12px 14px 0;flex-wrap:wrap}
+#pdwrap .pd2tot .bx{flex:1 1 45%}
+#pdwrap .pd2more{margin:12px 14px 0}
+#pdwrap .pd2ft{margin:18px 14px 0}
 </style>
 </head>
 <body>
 <div class="hd">
-  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span>إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 16</i></span></div>
+  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span>إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 17</i></span></div>
   <div style="display:flex;gap:6px;align-items:center"><button id="btnReload" title="تحديث">🔄</button><button id="btnMenu">☰ القائمة</button></div>
 </div>
 
@@ -893,7 +909,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 
 </script>
 <script>
-const LS='tamatim_v1', V='16';
+const LS='tamatim_v1', V='17';
 let hadLS=false, S=load(), editing=null, curStmt=null, kindFilter='', stmtView='table', editingExp=null, editingEid=null, curBal=null, editingMoney=null, editingArd=null;
 
 function norm(o){if(!o||!o.moves)return null;o.kinds=o.kinds&&o.kinds.length?o.kinds:['دبل','دبابة'];o.srcs=o.srcs||[];o.parties=o.parties||[];o.moves=o.moves||[];o.seq=o.seq||(o.moves.length+1);o.landCost=o.landCost||{};o.expenses=o.expenses||[];o.eid=o.eid||[];o.money=o.money||[];o.landPay=o.landPay||[];return o;}
@@ -1176,7 +1192,7 @@ function previewDoc(name,title,sub,head,rows,totals,widths,who){
   moreH+totH+
   '<div class="pd2ft"><span>محاسب محمد سيد عبدالسلام — إدارة الحاج عيد ابو جبل</span><span>تاريخ الطباعة: '+new Date().toLocaleDateString('ar-EG')+'</span></div>'+
   '</div>'+
-  '<div class="pdbar"><button id="pdSave" onclick="doPrint()">🖨️ حفظ / مشاركة PDF</button><a id="pdDl" class="pdabtn" style="display:none" download>⬇️ تنزيل</a><button class="sec" onclick="closeDoc()">إغلاق</button></div>';
+  '<div class="pdbar"><button id="pdSave" onclick="doPrint()">🖨️ حفظ / مشاركة PDF</button><button class="sec" onclick="closeDoc()">إغلاق</button></div>';
  const d=document.getElementById('printDoc');
  d.innerHTML='<div class="pdscale" id="pdscale"><div class="pdwrap" id="pdwrap">'+h+'</div></div>';
  d.classList.add('on');d.scrollTop=0;
@@ -1186,6 +1202,7 @@ function previewDoc(name,title,sub,head,rows,totals,widths,who){
  setTimeout(prepPdf,80);
 }
 function fitPd(){
+ return;
  const sc=document.getElementById('pdscale'),wr=document.getElementById('pdwrap');
  if(!sc||!wr)return;
  const w=sc.clientWidth||window.innerWidth;
@@ -1198,10 +1215,16 @@ window.addEventListener('resize',()=>{if(document.getElementById('printDoc').cla
 function closeDoc(){const d=document.getElementById('printDoc');d.classList.remove('on');d.innerHTML='';}
 let pdfJob=null,pdfBlob=null;
 function buildPdfBlob(){
- const pd=document.querySelector('#pdwrap .pd');
- if(!pd)return Promise.reject(new Error('no doc'));
- const nm=pdfName;
- return html2canvas(pd,{scale:2,backgroundColor:'#ffffff',windowWidth:794,width:794,scrollX:0,scrollY:0,useCORS:true}).then(cv=>{
+ const src=document.querySelector('#pdwrap .pd');
+ if(!src)return Promise.reject(new Error('no doc'));
+ const st=document.createElement('div');
+ st.id='pdfStage';
+ st.style.cssText='position:fixed;left:-20000px;top:0;width:794px;background:#fff';
+ const cl=src.cloneNode(true);
+ cl.style.width='794px';cl.style.maxWidth='none';
+ st.appendChild(cl);document.body.appendChild(st);
+ const done=()=>{try{st.remove();}catch(e){}};
+ return html2canvas(cl,{scale:2,backgroundColor:'#ffffff',windowWidth:794,width:794,scrollX:0,scrollY:0,useCORS:true}).then(cv=>{
   const J=window.jspdf&&window.jspdf.jsPDF;
   if(!J)throw new Error('no jspdf');
   const pdf=new J({unit:'pt',format:'a4',compress:true});
@@ -1215,7 +1238,7 @@ function buildPdfBlob(){
    y+=ph;first=false;
   }
   return pdf.output('blob');
- });
+ }).then(b=>{done();return b;},e=>{done();throw e;});
 }
 function prepPdf(){
  pdfBlob=null;const btn=document.getElementById('pdSave');
@@ -1224,9 +1247,6 @@ function prepPdf(){
  pdfJob=buildPdfBlob().then(b=>{
   pdfBlob=b;window.__lastPdf={name:nm,size:b.size};
   if(btn)btn.textContent='🖨️ حفظ / مشاركة PDF';
-  fitPd();
-  const a=document.getElementById('pdDl');
-  if(a){a.href=URL.createObjectURL(b);a.download=nm;a.textContent='⬇️ تنزيل '+nm;a.style.display='block';}
   return b;
  }).catch(e=>{if(btn)btn.textContent='🖨️ حفظ / مشاركة PDF';return null;});
 }
@@ -1260,8 +1280,6 @@ async function doPrint(){
   try{await navigator.share({files:[file],title:nm});toast('اختار «حفظ في الملفات»');return;}
   catch(e){if(e&&e.name==='AbortError')return;}
  }
- const a=document.getElementById('pdDl');
- if(a)a.style.display='block';
  const url=URL.createObjectURL(blob);
  let w=null;try{w=window.open(url,'_blank');}catch(e){}
  if(!w){location.href=url;}
