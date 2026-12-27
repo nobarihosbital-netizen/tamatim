@@ -113,7 +113,7 @@ td.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </head>
 <body>
 <div class="hd">
-  <div class="t2"><b>محاسب محمد سيد عبدالسلام</b><span>إدارة الحاج عبد ابو جبل <i class="v" id="ver">3</i></span></div>
+  <div class="t2"><b>محاسب محمد سيد عبدالسلام</b><span>إدارة الحاج عبد ابو جبل <i class="v" id="ver">4</i></span></div>
   <div style="display:flex;gap:6px;align-items:center"><button id="btnReload" title="تحديث">🔄</button><button id="btnMenu">☰ القائمة</button></div>
 </div>
 
@@ -188,11 +188,24 @@ td.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   <div class="grid">
     <div class="kpi" style="grid-column:1/-1"><div class="t">إجمالي الأرصدة (كل العملاء)</div><div class="n" id="bTotal">0</div></div>
   </div>
-  <div class="sech"><span>أرصدة العملاء</span><span class="mini" id="bHint"></span></div>
-  <div class="list" id="bCust"></div>
-  <div class="sech"><span id="bWho">الحركات</span><span class="mini" id="bSum"></span></div>
-  <div id="bLedger"></div>
-  <div style="padding:0 10px"><button class="btn" id="btnNewMoney">+ حركة (بوسطه / فلوس واصلة)</button></div>
+  <div id="balListWrap">
+    <div class="sech"><span>أرصدة العملاء</span><span class="mini" id="bHint"></span></div>
+    <div class="list" id="bCust"></div>
+    <div style="padding:8px 10px 0"><button class="btn" id="btnNewMoney">+ حركة (بوسطه / فلوس واصلة)</button></div>
+  </div>
+  <div id="balDetailWrap" style="display:none">
+    <div class="card" style="padding:9px 12px;display:flex;justify-content:space-between;align-items:center">
+      <div><div style="font-weight:700;color:#14532d" id="dName"></div><div class="mini" id="dSub"></div></div>
+      <button class="chip" onclick="balBack()">رجوع</button>
+    </div>
+    <div class="card" id="dTotals" style="padding:0"></div>
+    <div id="bLedger"></div>
+    <div style="padding:8px 10px 0">
+      <button class="btn2" onclick="pdfBalances()">🖨️ معاينة PDF</button>
+      <button class="btn2" onclick="exportBal()">⬇️ تصدير إكسل</button>
+      <button class="btn" id="btnNewMoney2">+ حركة للعميل ده</button>
+    </div>
+  </div>
   <div style="height:10px"></div>
 </div>
 
@@ -366,7 +379,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 
 </script>
 <script>
-const LS='tamatim_v1', V='3';
+const LS='tamatim_v1', V='4';
 let hadLS=false, S=load(), editing=null, curStmt=null, kindFilter='', stmtView='table', editingExp=null, editingEid=null, curBal=null, editingMoney=null, editingArd=null;
 
 function norm(o){if(!o||!o.moves)return null;o.kinds=o.kinds&&o.kinds.length?o.kinds:['دبل','دبابة'];o.srcs=o.srcs||[];o.parties=o.parties||[];o.moves=o.moves||[];o.seq=o.seq||(o.moves.length+1);o.landCost=o.landCost||{};o.expenses=o.expenses||[];o.eid=o.eid||[];o.money=o.money||[];o.landPay=o.landPay||[];return o;}
@@ -820,41 +833,40 @@ function moneyRows(){
   map[n].c++;});
  return Object.keys(map).map(k=>({name:k,add:map[k].add,sub:map[k].sub,c:map[k].c,bal:map[k].add-map[k].sub})).sort((a,b)=>b.bal-a.bal);
 }
+function balBack(){curBal=null;renderBal();}
 function renderBal(){
  const rows=moneyRows();
  const tot=rows.reduce((a,r)=>a+r.bal,0);
  const t=document.getElementById('bTotal');t.textContent=money(tot);t.className='n '+moneyCls(-tot);
  document.getElementById('bHint').textContent=rows.length+' عميل — '+((S.money||[]).length)+' حركة';
- const box=document.getElementById('bCust');box.innerHTML='';
- if(!rows.length)box.innerHTML='<div class="empty">مفيش حركات فلوس لسه.<br>اضغط «+ حركة» تحت.</div>';
- rows.forEach(r=>{const d=document.createElement('div');d.className='row'+(curBal===r.name?' ':'');
-  d.style.background=curBal===r.name?'#f2f7f4':'#fff';
-  d.onclick=()=>{curBal=r.name;renderBal();};
-  d.innerHTML='<div><div class="nm">'+esc(r.name)+'</div><div class="sub">'+r.c+' حركة</div></div><div class="am '+moneyCls(r.bal)+'">'+money(r.bal)+'</div>';
-  box.appendChild(d);});
- const led=document.getElementById('bLedger');
- if(!curBal&&rows.length)curBal=rows[0].name;
- document.getElementById('bWho').textContent=curBal?('حركات '+curBal):'الحركات';
+ const detail=!!curBal;
+ document.getElementById('balListWrap').style.display=detail?'none':'block';
+ document.getElementById('balDetailWrap').style.display=detail?'block':'none';
+ if(!detail){
+  const box=document.getElementById('bCust');box.innerHTML='';
+  if(!rows.length)box.innerHTML='<div class="empty">مفيش حركات فلوس لسه.<br>اضغط «+ حركة» تحت.</div>';
+  rows.forEach(r=>{const d=document.createElement('div');d.className='row';
+   d.onclick=()=>{curBal=r.name;renderBal();};
+   d.innerHTML='<div><div class="nm">'+esc(r.name)+'</div><div class="sub">'+r.c+' حركة</div></div><div class="am '+moneyCls(r.bal)+'">'+money(r.bal)+'</div>';
+   box.appendChild(d);});
+  return;
+ }
+ document.getElementById('dName').textContent=curBal;
  const list=(S.money||[]).filter(e=>(e.name||'').trim()===curBal).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
- let run=0;
- const r2=list.map(e=>{run+=(e.type==='sub'?-(+e.amount||0):(+e.amount||0));return {e:e,rb:run};});
- document.getElementById('bSum').textContent=list.length?(list.length+' حركة — الرصيد '+money(run)):'';
- let h='';
- if(curBal){
-  h+='<div style="margin:0 8px"><table class="st fit"><colgroup><col style="width:38px"><col style="width:66px"><col style="width:52px"><col style="width:32px"><col style="width:54px"><col style="width:54px"></colgroup><thead><tr><th>اليوم</th><th>اسم العميل</th><th>بوسطه</th><th>النوع</th><th>ملحوظة</th><th>الرصيد</th></tr></thead><tbody>';
-  if(!r2.length)h+='<tr><td colspan="6" style="padding:16px;color:#8a949e">مفيش حركات للعميل ده.</td></tr>';
-  r2.forEach(x=>{const e=x.e;
-   h+='<tr onclick="openMoney(\''+e.id+'\')"><td>'+shortD(e.date)+'</td><td class="cut" style="text-align:right">'+esc(e.name||'')+'</td><td>'+money(e.amount)+'</td><td class="cut" style="font-size:9px">'+(e.type==='sub'?'من عيد':'ليد عيد')+'</td><td class="cut" style="text-align:right">'+esc(e.note||'')+'</td><td class="'+moneyCls(x.rb)+'" style="font-weight:700">'+money(x.rb)+'</td></tr>';});
-  h+='</tbody></table></div>';
-  const tAdd=list.reduce((a,e)=>a+(e.type==='sub'?0:(+e.amount||0)),0);
-  const tSub=list.reduce((a,e)=>a+(e.type==='sub'?(+e.amount||0):0),0);
-  h+='<div class="card" style="padding:0;margin-top:8px">'+
-   '<div class="tot"><span>إجمالي بوسطه ليد عيد</span><b class="good">'+money(tAdd)+'</b></div>'+
-   '<div class="tot"><span>إجمالي فلوس واصلة من عيد</span><b class="bad">'+money(tSub)+'</b></div>'+
-   '<div class="tot" style="background:#f7faf8"><span>المتبقي</span><b class="'+moneyCls(run)+'">'+money(run)+'</b></div></div>';
-  h+='<div style="padding:8px 10px 0"><button class="btn2" onclick="pdfBalances()">🖨️ معاينة PDF</button><button class="btn2" onclick="exportBal()">⬇️ تصدير إكسل (نفس الأعمدة)</button></div>';
- }else{h='<div class="empty">مفيش بيانات.</div>';}
- led.innerHTML=h;
+ document.getElementById('dSub').textContent=list.length+' حركة';
+ let run=0;const r2=list.map(e=>{run+=(e.type==='sub'?-(+e.amount||0):(+e.amount||0));return {e:e,rb:run};});
+ const tAdd=list.reduce((a,e)=>a+(e.type==='sub'?0:(+e.amount||0)),0);
+ const tSub=list.reduce((a,e)=>a+(e.type==='sub'?(+e.amount||0):0),0);
+ document.getElementById('dTotals').innerHTML=
+  '<div class="tot"><span>إجمالي بوسطه ليد عيد</span><b class="good">'+money(tAdd)+'</b></div>'+
+  '<div class="tot"><span>إجمالي فلوس واصلة من عيد</span><b class="bad">'+money(tSub)+'</b></div>'+
+  '<div class="tot" style="background:#f7faf8"><span>الرصيد</span><b class="'+moneyCls(run)+'">'+money(run)+'</b></div>';
+ let h='<div style="margin:0 8px"><table class="st fit"><colgroup><col style="width:38px"><col style="width:66px"><col style="width:52px"><col style="width:32px"><col style="width:54px"><col style="width:54px"></colgroup><thead><tr><th>اليوم</th><th>اسم العميل</th><th>بوسطه</th><th>النوع</th><th>ملحوظة</th><th>الرصيد</th></tr></thead><tbody>';
+ if(!r2.length)h+='<tr><td colspan="6" style="padding:16px;color:#8a949e">مفيش حركات للعميل ده.</td></tr>';
+ r2.forEach(x=>{const e=x.e;
+  h+='<tr onclick="openMoney(\''+e.id+'\')"><td>'+shortD(e.date)+'</td><td class="cut" style="text-align:right">'+esc(e.name||'')+'</td><td>'+money(e.amount)+'</td><td class="cut" style="font-size:9px">'+(e.type==='sub'?'من عيد':'ليد عيد')+'</td><td class="cut" style="text-align:right">'+esc(e.note||'')+'</td><td class="'+moneyCls(x.rb)+'" style="font-weight:700">'+money(x.rb)+'</td></tr>';});
+ h+='</tbody></table></div>';
+ document.getElementById('bLedger').innerHTML=h;
 }
 function exportBal(){
  const rows=moneyRows();
@@ -1052,7 +1064,7 @@ function saveEid(){
 }
 function delEid(){if(!editingEid)return;if(!confirm('حذف الحركة؟'))return;S.eid=S.eid.filter(x=>x.id!==editingEid);save();editingEid=null;hide('shEid');renderEid();}
 
-function go(p){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('on',x.id===p));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));if(p==='pSearch')renderSearch();if(p==='pCust')renderCust();if(p==='pHome')renderHome();if(p==='pBal')renderBal();if(p==='pBalOld')renderBalOld();if(p==='pLand')renderLand();if(p==='pEid')renderEid();if(p==='pArd')renderArd();window.scrollTo(0,0);}
+function go(p){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('on',x.id===p));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));if(p==='pSearch')renderSearch();if(p==='pCust')renderCust();if(p==='pHome')renderHome();if(p==='pBal')renderBal();if(p!=='pBal')curBal=null;if(p==='pBalOld')renderBalOld();if(p==='pLand')renderLand();if(p==='pEid')renderEid();if(p==='pArd')renderArd();window.scrollTo(0,0);}
 function show(id){document.getElementById(id).classList.add('on');}
 function hide(id){document.getElementById(id).classList.remove('on');}
 
@@ -1082,6 +1094,7 @@ function init(){
  document.getElementById('mEid').onclick=()=>{hide('shMenu');renderEid();go('pEid');};
  document.getElementById('mBalOld').onclick=()=>{hide('shMenu');renderBalOld();go('pBalOld');};
  document.getElementById('btnNewMoney').onclick=()=>openMoney(null);
+ document.getElementById('btnNewMoney2').onclick=()=>openMoney(null);
  document.getElementById('ardSel').onchange=renderArd;
  document.getElementById('ardValSave').onclick=()=>{const l=document.getElementById('ardSel').value;if(!l||l==='__new')return;S.landCost=S.landCost||{};S.landCost[l]=num(document.getElementById('ardValIn').value);save();renderArd();renderLand();};
  document.getElementById('btnNewArd').onclick=()=>openArd(null);
