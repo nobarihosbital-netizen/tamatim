@@ -41,7 +41,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-s
 .chip.add{border-style:dashed;color:#14532d}
 table.st{width:100%;border-collapse:collapse;font-size:11.5px;background:#fff}
 table.st th{background:#f2f5f7;color:#5b6672;font-weight:600;padding:6px 3px;border-bottom:1px solid #e3e8ec;font-size:11px}
-table.st td{padding:7px 3px;border-bottom:1px solid #f0f2f5;text-align:center;white-space:nowrap}
+table.st td{padding:6px 2px;border-bottom:1px solid #f0f2f5;text-align:center;white-space:nowrap;font-size:10.5px}
 table.st td.nm{text-align:right;font-weight:600;white-space:normal}
 table.st tr:active td{background:#f7faf8}
 input,select,textarea{width:100%;padding:9px 10px;border:1px solid #d5dae0;border-radius:9px;font-size:14px;background:#fff;font-family:inherit;color:#1b2430}
@@ -254,7 +254,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;',
 function fillSelects(){
  const dp=document.getElementById('dlParties');dp.innerHTML=S.parties.slice().sort((a,b)=>a.name.localeCompare(b.name,'ar')).map(p=>'<option value="'+esc(p.name)+'">').join('');
  const ls=document.getElementById('fSrc');const curL=ls.value;
- ls.innerHTML=(S.srcs||[]).slice().sort((a,b)=>a.localeCompare(b,'ar')).map(x=>'<option>'+esc(x)+'</option>').join('')+'<option value="__new">+ أرض جديدة</option>';
+ ls.innerHTML='<option value="">— الأرض —</option>'+(S.srcs||[]).slice().sort((a,b)=>a.localeCompare(b,'ar')).map(x=>'<option>'+esc(x)+'</option>').join('')+'<option value="__new">+ أرض جديدة</option>';
  if(curL&&(S.srcs||[]).includes(curL))ls.value=curL;
  const kf=document.getElementById('fKind');const cur=kf.value;
  kf.innerHTML=S.kinds.map(k=>'<option>'+esc(k)+'</option>').join('')+'<option value="__new">+ نوع جديد</option>';
