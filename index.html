@@ -237,11 +237,34 @@ table.st tr:active td{background:#e8f2ec}
 .modes{display:flex;gap:6px;margin:2px 0 4px}
 .mode{flex:1;background:#fff;border:1px solid #d5dae0;border-radius:10px;padding:9px 6px;font-size:12px;font-family:inherit;color:#39424d;font-weight:600}
 .mode.on{background:#0f3d24;border-color:#0f3d24;color:#fff}
+
+#pBal .whobar{margin:6px 8px;padding:6px 10px;border-radius:10px;border-right-width:3px}
+#pBal .whobar .w1{font-size:14.5px;line-height:1.2}
+#pBal .whobar .w2{font-size:10px;margin-top:1px}
+#pBal .card{margin:5px 8px;padding:6px 8px!important;border-radius:10px}
+#pBal .rngbar{margin:5px 8px;padding:6px 7px;gap:5px;border-radius:10px}
+#pBal .rngbar .rb span{font-size:9px;margin-bottom:1px}
+#pBal .rngbar input{padding:4px 5px;font-size:11px;border-radius:7px}
+#pBal .rngbar button{padding:5px 7px;font-size:10.5px;border-radius:7px}
+#pBal .rngbar .rngsum{font-size:10px;padding-top:3px;margin-top:0}
+#pBal .grid{margin:5px 8px;gap:6px}
+#pBal .kpi{padding:6px 9px;border-radius:10px}
+#pBal .kpi .t{font-size:10px;margin-bottom:1px}
+#pBal .kpi .n{font-size:16px}
+#pBal .sech{margin:8px 12px 2px;font-size:11.5px}
+#pBal .list{margin:5px 8px;border-radius:10px}
+#pBal .row{padding:7px 10px;gap:6px}
+#pBal .row .nm{font-size:13px;line-height:1.15}
+#pBal .row .am{font-size:13px}
+#pBal .pkIn{padding:6px 8px;font-size:12px;border-radius:8px}
+#pBal .pkChips{margin-top:4px}
+#pBal .tot{padding:5px 10px;font-size:11.5px}
+#pBal .btn2,#pBal .btn{padding:8px;font-size:12px;margin-top:6px;border-radius:9px}
 </style>
 </head>
 <body>
 <div class="hd">
-  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 52</i></span></div>
+  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 53</i></span></div>
   <div style="display:flex;gap:6px;align-items:center"><button id="btnReload" title="تحديث">🔄</button><button id="btnMenu">☰ القائمة</button></div>
 </div>
 
@@ -590,7 +613,7 @@ table.st tr:active td{background:#e8f2ec}
 <input type="file" id="fileIn" accept=".xlsx,.xls,.csv,.json,.txt" style="display:none">
 <input type="file" id="bkFileIn" accept=".json,.txt,application/json" style="display:none">
 <script>
-const LS='tamatim_v1', V='52';
+const LS='tamatim_v1', V='53';
 let hadLS=false, S=load(), editing=null, curStmt=null, kindFilter='', stmtView='table', editingExp=null, editingEid=null, curBal=null, editingMoney=null, editingArd=null;
 
 function norm(o){if(!o||!o.moves)return null;o.kinds=o.kinds&&o.kinds.length?o.kinds:['دبل','دبابة'];o.srcs=o.srcs||[];o.parties=o.parties||[];o.moves=o.moves||[];o.seq=o.seq||(o.moves.length+1);o.landCost=o.landCost||{};o.expenses=o.expenses||[];o.eid=o.eid||[];o.money=o.money||[];o.landPay=o.landPay||[];return o;}
@@ -1482,7 +1505,7 @@ function renderBal(){
   if(!rows.length)box.innerHTML='<div class="empty">مفيش حركات فلوس لسه.<br>اضغط «+ حركة» تحت.</div>';
   rows.forEach(r=>{const d=document.createElement('div');d.className='row';
    d.onclick=()=>{curBal=r.name;renderBal();updateWho();};
-   d.innerHTML='<div><div class="nm">'+esc(r.name)+'</div><div class="sub">'+r.c+' حركة</div></div><div class="am '+moneyCls(r.bal)+'">'+money(r.bal)+'</div>';
+   d.innerHTML='<div class="nm">'+esc(r.name)+'</div><div class="am '+moneyCls(r.bal)+'">'+money(r.bal)+'</div>';
    box.appendChild(d);});
   return;
  }
