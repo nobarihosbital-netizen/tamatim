@@ -240,7 +240,7 @@ table.st tr:active td{background:#e8f2ec}
 </head>
 <body>
 <div class="hd">
-  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 48</i></span></div>
+  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 49</i></span></div>
   <div style="display:flex;gap:6px;align-items:center"><button id="btnReload" title="تحديث">🔄</button><button id="btnMenu">☰ القائمة</button></div>
 </div>
 
@@ -494,6 +494,7 @@ table.st tr:active td{background:#e8f2ec}
   <div class="lbl">الأرض</div><select id="ntLand"></select>
   <div id="ntOnWrap"><div class="lbl">تحسب على الأرض؟</div>
    <div class="modes"><button type="button" class="mode on" id="ntOnNo">لا</button><button type="button" class="mode" id="ntOnYes">نعم</button></div></div>
+  <div class="lbl">اسم العميل (اختياري)</div><input id="ntParty" list="dlNtParty" placeholder="لو القيد على حساب عميل" autocomplete="off"><datalist id="dlNtParty"></datalist>
   <div class="lbl">ملحوظة</div><input id="ntNote" placeholder="اختياري">
   <div class="sticky"><button class="btn" id="ntSave">حفظ</button><button class="btn3" id="ntDel" style="display:none">حذف</button><button class="btn2" id="ntClose">إغلاق</button></div>
 </div></div>
@@ -1027,7 +1028,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 
 </script>
 <script>
-const LS='tamatim_v1', V='48';
+const LS='tamatim_v1', V='49';
 let hadLS=false, S=load(), editing=null, curStmt=null, kindFilter='', stmtView='table', editingExp=null, editingEid=null, curBal=null, editingMoney=null, editingArd=null;
 
 function norm(o){if(!o||!o.moves)return null;o.kinds=o.kinds&&o.kinds.length?o.kinds:['دبل','دبابة'];o.srcs=o.srcs||[];o.parties=o.parties||[];o.moves=o.moves||[];o.seq=o.seq||(o.moves.length+1);o.landCost=o.landCost||{};o.expenses=o.expenses||[];o.eid=o.eid||[];o.money=o.money||[];o.landPay=o.landPay||[];return o;}
@@ -1054,7 +1055,21 @@ function isoOf(d){if(!d)return '';if(typeof d==='string'){const m=d.match(/^(\d{
 function shortD(d){const p=(d||'').split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:(d||'');}
 function fullD(d){const p=(d||'').split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:(d||'');}
 function rngLong(){if(!rng.from&&!rng.to)return 'كل الفترات';return 'من '+(rng.from?fullD(rng.from):'البداية')+' إلى '+(rng.to?fullD(rng.to):'النهاردة');}
-function netOf(pid){let n=0;S.moves.forEach(m=>{if(m.p===pid)n+=(+m.cost||0)-(+m.paid||0);});return n;}
+function partyEntries(pid){
+ const p=partyById(pid);if(!p)return [];
+ const nm=(p.name||'').trim();
+ const mv=movesOf(pid).slice();
+ const nt=(S.note||[]).filter(e=>(e.party||'').trim()===nm&&nm).map(e=>({
+  id:'nt-'+e.id,_nt:true,d:e.date,cost:(e.dir==='out'?(+e.amount||0):0),paid:(e.dir==='in'?(+e.amount||0):0),
+  pd:e.date,note:'كناشة: '+(e.name||''),kind:'',qty:'',src:e.land||''
+ }));
+ return mv.concat(nt).sort((a,b)=>(a.d||'').localeCompare(b.d||''));
+}
+function rowOpen(id){
+ if(String(id).indexOf('nt-')===0){openNote(String(id).slice(3));return;}
+ editMove(id);
+}
+function netOf(pid){let n=0;partyEntries(pid).forEach(m=>{n+=(+m.cost||0)-(+m.paid||0);});return n;}
 function partyById(id){return S.parties.find(p=>p.id===id);}
 function pname(id){const p=partyById(id);return p?p.name:'—';}
 function cmpMv(a,b){return (a.d||'').localeCompare(b.d||'')||(a.seq||0)-(b.seq||0);}
@@ -1116,7 +1131,7 @@ function renderStmt(){
  const box=document.getElementById('stmtBody');
  if(!curStmt){box.innerHTML='<div class="empty">مفيش عملاء لسه.</div>';return;}
  const p=partyById(curStmt);if(!p){box.innerHTML='';return;}
- const all=movesOf(p.id);
+ const all=partyEntries(p.id);
  let run=0;const rows=all.map(m=>{run+=(+m.cost||0)-(+m.paid||0);return {m,rb:run};});
  const vis=rows.filter(r=>inRng(r.m.d));
  const totCost=vis.reduce((a,r)=>a+(+r.m.cost||0),0), totPaid=vis.reduce((a,r)=>a+(+r.m.paid||0),0);
@@ -1138,13 +1153,13 @@ function renderStmt(){
   h+='<div style="margin:0 8px"><table class="st fit"><colgroup><col style="width:64px"><col><col style="width:52px"><col style="width:50px"><col style="width:58px"><col style="width:56px"></colgroup><thead><tr><th>اليوم</th><th>البيان</th><th>البوسطه</th><th>الواصل له</th><th>الإجمالي</th><th>المتبقي</th></tr></thead><tbody>';
   if(!shown.length)h+='<tr><td colspan="6" style="padding:18px;color:#8a949e">مفيش حركات.</td></tr>';
   shown.forEach(r=>{const m=r.m;const by=m.note||(((m.kind||'')+(m.qty?(' '+m.qty):'')+(m.src?(' — '+m.src):'')).trim());
-   h+='<tr onclick="editMove(\''+m.id+'\')"><td>'+shortD(m.d)+'</td><td style="max-width:104px;white-space:normal;text-align:right">'+esc(by)+'</td><td>'+(m.paid?money(m.paid):'')+'</td><td>'+(m.pd?shortD(m.pd):'')+'</td><td>'+money(m.cost)+'</td><td class="'+moneyCls(r.rb)+'" style="font-weight:700">'+money(r.rb)+'</td></tr>';});
+   h+='<tr onclick="rowOpen(\''+m.id+'\')"><td>'+shortD(m.d)+'</td><td style="max-width:104px;white-space:normal;text-align:right">'+esc(by)+'</td><td>'+(m.paid?money(m.paid):'')+'</td><td>'+(m.pd?shortD(m.pd):'')+'</td><td>'+money(m.cost)+'</td><td class="'+moneyCls(r.rb)+'" style="font-weight:700">'+money(r.rb)+'</td></tr>';});
   h+='</tbody></table></div>';
  }else{
  h+='<div style="margin:0 8px"><table class="st fit"><colgroup><col style="width:62px"><col style="width:24px"><col style="width:38px"><col style="width:24px"><col style="width:16px"><col style="width:52px"><col style="width:48px"><col style="width:54px"></colgroup><thead><tr><th>التاريخ</th><th>ملحوظة</th><th>الارض</th><th>النوع</th><th>العدد</th><th>التكلفة</th><th>بوسطه</th><th>رصيد</th></tr></thead><tbody>';
  if(!shown.length)h+='<tr><td colspan="8" style="padding:18px;color:#8a949e">مفيش حركات'+(kindFilter?' من النوع ده':'')+'.</td></tr>';
  shown.forEach(r=>{const m=r.m;
-  h+='<tr onclick="editMove(\''+m.id+'\')"><td>'+shortD(m.d)+'</td><td class="cut">'+esc(m.note||'')+'</td><td class="cut">'+esc(m.src||'')+'</td><td class="cut">'+esc(m.kind||'')+'</td><td>'+(m.qty||'')+'</td><td>'+money(m.cost)+'</td><td>'+(m.paid?money(m.paid):'')+(m.pd?'<div style="font-size:8.5px;color:#7b8794;font-weight:400">'+shortD(m.pd)+'</div>':'')+'</td><td class="'+moneyCls(r.rb)+'" style="font-weight:700">'+money(r.rb)+'</td></tr>';});
+  h+='<tr onclick="rowOpen(\''+m.id+'\')"><td>'+shortD(m.d)+'</td><td class="cut">'+esc(m.note||'')+'</td><td class="cut">'+esc(m.src||'')+'</td><td class="cut">'+esc(m.kind||'')+'</td><td>'+(m.qty||'')+'</td><td>'+money(m.cost)+'</td><td>'+(m.paid?money(m.paid):'')+(m.pd?'<div style="font-size:8.5px;color:#7b8794;font-weight:400">'+shortD(m.pd)+'</div>':'')+'</td><td class="'+moneyCls(r.rb)+'" style="font-weight:700">'+money(r.rb)+'</td></tr>';});
  h+='</tbody></table></div>';}
  h+='<div style="padding:0 10px"><button class="btn2" onclick="openAdd(\''+p.id+'\')">+ حركة للعميل ده</button>';
  h+='<button class="btn2" onclick="askRange(()=>pdfStatement(\''+p.id+'\'))">🖨️ حفظ PDF</button>';
@@ -1251,7 +1266,7 @@ function renderSearch(){
   ps.forEach(p=>{const n=netOf(p.id);h+='<div class="row" onclick="openStmt(\''+p.id+'\')"><div><div class="nm">'+esc(p.name)+'</div><div class="sub">'+S.moves.filter(m=>m.p===p.id).length+' حركة</div></div><div class="am '+moneyCls(n)+'">'+money(n)+'</div></div>';});
   h+='</div>';}
  if(ms.length){h+='<div class="sech"><span>حركات ('+ms.length+')</span></div><div class="list">';
-  ms.sort(cmpMv).slice(0,120).forEach(m=>{h+='<div class="row" onclick="editMove(\''+m.id+'\')"><div><div class="nm">'+esc(pname(m.p))+' <span class="badge">'+esc(m.kind||'')+' '+(m.qty||'')+'</span></div><div class="sub">'+shortD(m.d)+(m.note?' — '+esc(m.note):'')+'</div></div><div class="am">'+money(m.cost)+(m.paid?' <span class="mini">/ '+money(m.paid)+'</span>':'')+'</div></div>';});
+  ms.sort(cmpMv).slice(0,120).forEach(m=>{h+='<div class="row" onclick="rowOpen(\''+m.id+'\')"><div><div class="nm">'+esc(pname(m.p))+' <span class="badge">'+esc(m.kind||'')+' '+(m.qty||'')+'</span></div><div class="sub">'+shortD(m.d)+(m.note?' — '+esc(m.note):'')+'</div></div><div class="am">'+money(m.cost)+(m.paid?' <span class="mini">/ '+money(m.paid)+'</span>':'')+'</div></div>';});
   h+='</div>';}
  if(!ps.length&&!ms.length)h='<div class="empty">مفيش نتائج لـ «'+esc(q)+'».</div>';
  out.innerHTML=h;
@@ -1459,7 +1474,7 @@ async function doPrint(){
 }
 function stmtRange(pid){
  const p=partyById(pid);if(!p)return {p:null,open:0,rows:[],tC:0,tP:0};
- const all=movesOf(pid);let open=0;
+ const all=partyEntries(pid);let open=0;
  all.forEach(m=>{if(rng.from&&m.d&&m.d<rng.from)open+=(+m.cost||0)-(+m.paid||0);});
  let run=open,tC=0,tP=0;const rows=[];
  all.forEach(m=>{if(!inRng(m.d))return;
@@ -2179,6 +2194,9 @@ function openNote(id){
  ls.value=e?(e.land||''):(curLand()||'');
  setNtOn(e?!!e.onLand:false);
  document.getElementById('ntNote').value=e?(e.note||''):'';
+ document.getElementById('ntParty').value=e?(e.party||''):'';
+ const dnp=document.getElementById('dlNtParty');
+ if(dnp)dnp.innerHTML=S.parties.map(p=>'<option value="'+esc(p.name)+'">').join('');
  document.getElementById('ntDel').style.display=e?'block':'none';
  const dn=document.getElementById('dlNote');
  if(dn)dn.innerHTML=[...new Set((S.note||[]).map(y=>y.name).filter(Boolean))].map(n=>'<option value="'+esc(n)+'">').join('');
@@ -2190,17 +2208,17 @@ function saveNote(){
  if(!name){alert('اكتب البيان');return;}
  if(!amount){alert('اكتب المبلغ');return;}
  const land=(document.getElementById('ntLand').value||'');
- const rec={date:document.getElementById('ntDate').value||today(),name:name,amount:amount,dir:ntDir,land:land,onLand:(ntOn&&!!land),note:document.getElementById('ntNote').value.trim()};
+ const rec={date:document.getElementById('ntDate').value||today(),name:name,amount:amount,dir:ntDir,land:land,onLand:(ntOn&&!!land),note:document.getElementById('ntNote').value.trim(),party:document.getElementById('ntParty').value.trim()};
  S.note=S.note||[];
  if(editingNote){const i=S.note.findIndex(x=>x.id===editingNote);if(i>=0)S.note[i]=Object.assign({},S.note[i],rec);}
  else{rec.id=uid();S.note.push(rec);}
- save();editingNote=null;hide('shNote');renderNote();renderArd();toast('اتحفظ');
+ save();editingNote=null;hide('shNote');renderNote();renderArd();renderAll();toast('اتحفظ');
 }
 async function delNote(){
  if(!editingNote)return;
  if(!(await uiConfirm('هل تتأكد من حذف القيد؟','تأكيد الحذف')))return;
  S.note=(S.note||[]).filter(x=>x.id!==editingNote);
- save();editingNote=null;hide('shNote');renderNote();renderArd();toast('اتحذف');
+ save();editingNote=null;hide('shNote');renderNote();renderArd();renderAll();toast('اتحذف');
 }
 function pdfNote(){
  const rows=ntRows().slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(e=>[shortD(e.date),e.name||'',(e.dir==='in'?'مقبوض':'مدفوع'),money(e.amount),e.land||'—',e.onLand?'نعم':'لا',e.note||'']);
