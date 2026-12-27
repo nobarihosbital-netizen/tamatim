@@ -234,7 +234,7 @@ table.st tr:active td{background:#e8f2ec}
 </head>
 <body>
 <div class="hd">
-  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 30</i></span></div>
+  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 31</i></span></div>
   <div style="display:flex;gap:6px;align-items:center"><button id="btnReload" title="تحديث">🔄</button><button id="btnMenu">☰ القائمة</button></div>
 </div>
 
@@ -283,7 +283,7 @@ table.st tr:active td{background:#e8f2ec}
 
 <div class="page" id="pStmt">
   <div class="whobar" id="stmtWho"></div>
-  <div class="card" style="padding:8px"><div class="pk" id="pk_stmt"><input class="pkIn" placeholder="اكتب أول حرفين من الاسم" autocomplete="off"><div class="pkList"></div><div class="pkChips"><button type="button" class="pkAll on">كل العملاء</button><span class="pkCur"></span></div></div></div>
+  <div class="card" style="padding:8px"><div class="pk" id="pk_stmt"><input class="pkIn" placeholder="اضغط لعرض الأسماء أو اكتب حرفين" autocomplete="off"><div class="pkList"></div><div class="pkChips"><button type="button" class="pkAll on">كل العملاء</button><span class="pkCur"></span></div></div></div>
   <div class="rngbar" data-tab="pStmt"><div class="rb"><span>من</span><input type="date" class="rfrom"></div><div class="rb"><span>إلى</span><input type="date" class="rto"></div><button data-q="month" onclick="rngQuick('month',this)">الشهر ده</button><button data-q="all" onclick="rngQuick('all',this)">كله</button><div class="rngsum"></div></div>
   <div class="card" style="padding:8px">
     <select id="stmtParty"></select>
@@ -310,7 +310,7 @@ table.st tr:active td{background:#e8f2ec}
 
 <div class="page" id="pBal">
   <div class="whobar" id="balWho"></div>
-  <div class="card" style="padding:8px"><div class="pk" id="pk_bal"><input class="pkIn" placeholder="اكتب أول حرفين من الاسم" autocomplete="off"><div class="pkList"></div><div class="pkChips"><button type="button" class="pkAll on">كل العملاء</button><span class="pkCur"></span></div></div></div>
+  <div class="card" style="padding:8px"><div class="pk" id="pk_bal"><input class="pkIn" placeholder="اضغط لعرض الأسماء أو اكتب حرفين" autocomplete="off"><div class="pkList"></div><div class="pkChips"><button type="button" class="pkAll on">كل العملاء</button><span class="pkCur"></span></div></div></div>
   <div class="rngbar" data-tab="pBal"><div class="rb"><span>من</span><input type="date" class="rfrom"></div><div class="rb"><span>إلى</span><input type="date" class="rto"></div><button data-q="month" onclick="rngQuick('month',this)">الشهر ده</button><button data-q="all" onclick="rngQuick('all',this)">كله</button><div class="rngsum"></div></div>
   <div class="grid">
     <div class="kpi" style="grid-column:1/-1"><div class="t">إجمالي الأرصدة (كل العملاء)</div><div class="n" id="bTotal">0</div></div>
@@ -374,7 +374,7 @@ table.st tr:active td{background:#e8f2ec}
 
 <div class="page" id="pArd">
   <div class="rngbar" data-tab="pArd"><div class="rb"><span>من</span><input type="date" class="rfrom"></div><div class="rb"><span>إلى</span><input type="date" class="rto"></div><button data-q="month" onclick="rngQuick('month',this)">الشهر ده</button><button data-q="all" onclick="rngQuick('all',this)">كله</button><div class="rngsum"></div></div>
-  <div class="card" style="padding:8px"><div class="pk" id="pk_ard"><input class="pkIn" placeholder="اكتب أول حرفين من الاسم" autocomplete="off"><div class="pkList"></div><div class="pkChips"><button type="button" class="pkAll on">كل الأسماء</button><span class="pkCur"></span></div></div></div>
+  <div class="card" style="padding:8px"><div class="pk" id="pk_ard"><input class="pkIn" placeholder="اضغط لعرض الأسماء أو اكتب حرفين" autocomplete="off"><div class="pkList"></div><div class="pkChips"><button type="button" class="pkAll on">كل الأسماء</button><span class="pkCur"></span></div></div></div>
   <div class="card" style="padding:8px"><select id="ardSel"></select><button class="btn" id="btnNewLand" style="margin-top:8px">+ أرض جديدة</button>
     <div class="flexr" style="margin-top:8px"><button class="btn2" id="btnRenLand" style="margin-top:0">✏️ تعديل الاسم</button><button class="btn3" id="btnDelLand" style="margin-top:0">🗑️ حذف الأرض</button></div></div>
   <div class="grid">
@@ -944,7 +944,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 
 </script>
 <script>
-const LS='tamatim_v1', V='30';
+const LS='tamatim_v1', V='31';
 let hadLS=false, S=load(), editing=null, curStmt=null, kindFilter='', stmtView='table', editingExp=null, editingEid=null, curBal=null, editingMoney=null, editingArd=null;
 
 function norm(o){if(!o||!o.moves)return null;o.kinds=o.kinds&&o.kinds.length?o.kinds:['دبل','دبابة'];o.srcs=o.srcs||[];o.parties=o.parties||[];o.moves=o.moves||[];o.seq=o.seq||(o.moves.length+1);o.landCost=o.landCost||{};o.expenses=o.expenses||[];o.eid=o.eid||[];o.money=o.money||[];o.landPay=o.landPay||[];return o;}
@@ -1757,12 +1757,12 @@ function pkBind(kind){
  const draw=()=>{
   const q=normName(inp.value);
   const names=pkNames(kind);
-  const out=q?names.filter(n=>normName(n).indexOf(q)>=0).slice(0,8):[];
+  const out=(q?names.filter(n=>normName(n).indexOf(q)>=0):names).slice(0,60);
   list.innerHTML=out.map(n=>'<div class="pkIt">'+esc(n)+'</div>').join('');
   list.style.display=out.length?'block':'none';
   [...list.children].forEach((el,i)=>{el.onclick=()=>pkSet(kind,out[i]);});
  };
- inp.oninput=draw;inp.onfocus=draw;
+ inp.oninput=draw;inp.onfocus=draw;inp.onclick=draw;
  inp.onblur=()=>setTimeout(()=>{list.style.display='none';},180);
  box.querySelector('.pkAll').onclick=()=>pkSet(kind,'');
  pkRefresh(kind);
