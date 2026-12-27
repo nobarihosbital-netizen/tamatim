@@ -118,11 +118,14 @@ table.st.fit th{font-size:9px;letter-spacing:-.2px}
 .pdbar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e3e8ec;display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:61}
 .pdbar button{flex:1;border-radius:10px;padding:12px;font-size:13px;font-family:inherit;font-weight:700;border:0;background:#14532d;color:#fff}
 .pdbar button.sec{background:#fff;color:#14532d;border:1px solid #14532d}
-.rngbar{display:flex;gap:6px;align-items:flex-end;background:#fff;border-radius:12px;margin:10px;padding:9px 10px;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+.rngbar{display:flex;gap:6px;align-items:flex-end;flex-wrap:wrap;background:#fff;border-radius:12px;margin:10px;padding:9px 10px;box-shadow:0 1px 3px rgba(0,0,0,.07)}
 .rngbar .rb{flex:1}
 .rngbar .rb span{display:block;font-size:10px;color:#6b7280;margin-bottom:3px;font-weight:600}
 .rngbar input{width:100%;padding:7px 6px;border:1px solid #d5dae0;border-radius:8px;font-size:12px;font-family:inherit;background:#fff}
 .rngbar button{background:#fff;border:1px solid #d5dae0;border-radius:8px;padding:7px 8px;font-size:11px;font-family:inherit;color:#14532d;font-weight:600;white-space:nowrap}
+.rngbar button.on{background:#14532d;color:#fff;border-color:#14532d}
+.rngbar .rngsum{flex:0 0 100%;font-size:11px;color:#4b5563;border-top:1px dashed #e6e9ec;padding-top:6px;margin-top:1px}
+.rngbar .rngsum b{color:#14532d}
 @media print{@page{size:A4;margin:12mm}.pdscale{height:auto!important;overflow:visible!important}.pdwrap{position:static!important;width:auto!important;transform:none!important}.pd{width:auto!important;padding:0!important}body>*{display:none!important}#printDoc{display:block!important;position:static!important;background:#fff!important;padding:0!important;overflow:visible!important}.pdbar{display:none!important}.pd{box-shadow:none!important;padding:0!important;min-height:0!important;width:auto!important}.pd table{font-size:11.5px}.pd th{background:#14532d!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.pd tbody tr:nth-child(even) td{background:#f4f8f5!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 #toast{position:fixed;top:60px;left:50%;transform:translateX(-50%);background:#14532d;color:#fff;padding:9px 16px;border-radius:20px;font-size:12.5px;z-index:70;opacity:0;transition:opacity .25s;pointer-events:none}
 #toast.on{opacity:1}
@@ -134,7 +137,7 @@ td.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </head>
 <body>
 <div class="hd">
-  <div class="t2"><b>محاسب محمد سيد عبدالسلام</b><span>01111408856</span><span>إدارة الحاج عيد ابو جبل <i class="v" id="ver">10</i></span></div>
+  <div class="t2"><b>محاسب محمد سيد عبدالسلام</b><span>01111408856</span><span>إدارة الحاج عيد ابو جبل <i class="v" id="ver">11</i></span></div>
   <div style="display:flex;gap:6px;align-items:center"><button id="btnReload" title="تحديث">🔄</button><button id="btnMenu">☰ القائمة</button></div>
 </div>
 
@@ -182,7 +185,7 @@ td.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </div>
 
 <div class="page" id="pStmt">
-  <div class="rngbar" data-tab="pStmt"><div class="rb"><span>من</span><input type="date" class="rfrom"></div><div class="rb"><span>إلى</span><input type="date" class="rto"></div><button onclick="rngQuick('month',this)">الشهر ده</button><button onclick="rngQuick('all',this)">كله</button></div>
+  <div class="rngbar" data-tab="pStmt"><div class="rb"><span>من</span><input type="date" class="rfrom"></div><div class="rb"><span>إلى</span><input type="date" class="rto"></div><button data-q="month" onclick="rngQuick('month',this)">الشهر ده</button><button data-q="all" onclick="rngQuick('all',this)">كله</button><div class="rngsum"></div></div>
   <div class="card" style="padding:8px">
     <select id="stmtParty"></select>
   </div>
@@ -207,7 +210,7 @@ td.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </div>
 
 <div class="page" id="pBal">
-  <div class="rngbar" data-tab="pBal"><div class="rb"><span>من</span><input type="date" class="rfrom"></div><div class="rb"><span>إلى</span><input type="date" class="rto"></div><button onclick="rngQuick('month',this)">الشهر ده</button><button onclick="rngQuick('all',this)">كله</button></div>
+  <div class="rngbar" data-tab="pBal"><div class="rb"><span>من</span><input type="date" class="rfrom"></div><div class="rb"><span>إلى</span><input type="date" class="rto"></div><button data-q="month" onclick="rngQuick('month',this)">الشهر ده</button><button data-q="all" onclick="rngQuick('all',this)">كله</button><div class="rngsum"></div></div>
   <div class="grid">
     <div class="kpi" style="grid-column:1/-1"><div class="t">إجمالي الأرصدة (كل العملاء)</div><div class="n" id="bTotal">0</div></div>
   </div>
@@ -233,7 +236,7 @@ td.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </div>
 
 <div class="page" id="pLand">
-  <div class="rngbar" data-tab="pLand"><div class="rb"><span>من</span><input type="date" class="rfrom"></div><div class="rb"><span>إلى</span><input type="date" class="rto"></div><button onclick="rngQuick('month',this)">الشهر ده</button><button onclick="rngQuick('all',this)">كله</button></div>
+  <div class="rngbar" data-tab="pLand"><div class="rb"><span>من</span><input type="date" class="rfrom"></div><div class="rb"><span>إلى</span><input type="date" class="rto"></div><button data-q="month" onclick="rngQuick('month',this)">الشهر ده</button><button data-q="all" onclick="rngQuick('all',this)">كله</button><div class="rngsum"></div></div>
   <div class="card" style="padding:8px"><select id="landSel"></select><button class="btn" id="btnNewLand2" style="margin-top:8px">+ أرض جديدة</button></div>
   <div class="grid">
     <div class="kpi"><div class="t">إجمالي المبيعات</div><div class="n" id="lSales">0</div></div>
@@ -268,7 +271,7 @@ td.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </div>
 
 <div class="page" id="pArd">
-  <div class="rngbar" data-tab="pArd"><div class="rb"><span>من</span><input type="date" class="rfrom"></div><div class="rb"><span>إلى</span><input type="date" class="rto"></div><button onclick="rngQuick('month',this)">الشهر ده</button><button onclick="rngQuick('all',this)">كله</button></div>
+  <div class="rngbar" data-tab="pArd"><div class="rb"><span>من</span><input type="date" class="rfrom"></div><div class="rb"><span>إلى</span><input type="date" class="rto"></div><button data-q="month" onclick="rngQuick('month',this)">الشهر ده</button><button data-q="all" onclick="rngQuick('all',this)">كله</button><div class="rngsum"></div></div>
   <div class="card" style="padding:8px"><select id="ardSel"></select><button class="btn" id="btnNewLand" style="margin-top:8px">+ أرض جديدة</button></div>
   <div class="grid">
     <div class="kpi"><div class="t">قيمة الأرض</div><div class="n" id="aVal">0</div></div>
@@ -302,6 +305,7 @@ td.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 <div class="sheet" id="shMenu"><div class="in">
   <h3>القائمة</h3>
   <div class="hr"></div>
+  <div class="mini" id="menuRng" style="margin-bottom:8px"></div>
   <button class="btn2" id="mExport">⬇️ تصدير إكسل</button>
   <button class="btn2" id="mImport">⬆️ استيراد من إكسل</button>
   <button class="btn2" id="mFileBk">⬇️ نسخة احتياطية (ملف على التليفون)</button>
@@ -377,17 +381,6 @@ td.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   <div class="lbl">اسم الأرض</div><input id="landNameIn" placeholder="مثال: أرض الطريق" autocomplete="off">
   <div class="mini" id="landDupWarn" style="display:none;color:#b42318;margin-top:6px">الاسم ده موجود بالفعل — هيتم اختياره.</div>
   <div class="sticky"><button class="btn" id="landSaveBtn">حفظ واختيار</button><button class="btn2" id="landClose">إغلاق</button></div>
-</div></div>
-
-<div class="sheet" id="shRange"><div class="in">
-  <h3>الفترة</h3>
-  <div class="mini">اختار من وإلى، أو استخدم الاختصارات.</div>
-  <div class="flexr" style="margin-top:8px">
-    <div><div class="lbl">من</div><input type="date" id="rngFrom"></div>
-    <div><div class="lbl">إلى</div><input type="date" id="rngTo"></div>
-  </div>
-  <div class="flexr" style="margin-top:8px"><button class="btn2" onclick="rngMonth()">الشهر ده</button><button class="btn2" onclick="rngAll()">كله</button></div>
-  <div class="sticky"><button class="btn" id="rngGo">تم</button><button class="btn2" onclick="hide('shRange')">إلغاء</button></div>
 </div></div>
 
 <div id="printDoc"></div>
@@ -646,41 +639,32 @@ function rngLabel(){
 }
 function rngTitle(base){const l=rngLabel();return l?base+' — '+l:base;}
 function inRng(d){if(!d)return !rng.from&&!rng.to;if(rng.from&&d<rng.from)return false;if(rng.to&&d>rng.to)return false;return true;}
-function askRange(cb){
- rngCb=cb;
- document.getElementById('rngFrom').value=rng.from||'';
- document.getElementById('rngTo').value=rng.to||'';
- show('shRange');
-}
-function rngMonth(){
+function monthRng(){
  const d=new Date();const y=d.getFullYear(),m=d.getMonth();
- document.getElementById('rngFrom').value=y+'-'+String(m+1).padStart(2,'0')+'-01';
- document.getElementById('rngTo').value=y+'-'+String(m+1).padStart(2,'0')+'-'+String(new Date(y,m+1,0).getDate()).padStart(2,'0');
+ return {from:y+'-'+String(m+1).padStart(2,'0')+'-01',to:y+'-'+String(m+1).padStart(2,'0')+'-'+String(new Date(y,m+1,0).getDate()).padStart(2,'0')};
 }
-function rngAll(){document.getElementById('rngFrom').value='';document.getElementById('rngTo').value='';}
+function rngSumText(){return (rng.from||rng.to)?('من '+(rng.from?shortD(rng.from):'البداية')+' إلى '+(rng.to?shortD(rng.to):'النهاردة')):'كل الفترة';}
 function syncBars(){
+ const mo=monthRng();
  document.querySelectorAll('.rngbar').forEach(b=>{
   const f=b.querySelector('.rfrom'),t=b.querySelector('.rto');
   if(f)f.value=rng.from||'';if(t)t.value=rng.to||'';
+  const sm=b.querySelector('.rngsum');if(sm)sm.innerHTML='الفترة: <b>'+esc(rngSumText())+'</b>';
+  const qm=b.querySelector('button[data-q="month"]'),qa=b.querySelector('button[data-q="all"]');
+  if(qm)qm.classList.toggle('on',rng.from===mo.from&&rng.to===mo.to);
+  if(qa)qa.classList.toggle('on',!rng.from&&!rng.to);
   if(!b.__w){b.__w=true;
    if(f)f.onchange=()=>{rng.from=f.value;rerenderAll();};
    if(t)t.onchange=()=>{rng.to=t.value;rerenderAll();};}
  });
 }
 function rerenderAll(){renderStmt();renderBal();renderLand();renderArd();renderHome();syncBars();}
-function rngQuick(kind,btn){
- if(kind==='month'){const d=new Date();const y=d.getFullYear(),m=d.getMonth();
-  rng.from=y+'-'+String(m+1).padStart(2,'0')+'-01';
-  rng.to=y+'-'+String(m+1).padStart(2,'0')+'-'+String(new Date(y,m+1,0).getDate()).padStart(2,'0');}
+function rngQuick(kind){
+ if(kind==='month'){const m=monthRng();rng.from=m.from;rng.to=m.to;}
  else {rng.from='';rng.to='';}
  rerenderAll();
 }
-function rngApply(){
- rng.from=document.getElementById('rngFrom').value||'';
- rng.to=document.getElementById('rngTo').value||'';
- hide('shRange');
- const cb=rngCb;rngCb=null;if(cb)cb();
-}
+function askRange(cb){if(cb)cb();}
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1800);}
 function previewDoc(name,title,sub,head,rows,totals,widths){
  pdfName=name;
@@ -1242,9 +1226,8 @@ function hide(id){document.getElementById(id).classList.remove('on');}
 function init(){
  document.getElementById('ver').textContent=V;
  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>go(b.dataset.p));
- document.getElementById('btnMenu').onclick=()=>show('shMenu');
+ document.getElementById('btnMenu').onclick=()=>{const m=document.getElementById('menuRng');if(m)m.innerHTML='الفترة الحالية: <b>'+esc(rngSumText())+'</b><br>بتتغير من الشريط اللي فوق التقرير في كل تاب.';show('shMenu');};
  document.getElementById('mClose').onclick=()=>hide('shMenu');
- document.getElementById('rngGo').onclick=rngApply;
  document.getElementById('mExport').onclick=()=>{hide('shMenu');askRange(()=>exportWB('all'));};
  document.getElementById('mImport').onclick=()=>{hide('shMenu');document.getElementById('fileIn').click();};
  document.getElementById('mFileBk').onclick=()=>{hide('shMenu');fileBackup();};
