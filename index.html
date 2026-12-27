@@ -221,7 +221,7 @@ table.st tr:active td{background:#e8f2ec}
 </head>
 <body>
 <div class="hd">
-  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 22</i></span></div>
+  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 23</i></span></div>
   <div style="display:flex;gap:6px;align-items:center"><button id="btnReload" title="تحديث">🔄</button><button id="btnMenu">☰ القائمة</button></div>
 </div>
 
@@ -926,7 +926,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 
 </script>
 <script>
-const LS='tamatim_v1', V='22';
+const LS='tamatim_v1', V='23';
 let hadLS=false, S=load(), editing=null, curStmt=null, kindFilter='', stmtView='table', editingExp=null, editingEid=null, curBal=null, editingMoney=null, editingArd=null;
 
 function norm(o){if(!o||!o.moves)return null;o.kinds=o.kinds&&o.kinds.length?o.kinds:['دبل','دبابة'];o.srcs=o.srcs||[];o.parties=o.parties||[];o.moves=o.moves||[];o.seq=o.seq||(o.moves.length+1);o.landCost=o.landCost||{};o.expenses=o.expenses||[];o.eid=o.eid||[];o.money=o.money||[];o.landPay=o.landPay||[];return o;}
@@ -1254,12 +1254,14 @@ function buildPdfBlob(){
   const pw=pdf.internal.pageSize.getWidth(), ph=pdf.internal.pageSize.getHeight();
   const ih=cv.height*pw/cv.width;
   const img=cv.toDataURL('image/jpeg',0.92);
-  const EPS=8;
-  let pages=1;
-  if(ih>ph+EPS)pages=Math.ceil((ih-EPS)/ph);
-  for(let i=0;i<pages;i++){
-   if(i)pdf.addPage();
-   pdf.addImage(img,'JPEG',0,-i*ph,pw,ih,undefined,'FAST');
+  if(ih<=ph*1.06){
+   pdf.addImage(img,'JPEG',0,0,pw,ph,undefined,'FAST');
+  }else{
+   const pages=Math.ceil((ih-8)/ph);
+   for(let i=0;i<pages;i++){
+    if(i)pdf.addPage();
+    pdf.addImage(img,'JPEG',0,-i*ph,pw,ih,undefined,'FAST');
+   }
   }
   return pdf.output('blob');
  }).then(b=>{done();return b;},e=>{done();throw e;});
