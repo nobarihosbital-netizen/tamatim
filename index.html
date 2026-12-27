@@ -271,7 +271,7 @@ table.st tr:active td{background:#e8f2ec}
 </head>
 <body>
 <div class="hd">
-  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 68</i></span></div>
+  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 69</i></span></div>
   <div style="display:flex;gap:6px;align-items:center"><button id="btnReload" title="تحديث">🔄</button><button id="btnMenu">☰ القائمة</button></div>
 </div>
 
@@ -1132,7 +1132,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
  */function n(e){return e>=65&&e<=90||95===e||e>=97&&e<=122||e>=192&&e<=214||e>=216&&e<=246||e>=248&&e<=767||e>=880&&e<=893||e>=895&&e<=8191||e>=8204&&e<=8205||e>=8304&&e<=8591||e>=11264&&e<=12271||e>=12289&&e<=55295||e>=63744&&e<=64975||e>=65008&&e<=65533||e>=65536&&e<=983039}Object.defineProperty(r,"__esModule",{value:!0}),r.NC_NAME_START_CHAR="A-Z_a-z\xc0-\xd6\xd8-\xf6\xf8-\u02ff\u0370-\u037d\u037f-\u1fff\u200c-\u200d\u2070-\u218f\u2c00-\u2fef\u3001-\ud7ff\uf900-\ufdcf\ufdf0-\ufffd\ud800\udc00-\udb7f\udfff",r.NC_NAME_CHAR="-"+r.NC_NAME_START_CHAR+".0-9\xb7\u0300-\u036f\u203f-\u2040",r.NC_NAME_START_CHAR_RE=new RegExp("^["+r.NC_NAME_START_CHAR+"]$","u"),r.NC_NAME_CHAR_RE=new RegExp("^["+r.NC_NAME_CHAR+"]$","u"),r.NC_NAME_RE=new RegExp("^["+r.NC_NAME_START_CHAR+"]["+r.NC_NAME_CHAR+"]*$","u"),r.isNCNameStartChar=n,r.isNCNameChar=function(e){return n(e)||45===e||46===e||e>=48&&e<=57||183===e||e>=768&&e<=879||e>=8255&&e<=8256}},{}]},{},[15])(15)}));
 //# sourceMappingURL=exceljs.min.js.map</script>
 <script>
-const LS='tamatim_v1', V='68';
+const LS='tamatim_v1', V='69';
 let hadLS=false, S=load(), editing=null, curStmt=null, kindFilter='', stmtView='table', editingExp=null, editingEid=null, curBal=null, editingMoney=null, editingArd=null;
 
 function norm(o){if(!o||!o.moves)return null;o.kinds=o.kinds&&o.kinds.length?o.kinds:['دبل','دبابة'];o.srcs=o.srcs||[];o.parties=o.parties||[];o.moves=o.moves||[];o.seq=o.seq||(o.moves.length+1);o.landCost=o.landCost||{};o.expenses=o.expenses||[];o.eid=o.eid||[];o.money=o.money||[];o.landPay=o.landPay||[];return o;}
@@ -2726,6 +2726,8 @@ function renderExp(){
   asc.forEach(e=>{run+=(+e.amount||0);
    h+='<tr onclick="openExp(\''+e.id+'\')"><td>'+shortD(e.date)+'</td><td class="cut" style="text-align:right">'+esc(e.name||'')+'</td><td class="cut">'+esc(e.land||'—')+'</td><td class="num bad" style="font-weight:700">'+money(run)+'</td></tr>';});
   h+='</tbody></table></div>';
+  const fT=base.reduce((a,e)=>a+(+e.amount||0),0);
+  h+='<div class="card" style="padding:0;margin:6px 8px"><div class="tot"><span>إجمالي المصروفات'+(xpPay?(' — '+esc(xpPay)):'')+'</span><b class="bad">'+money(fT)+'</b></div><div class="tot"><span>عدد البنود</span><b>'+base.length+'</b></div></div>';
  }else{
   h+='<div style="margin:0 8px"><table class="st fit"><colgroup><col style="width:18%"><col><col style="width:14%"><col style="width:14%"><col style="width:15%"></colgroup><thead><tr><th>اليوم</th><th>البيان</th><th>الأرض</th><th>القائم</th><th>المبلغ</th></tr></thead><tbody>';
   if(!rows.length)h+='<tr><td colspan="5" style="padding:16px;color:#8a949e">مفيش مصروفات في الفترة دي.</td></tr>';
@@ -2792,6 +2794,9 @@ function renderNote(){
   asc.forEach(e=>{const isIn=e.dir==='in';run+=(isIn?1:-1)*(+e.amount||0);
    h+='<tr onclick="openNote(\''+e.id+'\')"><td>'+shortD(e.date)+'</td><td class="cut" style="text-align:right">'+esc(e.name||'')+'</td><td class="cut">'+esc(e.land||'—')+'</td><td class="num bad">'+(isIn?'':money(e.amount))+'</td><td class="num good">'+(isIn?money(e.amount):'')+'</td><td class="num '+(run>=0?'good':'bad')+'" style="font-weight:700">'+money(run)+'</td></tr>';});
   h+='</tbody></table></div>';
+  const fO=base.filter(e=>e.dir!=='in').reduce((a,e)=>a+(+e.amount||0),0);
+  const fI=base.filter(e=>e.dir==='in').reduce((a,e)=>a+(+e.amount||0),0);
+  h+='<div class="card" style="padding:0;margin:6px 8px"><div class="tot"><span>مدفوع'+(ntPay?(' — '+esc(ntPay)):'')+'</span><b class="bad">'+money(fO)+'</b></div><div class="tot"><span>مقبوض</span><b class="good">'+money(fI)+'</b></div><div class="tot" style="background:#f7faf8"><span>الصافي</span><b class="'+moneyCls(fI-fO)+'">'+money(fI-fO)+'</b></div></div>';
  }else{
   h+='<div style="margin:0 8px"><table class="st fit"><colgroup><col style="width:12%"><col><col style="width:8%"><col style="width:13%"><col style="width:12%"><col style="width:13%"><col></colgroup><thead><tr><th>اليوم</th><th>البيان</th><th>النوع</th><th>المبلغ</th><th>الأرض</th><th>على الأرض</th><th>ملحوظة</th></tr></thead><tbody>';
   if(!rows.length)h+='<tr><td colspan="7" style="padding:16px;color:#8a949e">مفيش قيود في الفترة دي.</td></tr>';
@@ -2880,8 +2885,9 @@ function exportNoteStmt(){
  const wb=XLSX.utils.book_new();
  const out=xlsHead('كشف حساب الكناشة').concat([['اليوم','البيان','الأرض','مدفوع','مقبوض','الرصيد']]);
  st.forEach(x=>out.push([shortD(x.e.date),x.e.name||'',x.e.land||'',(x.e.dir==='in'?'':(+x.e.amount||0)),(x.e.dir==='in'?(+x.e.amount||0):''),x.run]));
- const tOut=ntRows().filter(e=>e.dir!=='in').reduce((a,e)=>a+(+e.amount||0),0);
- const tIn=ntRows().filter(e=>e.dir==='in').reduce((a,e)=>a+(+e.amount||0),0);
+ const fset=ntRows().filter(e=>!ntPay||(e.payer||'').trim()===ntPay);
+ const tOut=fset.filter(e=>e.dir!=='in').reduce((a,e)=>a+(+e.amount||0),0);
+ const tIn=fset.filter(e=>e.dir==='in').reduce((a,e)=>a+(+e.amount||0),0);
  out.push([]);out.push(['','إجمالي المدفوع','',tOut,'','']);out.push(['','إجمالي المقبوض','','',tIn,'']);out.push(['','الصافي','','','',tIn-tOut]);
  const ws=XLSX.utils.aoa_to_sheet(out);ws['!cols']=[{wch:14},{wch:26},{wch:16},{wch:12},{wch:12},{wch:14}];
  XLSX.utils.book_append_sheet(wb,ws,'كشف الكناشة');
@@ -2933,6 +2939,8 @@ function renderLab(){
   asc.forEach(e=>{run+=(+e.amount||0)-(+e.paid||0);
    h+='<tr onclick="openLabor(\''+e.id+'\')"><td>'+shortD(e.date)+'</td><td class="cut" style="text-align:right">'+esc(e.name||'')+'</td><td class="cut">'+esc(e.land||'—')+'</td><td class="num">'+money(e.amount)+'</td><td class="num good">'+money(e.paid)+'</td><td class="num '+(run>0?'bad':'good')+'" style="font-weight:700">'+money(run)+'</td></tr>';});
   h+='</tbody></table></div>';
+  const fA=base.reduce((a,e)=>a+(+e.amount||0),0),fP=base.reduce((a,e)=>a+(+e.paid||0),0);
+  h+='<div class="card" style="padding:0;margin:6px 8px"><div class="tot"><span>المبلغ'+(labPay?(' — '+esc(labPay)):'')+'</span><b>'+money(fA)+'</b></div><div class="tot"><span>المدفوع</span><b class="good">'+money(fP)+'</b></div><div class="tot" style="background:#f7faf8"><span>المتبقي</span><b class="'+(fA-fP>0?'bad':'good')+'">'+money(fA-fP)+'</b></div></div>';
  }else{
   h+='<div style="margin:0 8px"><table class="st fit"><colgroup><col style="width:12%"><col><col style="width:12%"><col style="width:6%"><col style="width:11%"><col style="width:11%"><col style="width:10%"><col style="width:12%"></colgroup><thead><tr><th>اليوم</th><th>اسم العمال</th><th>الأرض</th><th>دبل</th><th>المبلغ</th><th>المدفوع</th><th>القائم</th><th>المتبقي</th></tr></thead><tbody>';
   if(!rows.length)h+='<tr><td colspan="8" style="padding:16px;color:#8a949e">مفيش عمالة في الفترة دي.</td></tr>';
@@ -3007,7 +3015,8 @@ function exportLaborStmt(){
  const wb=XLSX.utils.book_new();
  const out=xlsHead('كشف حساب العمالة').concat([['اليوم','اسم العمال','الأرض','المبلغ','المدفوع','المتبقي']]);
  st.forEach(x=>out.push([shortD(x.e.date),x.e.name||'',x.e.land||'',+x.e.amount||0,+x.e.paid||0,x.run]));
- const tA=labRows().reduce((a,e)=>a+(+e.amount||0),0),tP=labRows().reduce((a,e)=>a+(+e.paid||0),0);
+ const lset=labRows().filter(e=>!labPay||(e.payer||'').trim()===labPay);
+ const tA=lset.reduce((a,e)=>a+(+e.amount||0),0),tP=lset.reduce((a,e)=>a+(+e.paid||0),0);
  out.push([]);out.push(['','إجمالي المبلغ','',tA,tP,'']);out.push(['','المتبقي','','','',tA-tP]);
  const ws=XLSX.utils.aoa_to_sheet(out);ws['!cols']=[{wch:14},{wch:24},{wch:16},{wch:14},{wch:14},{wch:14}];
  XLSX.utils.book_append_sheet(wb,ws,'كشف العمالة');
