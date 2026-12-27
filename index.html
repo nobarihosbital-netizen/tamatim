@@ -18,6 +18,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-s
 .hd .t2{display:flex;flex-direction:column;line-height:1.2;min-width:0}
 .hd .t2 b{font-size:11.5px;font-weight:700;white-space:nowrap}
 .hd .t2 b .ph{font-weight:400;opacity:.9;font-size:10.5px;margin-inline-start:5px}
+.hd .t2 .mgr{color:#f5c451;font-weight:700;font-size:11px;opacity:1}
+.hd .t2 .mgr i.v{color:#fff;background:rgba(255,255,255,.2);font-weight:600}
 .hd .t2 span{font-size:9.5px;opacity:.85;white-space:nowrap;line-height:1.25}
 .hd .t2 i.v{font-style:normal}
 .hd .v{background:rgba(255,255,255,.18);border-radius:8px;padding:2px 7px;font-size:11px;margin-inline-start:6px}
@@ -154,7 +156,7 @@ table.st tr:active td{background:#e8f2ec}
 .pd{padding:0 0 30px;color:#1b2a35}
 .pd2band{background:#0f3d24;color:#fff;padding:15px 26px;display:flex;justify-content:space-between;align-items:center;gap:12px}
 .pd2band .nm{font-size:15px;font-weight:800}
-.pd2band .sub{font-size:11px;opacity:.88;margin-top:3px}
+.pd2band .sub{font-size:13px;color:#f5c451;font-weight:700;margin-top:3px}
 .pd2band .per{font-size:11px;background:rgba(255,255,255,.16);padding:6px 10px;border-radius:6px;white-space:nowrap}
 .pd2ttl{font-size:22px;font-weight:800;margin:18px 26px 2px;color:#0f3d24}
 .pd2sub{font-size:11.5px;color:#6b7883;margin:0 26px 12px}
@@ -208,7 +210,7 @@ table.st tr:active td{background:#e8f2ec}
 </head>
 <body>
 <div class="hd">
-  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span>إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 20</i></span></div>
+  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 21</i></span></div>
   <div style="display:flex;gap:6px;align-items:center"><button id="btnReload" title="تحديث">🔄</button><button id="btnMenu">☰ القائمة</button></div>
 </div>
 
@@ -912,7 +914,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 
 </script>
 <script>
-const LS='tamatim_v1', V='20';
+const LS='tamatim_v1', V='21';
 let hadLS=false, S=load(), editing=null, curStmt=null, kindFilter='', stmtView='table', editingExp=null, editingEid=null, curBal=null, editingMoney=null, editingArd=null;
 
 function norm(o){if(!o||!o.moves)return null;o.kinds=o.kinds&&o.kinds.length?o.kinds:['دبل','دبابة'];o.srcs=o.srcs||[];o.parties=o.parties||[];o.moves=o.moves||[];o.seq=o.seq||(o.moves.length+1);o.landCost=o.landCost||{};o.expenses=o.expenses||[];o.eid=o.eid||[];o.money=o.money||[];o.landPay=o.landPay||[];return o;}
