@@ -213,6 +213,9 @@ table.st tr:active td{background:#e8f2ec}
 #pdwrap .pd table{width:100%;margin:0;table-layout:auto;font-size:10.5px}
 #pdwrap .pd th,#pdwrap .pd td{padding:6px 3px;font-size:10.5px;white-space:nowrap}
 #pdwrap .pd td.wrap,#pdwrap .pd th.wrap{white-space:normal;word-break:break-word}
+.pdtop{position:sticky;top:0;display:flex;gap:10px;align-items:center;justify-content:center;padding:7px 10px;background:#0f3d24;color:#fff;font-size:12px;font-weight:700;z-index:6}
+.pdtop button{background:#fff;color:#0f3d24;border:0;border-radius:8px;padding:5px 12px;font-size:12px;font-weight:700;font-family:inherit}
+@media print{.pdtop{display:none!important}}
 .dayline{font-size:11.5px;font-weight:700;color:#0f3d24;background:#eef5ef;border:1px solid #d9e7dc;border-radius:9px;margin:8px 10px 0;padding:5px 10px;text-align:center;letter-spacing:.2px}
 #pBal .dayline{margin:6px 8px 0;padding:4px 8px;font-size:11px}
 .pd2day{margin:6px 26px 0;font-size:11px;font-weight:700;color:#0f3d24;background:#eef5ef;border:1px solid #d9e7dc;border-radius:8px;padding:4px 8px;text-align:center}
@@ -271,7 +274,7 @@ table.st tr:active td{background:#e8f2ec}
 </head>
 <body>
 <div class="hd">
-  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 71</i></span></div>
+  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 72</i></span></div>
   <div style="display:flex;gap:6px;align-items:center"><button id="btnReload" title="تحديث">↻ تحديث</button><button id="btnMenu">☰ القائمة</button></div>
 </div>
 
@@ -1133,7 +1136,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
  */function n(e){return e>=65&&e<=90||95===e||e>=97&&e<=122||e>=192&&e<=214||e>=216&&e<=246||e>=248&&e<=767||e>=880&&e<=893||e>=895&&e<=8191||e>=8204&&e<=8205||e>=8304&&e<=8591||e>=11264&&e<=12271||e>=12289&&e<=55295||e>=63744&&e<=64975||e>=65008&&e<=65533||e>=65536&&e<=983039}Object.defineProperty(r,"__esModule",{value:!0}),r.NC_NAME_START_CHAR="A-Z_a-z\xc0-\xd6\xd8-\xf6\xf8-\u02ff\u0370-\u037d\u037f-\u1fff\u200c-\u200d\u2070-\u218f\u2c00-\u2fef\u3001-\ud7ff\uf900-\ufdcf\ufdf0-\ufffd\ud800\udc00-\udb7f\udfff",r.NC_NAME_CHAR="-"+r.NC_NAME_START_CHAR+".0-9\xb7\u0300-\u036f\u203f-\u2040",r.NC_NAME_START_CHAR_RE=new RegExp("^["+r.NC_NAME_START_CHAR+"]$","u"),r.NC_NAME_CHAR_RE=new RegExp("^["+r.NC_NAME_CHAR+"]$","u"),r.NC_NAME_RE=new RegExp("^["+r.NC_NAME_START_CHAR+"]["+r.NC_NAME_CHAR+"]*$","u"),r.isNCNameStartChar=n,r.isNCNameChar=function(e){return n(e)||45===e||46===e||e>=48&&e<=57||183===e||e>=768&&e<=879||e>=8255&&e<=8256}},{}]},{},[15])(15)}));
 //# sourceMappingURL=exceljs.min.js.map</script>
 <script>
-const LS='tamatim_v1', V='71';
+const LS='tamatim_v1', V='72';
 let hadLS=false, S=load(), editing=null, curStmt=null, kindFilter='', stmtView='table', editingExp=null, editingEid=null, curBal=null, editingMoney=null, editingArd=null;
 
 function norm(o){if(!o||!o.moves)return null;o.kinds=o.kinds&&o.kinds.length?o.kinds:['دبل','دبابة'];o.srcs=o.srcs||[];o.parties=o.parties||[];o.moves=o.moves||[];o.seq=o.seq||(o.moves.length+1);o.landCost=o.landCost||{};o.expenses=o.expenses||[];o.eid=o.eid||[];o.money=o.money||[];o.landPay=o.landPay||[];return o;}
@@ -1851,7 +1854,7 @@ function previewDoc(name,title,sub,head,rows,totals,widths,who,xls,style){
   '</div>'+
   '<div class="pdbar"><div class="mini" style="text-align:center;padding:6px 10px 0;color:#4b5563">على الآيفون: اختار «حفظ في الملفات» ثم «استبدال» عشان يتحدّث نفس الملف.</div><button class="xl" onclick="pdfXlsRun()">⬇️ حفظ إكسل</button><button id="pdSave" onclick="doPrint()">🖨️ حفظ / مشاركة PDF</button><button class="sec" onclick="closeDoc()">إغلاق</button></div>';
  const d=document.getElementById('printDoc');
- d.innerHTML='<div class="pdscale" id="pdscale"><div class="pdwrap" id="pdwrap">'+h+'</div></div>';
+ d.innerHTML='<div class="pdtop"><span>نسخة '+esc(V)+'</span><button onclick="checkUpdate()">↻ تحديث</button></div>'+'<div class="pdscale" id="pdscale"><div class="pdwrap" id="pdwrap">'+h+'</div></div>';
  d.classList.add('on');d.scrollTop=0;
  fitPd();
  requestAnimationFrame(()=>{fitPd();requestAnimationFrame(fitPd);});
@@ -3119,7 +3122,11 @@ function saveUiState(){
   sessionStorage.setItem('tamatim_ui',JSON.stringify({
    tab:pg?pg.id:'pHome',curStmt:curStmt,curBal:curBal,kind:kindFilter,
    pick:{bal:pickName.bal,stmt:pickName.stmt,ard:pickName.ard},
-   rng:{from:rng.from,to:rng.to},y:window.scrollY||0
+   rng:{from:rng.from,to:rng.to},y:window.scrollY||0,
+   f:{expLand:(document.getElementById('expFilterLand')||{}).value,ntLand:(document.getElementById('ntFilterLand')||{}).value,
+      labLand:(document.getElementById('labFilterLand')||{}).value,land:(document.getElementById('landSel')||{}).value,
+      ard:(document.getElementById('ardSel')||{}).value,day:(document.getElementById('dayPick')||{}).value,
+      ntView:ntView,labView:labView,expView2:expView2,ntPay:ntPay,labPay:labPay,xpPay:xpPay}
   }));
  }catch(e){}
 }
@@ -3129,6 +3136,17 @@ function restoreUiState(){
  if(!o)return;
  if(o.rng){rng.from=o.rng.from||'';rng.to=o.rng.to||'';}
  if(o.pick){pickName.bal=o.pick.bal||'';pickName.stmt=o.pick.stmt||'';pickName.ard=o.pick.ard||'';}
+ if(o.f){
+  try{
+   const setv=(id,v)=>{const el=document.getElementById(id);if(el&&v!=null)el.value=v;};
+   if(o.f.ntView)ntView=o.f.ntView;if(o.f.labView)labView=o.f.labView;if(o.f.expView2)expView2=o.f.expView2;
+   if(o.f.ntPay)ntPay=o.f.ntPay;if(o.f.labPay)labPay=o.f.labPay;if(o.f.xpPay)xpPay=o.f.xpPay;
+   setv('landSel',o.f.land);setv('ardSel',o.f.ard);setv('dayPick',o.f.day);
+   setTimeout(()=>{setv('expFilterLand',o.f.expLand);setv('ntFilterLand',o.f.ntLand);setv('labFilterLand',o.f.labLand);
+    ['pExp','pNote','pLab','pArd','pLand'].forEach(pg=>{if(document.getElementById(pg)){}});
+    renderExp();renderNote();renderLab();renderArd();renderLand();renderDay();},60);
+  }catch(e){}
+ }
  curStmt=o.curStmt||null;curBal=o.curBal||null;kindFilter=o.kind||'';
  const tab=(o.tab&&document.getElementById(o.tab))?o.tab:'pHome';
  go(tab);
