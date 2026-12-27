@@ -447,7 +447,7 @@ function renderStmt(){
    h+='<tr onclick="editMove(\''+m.id+'\')"><td>'+shortD(m.d)+'</td><td style="max-width:104px;white-space:normal;text-align:right">'+esc(by)+'</td><td>'+(m.paid?money(m.paid):'')+'</td><td>'+(m.pd?shortD(m.pd):'')+'</td><td>'+money(m.cost)+'</td><td class="'+moneyCls(r.rb)+'" style="font-weight:700">'+money(r.rb)+'</td></tr>';});
   h+='</tbody></table></div>';
  }else{
- h+='<div style="margin:0 8px"><table class="st fit"><colgroup><col style="width:42px"><col style="width:30px"><col style="width:52px"><col style="width:30px"><col style="width:22px"><col style="width:46px"><col style="width:44px"><col style="width:48px"></colgroup><thead><tr><th>التاريخ</th><th>ملحوظة</th><th>الارض</th><th>النوع</th><th>العدد</th><th>التكلفة</th><th>بوسطه</th><th>رصيد</th></tr></thead><tbody>';
+ h+='<div style="margin:0 8px"><table class="st fit"><colgroup><col style="width:40px"><col style="width:26px"><col style="width:40px"><col style="width:26px"><col style="width:18px"><col style="width:56px"><col style="width:52px"><col style="width:56px"></colgroup><thead><tr><th>التاريخ</th><th>ملحوظة</th><th>الارض</th><th>النوع</th><th>العدد</th><th>التكلفة</th><th>بوسطه</th><th>رصيد</th></tr></thead><tbody>';
  if(!shown.length)h+='<tr><td colspan="8" style="padding:18px;color:#8a949e">مفيش حركات'+(kindFilter?' من النوع ده':'')+'.</td></tr>';
  shown.forEach(r=>{const m=r.m;
   h+='<tr onclick="editMove(\''+m.id+'\')"><td>'+shortD(m.d)+'</td><td class="cut">'+esc(m.note||'')+'</td><td class="cut">'+esc(m.src||'')+'</td><td class="cut">'+esc(m.kind||'')+'</td><td>'+(m.qty||'')+'</td><td>'+money(m.cost)+'</td><td>'+(m.paid?money(m.paid):'')+(m.pd?'<div style="font-size:8.5px;color:#7b8794;font-weight:400">'+shortD(m.pd)+'</div>':'')+'</td><td class="'+moneyCls(r.rb)+'" style="font-weight:700">'+money(r.rb)+'</td></tr>';});
@@ -550,6 +550,11 @@ function parseKind(txt,qty){
 }
 function addKindIfNew(k){if(k&&!S.kinds.includes(k))S.kinds.push(k);}
 
+function setNum(ws,cols){
+ try{const rng=XLSX.utils.decode_range(ws['!ref']);
+  for(let R=rng.s.r+1;R<=rng.e.r;R++){for(const C of cols){const ad=XLSX.utils.encode_cell({r:R,c:C});if(ws[ad]&&typeof ws[ad].v==='number')ws[ad].z='#,##0';}}
+ }catch(e){}
+}
 function exportWB(kind,pid){
  const hdr=['التاريخ','اسم العميل','ملحوظة','الارض','نوع الحمولة','العدد','التكلفة','بوسطه','تاريخ بوسطه','رصيد','الصادر'];
  const wb=XLSX.utils.book_new();
@@ -559,6 +564,7 @@ function exportWB(kind,pid){
   rows.push([m.d?shortD(m.d):'',p.name,m.note||'',m.src||'',m.kind||'',m.qty||'',+m.cost||0,+m.paid||0,m.pd?shortD(m.pd):'',run,m.out||'']);});});
  const ws=XLSX.utils.aoa_to_sheet(rows);
  ws['!cols']=[{wch:11},{wch:20},{wch:16},{wch:14},{wch:11},{wch:6},{wch:11},{wch:11},{wch:11},{wch:11},{wch:11}];
+ setNum(ws,[6,7,9]);
  XLSX.utils.book_append_sheet(wb,ws,'العملاء');
  if(!pid){
   const sum=[['اسم العميل','إجمالي المديونية']];
@@ -693,7 +699,7 @@ function renderBal(){
  document.getElementById('bSum').textContent=list.length?(list.length+' حركة — الرصيد '+money(run)):'';
  let h='';
  if(curBal){
-  h+='<div style="margin:0 8px"><table class="st fit"><colgroup><col style="width:42px"><col style="width:72px"><col style="width:50px"><col style="width:36px"><col style="width:58px"><col style="width:52px"></colgroup><thead><tr><th>اليوم</th><th>اسم العميل</th><th>بوسطه</th><th>النوع</th><th>ملحوظة</th><th>الرصيد</th></tr></thead><tbody>';
+  h+='<div style="margin:0 8px"><table class="st fit"><colgroup><col style="width:38px"><col style="width:66px"><col style="width:52px"><col style="width:32px"><col style="width:54px"><col style="width:54px"></colgroup><thead><tr><th>اليوم</th><th>اسم العميل</th><th>بوسطه</th><th>النوع</th><th>ملحوظة</th><th>الرصيد</th></tr></thead><tbody>';
   if(!r2.length)h+='<tr><td colspan="6" style="padding:16px;color:#8a949e">مفيش حركات للعميل ده.</td></tr>';
   r2.forEach(x=>{const e=x.e;
    h+='<tr onclick="openMoney(\''+e.id+'\')"><td>'+shortD(e.date)+'</td><td class="cut" style="text-align:right">'+esc(e.name||'')+'</td><td>'+money(e.amount)+'</td><td class="cut" style="font-size:9px">'+(e.type==='sub'?'من عيد':'ليد عيد')+'</td><td class="cut" style="text-align:right">'+esc(e.note||'')+'</td><td class="'+moneyCls(x.rb)+'" style="font-weight:700">'+money(x.rb)+'</td></tr>';});
@@ -723,6 +729,7 @@ function exportBal(){
  out.push([]);out.push(['','الإجمالي والمتبقي','','','',tot]);
  const ws=XLSX.utils.aoa_to_sheet(out);
  ws['!cols']=[{wch:12},{wch:20},{wch:12},{wch:26},{wch:20},{wch:12}];
+ setNum(ws,[2,5]);
  XLSX.utils.book_append_sheet(wb,ws,'الأرصدة');
  XLSX.writeFile(wb,'أرصدة العملاء.xlsx');
 }
@@ -778,7 +785,7 @@ function renderArd(){
  document.getElementById('aCount').textContent=st.pays.length+' دفعة — مدفوع '+money(st.paid);
  const box=document.getElementById('ardTable');
  const rows=st.pays.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''));
- let h='<div style="margin:0 8px"><table class="st fit"><colgroup><col style="width:40px"><col style="width:54px"><col style="width:46px"><col style="width:54px"><col style="width:54px"><col style="width:46px"></colgroup><thead><tr><th>اليوم</th><th>اسم الارض</th><th>بوسطه</th><th>اسم</th><th>من بوسطه</th><th>ملحوظة</th></tr></thead><tbody>';
+ let h='<div style="margin:0 8px"><table class="st fit"><colgroup><col style="width:36px"><col style="width:46px"><col style="width:56px"><col style="width:48px"><col style="width:50px"><col style="width:42px"></colgroup><thead><tr><th>اليوم</th><th>اسم الارض</th><th>بوسطه</th><th>اسم</th><th>من بوسطه</th><th>ملحوظة</th></tr></thead><tbody>';
  if(!rows.length)h+='<tr><td colspan="6" style="padding:16px;color:#8a949e">مفيش دفعات على الأرض دي.</td></tr>';
  rows.forEach(x=>{h+='<tr onclick="openArd(\''+x.id+'\')"><td>'+shortD(x.date)+'</td><td class="cut" style="text-align:right">'+esc(x.land||'')+'</td><td>'+money(x.amount)+'</td><td class="cut" style="text-align:right">'+esc(x.name||'')+'</td><td class="cut" style="text-align:right">'+esc(x.from||'')+'</td><td class="cut" style="text-align:right">'+esc(x.note||'')+'</td></tr>';});
  h+='</tbody></table></div>';
