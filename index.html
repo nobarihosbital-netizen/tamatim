@@ -271,7 +271,7 @@ table.st tr:active td{background:#e8f2ec}
 </head>
 <body>
 <div class="hd">
-  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 59</i></span></div>
+  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 61</i></span></div>
   <div style="display:flex;gap:6px;align-items:center"><button id="btnReload" title="تحديث">🔄</button><button id="btnMenu">☰ القائمة</button></div>
 </div>
 
@@ -525,6 +525,7 @@ table.st tr:active td{background:#e8f2ec}
   <button class="btn2" id="mKinds">🚚 أنواع الحمولة</button>
   <button class="btn2" id="mClose">إغلاق</button>
   <div class="mini" style="margin-top:10px">البيانات محفوظة على التليفون نفسه. التطبيق شغال من غير نت.</div>
+  <div class="mini" style="margin-top:6px">على الآيفون: بعد الحفظ اختار «حفظ في الملفات» ثم «استبدال» عشان يتحدّث نفس الملف (حسابات الطماطم.pdf / .xlsx / نسخة احتياطية.txt).</div>
 </div></div>
 
 <div class="sheet" id="shBk"><div class="in">
@@ -1130,7 +1131,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
  */function n(e){return e>=65&&e<=90||95===e||e>=97&&e<=122||e>=192&&e<=214||e>=216&&e<=246||e>=248&&e<=767||e>=880&&e<=893||e>=895&&e<=8191||e>=8204&&e<=8205||e>=8304&&e<=8591||e>=11264&&e<=12271||e>=12289&&e<=55295||e>=63744&&e<=64975||e>=65008&&e<=65533||e>=65536&&e<=983039}Object.defineProperty(r,"__esModule",{value:!0}),r.NC_NAME_START_CHAR="A-Z_a-z\xc0-\xd6\xd8-\xf6\xf8-\u02ff\u0370-\u037d\u037f-\u1fff\u200c-\u200d\u2070-\u218f\u2c00-\u2fef\u3001-\ud7ff\uf900-\ufdcf\ufdf0-\ufffd\ud800\udc00-\udb7f\udfff",r.NC_NAME_CHAR="-"+r.NC_NAME_START_CHAR+".0-9\xb7\u0300-\u036f\u203f-\u2040",r.NC_NAME_START_CHAR_RE=new RegExp("^["+r.NC_NAME_START_CHAR+"]$","u"),r.NC_NAME_CHAR_RE=new RegExp("^["+r.NC_NAME_CHAR+"]$","u"),r.NC_NAME_RE=new RegExp("^["+r.NC_NAME_START_CHAR+"]["+r.NC_NAME_CHAR+"]*$","u"),r.isNCNameStartChar=n,r.isNCNameChar=function(e){return n(e)||45===e||46===e||e>=48&&e<=57||183===e||e>=768&&e<=879||e>=8255&&e<=8256}},{}]},{},[15])(15)}));
 //# sourceMappingURL=exceljs.min.js.map</script>
 <script>
-const LS='tamatim_v1', V='59';
+const LS='tamatim_v1', V='61';
 let hadLS=false, S=load(), editing=null, curStmt=null, kindFilter='', stmtView='table', editingExp=null, editingEid=null, curBal=null, editingMoney=null, editingArd=null;
 
 function norm(o){if(!o||!o.moves)return null;o.kinds=o.kinds&&o.kinds.length?o.kinds:['دبل','دبابة'];o.srcs=o.srcs||[];o.parties=o.parties||[];o.moves=o.moves||[];o.seq=o.seq||(o.moves.length+1);o.landCost=o.landCost||{};o.expenses=o.expenses||[];o.eid=o.eid||[];o.money=o.money||[];o.landPay=o.landPay||[];return o;}
@@ -1219,6 +1220,7 @@ function xlBand(ws,title,cols){
  ws.getCell('A4').alignment={horizontal:'center',vertical:'middle'};
  ws.mergeCells(4,1,4,Math.max(2,cols));
  ws.getRow(4).height=22;
+ try{ws.pageSetup={fitToPage:true,fitToWidth:1,fitToHeight:0,orientation:'landscape',horizontalCentered:true,margins:{left:0.3,right:0.3,top:0.4,bottom:0.4,header:0.2,footer:0.2}};}catch(e){}
 }
 function xlHeadRow(ws,rowNo,head){
  const r=ws.getRow(rowNo);
@@ -1276,7 +1278,7 @@ async function exportAllXlsx(){
  /* ---- الحركات ---- */
  const ws1=wb.addWorksheet('الحركات',{views:[{rightToLeft:true,state:'frozen',ySplit:5}]});
  const h1=['اليوم','اسم العميل','ملحوظة','الأرض','نوع الحمولة','العدد','التكلفة','بوسطه','تاريخ بوسطه','الرصيد'];
- xlBand(ws1,'الحركات ('+mv.length+')',h1.length);
+ xlBand(ws1,'الحركات — عدد '+mv.length,h1.length);
  if(mv.length)xlTable(ws1,'TBL_MOVES',R+mv.length-1,h1.length,h1);
  xlHeadRow(ws1,5,h1);
  mv.forEach((m,i)=>{const r=R+i;const row=ws1.getRow(r);
@@ -1298,7 +1300,7 @@ async function exportAllXlsx(){
  const names=[...new Set((S.parties||[]).map(p=>p.name).concat((S.money||[]).map(e=>e.name)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar'));
  const ws2=wb.addWorksheet('الأرصدة',{views:[{rightToLeft:true,state:'frozen',ySplit:5}]});
  const h2=['اسم العميل','بوسطه ليد عيد','فلوس واصلة','الرصيد'];
- xlBand(ws2,'الأرصدة ('+names.length+' عميل)',h2.length);
+ xlBand(ws2,'الأرصدة — '+names.length+' عميل',h2.length);
  xlHeadRow(ws2,5,h2);
  const mk=last1+1; // last row of moves totals
  names.forEach((n,i)=>{const r=R+i;const row=ws2.getRow(r);
@@ -1317,7 +1319,7 @@ async function exportAllXlsx(){
  /* ---- حساب عيد ---- */
  const ws3=wb.addWorksheet('حساب عيد',{views:[{rightToLeft:true,state:'frozen',ySplit:5}]});
  const h3=['اليوم','اسم العميل','النوع','المبلغ','ملحوظة'];
- xlBand(ws3,'حساب عيد ابو جبل ('+mn.length+')',h3.length);
+ xlBand(ws3,'حساب عيد ابو جبل — عدد '+mn.length,h3.length);
  xlHeadRow(ws3,5,h3);
  mn.forEach((e,i)=>{const r=R+i;const row=ws3.getRow(r);
   row.getCell(1).value=shortD(e.date);row.getCell(2).value=e.name||'';
@@ -1332,7 +1334,7 @@ async function exportAllXlsx(){
  /* ---- كناشة ---- */
  const ws4=wb.addWorksheet('كناشة',{views:[{rightToLeft:true,state:'frozen',ySplit:5}]});
  const h4=['اليوم','البيان','النوع','الأرض','تحسب على الأرض','اسم العميل','ملحوظة','المبلغ','مدفوع','مقبوض','الرصيد'];
- xlBand(ws4,'الكناشة ('+nt.length+')',h4.length);
+ xlBand(ws4,'الكناشة — عدد '+nt.length,h4.length);
  if(nt.length)xlTable(ws4,'TBL_NOTE',R+nt.length-1,h4.length,h4);
  xlHeadRow(ws4,5,h4);
  nt.forEach((e,i)=>{const r=R+i;const row=ws4.getRow(r);
@@ -1355,7 +1357,7 @@ async function exportAllXlsx(){
  /* ---- عمالة ---- */
  const ws5=wb.addWorksheet('عمالة',{views:[{rightToLeft:true,state:'frozen',ySplit:5}]});
  const h5=['اليوم','اسم العمال','الأرض','كم دبل','المبلغ','المدفوع','القائم بالدفع','المتبقي'];
- xlBand(ws5,'العمالة ('+lab.length+')',h5.length);
+ xlBand(ws5,'العمالة — عدد '+lab.length,h5.length);
  if(lab.length)xlTable(ws5,'TBL_LABOR',R+lab.length-1,h5.length,h5);
  xlHeadRow(ws5,5,h5);
  lab.forEach((e,i)=>{const r=R+i;const row=ws5.getRow(r);
@@ -1374,7 +1376,7 @@ async function exportAllXlsx(){
  /* ---- مصاريف ---- */
  const ws6=wb.addWorksheet('مصاريف',{views:[{rightToLeft:true,state:'frozen',ySplit:5}]});
  const h6=['اليوم','البيان','الأرض','القائم بالدفع','المبلغ'];
- xlBand(ws6,'المصاريف ('+exp.length+')',h6.length);
+ xlBand(ws6,'المصاريف — عدد '+exp.length,h6.length);
  if(exp.length)xlTable(ws6,'TBL_EXP',R+exp.length-1,h6.length,h6);
  xlHeadRow(ws6,5,h6);
  exp.forEach((e,i)=>{const r=R+i;const row=ws6.getRow(r);
@@ -1392,7 +1394,7 @@ async function exportAllXlsx(){
  /* ---- دفعات الأرض ---- */
  const ws7=wb.addWorksheet('دفعات الأرض',{views:[{rightToLeft:true,state:'frozen',ySplit:5}]});
  const h7=['اليوم','الأرض','بوسطه','الاسم','من بوسطه','ملحوظة'];
- xlBand(ws7,'دفعات الأرض ('+lp.length+')',h7.length);
+ xlBand(ws7,'دفعات الأرض — عدد '+lp.length,h7.length);
  if(lp.length)xlTable(ws7,'TBL_LANDPAY',R+lp.length-1,h7.length,h7);
  xlHeadRow(ws7,5,h7);
  lp.forEach((e,i)=>{const r=R+i;const row=ws7.getRow(r);
@@ -1411,7 +1413,7 @@ async function exportAllXlsx(){
  const lands=(S.srcs||[]).slice();
  const ws8=wb.addWorksheet('الأراضي',{views:[{rightToLeft:true,state:'frozen',ySplit:5}]});
  const h8=['الأرض','قيمة الأرض','المدفوع','المتبقي'];
- xlBand(ws8,'الأراضي ('+lands.length+')',h8.length);
+ xlBand(ws8,'الأراضي — عدد '+lands.length,h8.length);
  xlHeadRow(ws8,5,h8);
  const L1=R+lands.length-1;
  lands.forEach((ln,i)=>{const r=R+i;const row=ws8.getRow(r);
@@ -1840,7 +1842,7 @@ function previewDoc(name,title,sub,head,rows,totals,widths,who,xls,style){
   moreH+totH+
   '<div class="pd2ft"><span>محاسب محمد سيد عبدالسلام — إدارة الحاج عيد ابو جبل</span><span>تاريخ الطباعة: '+fullD(new Date().toISOString().slice(0,10))+'</span></div>'+
   '</div>'+
-  '<div class="pdbar"><button class="xl" onclick="pdfXlsRun()">⬇️ حفظ إكسل</button><button id="pdSave" onclick="doPrint()">🖨️ حفظ / مشاركة PDF</button><button class="sec" onclick="closeDoc()">إغلاق</button></div>';
+  '<div class="pdbar"><div class="mini" style="text-align:center;padding:6px 10px 0;color:#4b5563">على الآيفون: اختار «حفظ في الملفات» ثم «استبدال» عشان يتحدّث نفس الملف.</div><button class="xl" onclick="pdfXlsRun()">⬇️ حفظ إكسل</button><button id="pdSave" onclick="doPrint()">🖨️ حفظ / مشاركة PDF</button><button class="sec" onclick="closeDoc()">إغلاق</button></div>';
  const d=document.getElementById('printDoc');
  d.innerHTML='<div class="pdscale" id="pdscale"><div class="pdwrap" id="pdwrap">'+h+'</div></div>';
  d.classList.add('on');d.scrollTop=0;
@@ -1925,6 +1927,16 @@ async function saveFixed(kind,blob){
    if(e&&e.name==='AbortError')return false;
    fileHandles[kind]=null;
   }
+ }
+ try{
+  const file=new File([blob],name,{type:blob.type||'application/octet-stream'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+   await navigator.share({files:[file],title:name});
+   toast('اختار «حفظ في الملفات» ثم «استبدال»');
+   return true;
+  }
+ }catch(e){
+  if(e&&e.name==='AbortError')return false;
  }
  dlBlobNow(blob,name);return false;
 }
