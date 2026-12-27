@@ -271,7 +271,7 @@ table.st tr:active td{background:#e8f2ec}
 </head>
 <body>
 <div class="hd">
-  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 57</i></span></div>
+  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 58</i></span></div>
   <div style="display:flex;gap:6px;align-items:center"><button id="btnReload" title="تحديث">🔄</button><button id="btnMenu">☰ القائمة</button></div>
 </div>
 
@@ -1130,7 +1130,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
  */function n(e){return e>=65&&e<=90||95===e||e>=97&&e<=122||e>=192&&e<=214||e>=216&&e<=246||e>=248&&e<=767||e>=880&&e<=893||e>=895&&e<=8191||e>=8204&&e<=8205||e>=8304&&e<=8591||e>=11264&&e<=12271||e>=12289&&e<=55295||e>=63744&&e<=64975||e>=65008&&e<=65533||e>=65536&&e<=983039}Object.defineProperty(r,"__esModule",{value:!0}),r.NC_NAME_START_CHAR="A-Z_a-z\xc0-\xd6\xd8-\xf6\xf8-\u02ff\u0370-\u037d\u037f-\u1fff\u200c-\u200d\u2070-\u218f\u2c00-\u2fef\u3001-\ud7ff\uf900-\ufdcf\ufdf0-\ufffd\ud800\udc00-\udb7f\udfff",r.NC_NAME_CHAR="-"+r.NC_NAME_START_CHAR+".0-9\xb7\u0300-\u036f\u203f-\u2040",r.NC_NAME_START_CHAR_RE=new RegExp("^["+r.NC_NAME_START_CHAR+"]$","u"),r.NC_NAME_CHAR_RE=new RegExp("^["+r.NC_NAME_CHAR+"]$","u"),r.NC_NAME_RE=new RegExp("^["+r.NC_NAME_START_CHAR+"]["+r.NC_NAME_CHAR+"]*$","u"),r.isNCNameStartChar=n,r.isNCNameChar=function(e){return n(e)||45===e||46===e||e>=48&&e<=57||183===e||e>=768&&e<=879||e>=8255&&e<=8256}},{}]},{},[15])(15)}));
 //# sourceMappingURL=exceljs.min.js.map</script>
 <script>
-const LS='tamatim_v1', V='57';
+const LS='tamatim_v1', V='58';
 let hadLS=false, S=load(), editing=null, curStmt=null, kindFilter='', stmtView='table', editingExp=null, editingEid=null, curBal=null, editingMoney=null, editingArd=null;
 
 function norm(o){if(!o||!o.moves)return null;o.kinds=o.kinds&&o.kinds.length?o.kinds:['دبل','دبابة'];o.srcs=o.srcs||[];o.parties=o.parties||[];o.moves=o.moves||[];o.seq=o.seq||(o.moves.length+1);o.landCost=o.landCost||{};o.expenses=o.expenses||[];o.eid=o.eid||[];o.money=o.money||[];o.landPay=o.landPay||[];return o;}
@@ -1231,6 +1231,10 @@ function xlHeadRow(ws,rowNo,head){
  });
  r.height=30;
 }
+function xlTable(ws,name,lastRow,cols,head){
+ try{ws.addTable({name:name,ref:'A5:'+String.fromCharCode(65+cols-1)+lastRow,headerRow:true,style:{theme:'TableStyleMedium4',showRowStripes:false},columns:head.map(h=>({name:h,filterButton:true}))});}
+ catch(e){window.__tblErr=(window.__tblErr||'')+name+':'+String(e&&e.message||e)+' | ';}
+}
 function xlBody(ws,fromRow,toRow,cols,numCols){
  for(let r=fromRow;r<=toRow;r++){
   const row=ws.getRow(r);
@@ -1273,6 +1277,7 @@ async function exportAllXlsx(){
  const ws1=wb.addWorksheet('الحركات',{views:[{rightToLeft:true,state:'frozen',ySplit:5}]});
  const h1=['اليوم','اسم العميل','ملحوظة','الأرض','نوع الحمولة','العدد','التكلفة','بوسطه','تاريخ بوسطه','الرصيد'];
  xlBand(ws1,'الحركات ('+mv.length+')',h1.length);
+ if(mv.length)xlTable(ws1,'TBL_MOVES',R+mv.length-1,h1.length,h1);
  xlHeadRow(ws1,5,h1);
  mv.forEach((m,i)=>{const r=R+i;const row=ws1.getRow(r);
   row.getCell(1).value=shortD(m.d);row.getCell(2).value=P[m.p]||'';
@@ -1286,7 +1291,6 @@ async function exportAllXlsx(){
  xlBody(ws1,R,Math.max(R,last1),10,[6,7,8,10]);
  if(mv.length){
   xlTotals(ws1,last1+1,'الإجمالي',10,{7:'=SUM(G'+R+':G'+last1+')',8:'=SUM(H'+R+':H'+last1+')',10:'=SUM(G'+R+':G'+last1+')-SUM(H'+R+':H'+last1+')'});
-  try{ws1.addTable({name:'TBL_MOVES',ref:'A5:J'+(last1+1),headerRow:true,style:{theme:'TableStyleMedium4',showRowStripes:false},columns:h1.map(h=>({name:h,filterButton:true}))});}catch(e){}
  }
  ws1.columns=[{width:12},{width:22},{width:26},{width:16},{width:14},{width:7},{width:13},{width:13},{width:13},{width:14}];
 
@@ -1329,6 +1333,7 @@ async function exportAllXlsx(){
  const ws4=wb.addWorksheet('كناشة',{views:[{rightToLeft:true,state:'frozen',ySplit:5}]});
  const h4=['اليوم','البيان','النوع','الأرض','تحسب على الأرض','اسم العميل','ملحوظة','المبلغ','مدفوع','مقبوض','الرصيد'];
  xlBand(ws4,'الكناشة ('+nt.length+')',h4.length);
+ if(nt.length)xlTable(ws4,'TBL_NOTE',R+nt.length-1,h4.length,h4);
  xlHeadRow(ws4,5,h4);
  nt.forEach((e,i)=>{const r=R+i;const row=ws4.getRow(r);
   row.getCell(1).value=shortD(e.date);row.getCell(2).value=e.name||'';
@@ -1344,7 +1349,6 @@ async function exportAllXlsx(){
  xlBody(ws4,R,Math.max(R,last4),11,[8,9,10,11]);
  if(nt.length){
   xlTotals(ws4,last4+1,'الإجمالي',11,{8:'=SUM(H'+R+':H'+last4+')',9:'=SUM(I'+R+':I'+last4+')',10:'=SUM(J'+R+':J'+last4+')',11:'=SUM(J'+R+':J'+last4+')-SUM(I'+R+':I'+last4+')'});
-  try{ws4.addTable({name:'TBL_NOTE',ref:'A5:K'+(last4+1),headerRow:true,style:{theme:'TableStyleMedium4',showRowStripes:false},columns:h4.map(h=>({name:h,filterButton:true}))});}catch(e){}
  }
  ws4.columns=[{width:12},{width:24},{width:10},{width:15},{width:12},{width:18},{width:20},{width:13},{width:12},{width:12},{width:13}];
 
@@ -1352,6 +1356,7 @@ async function exportAllXlsx(){
  const ws5=wb.addWorksheet('عمالة',{views:[{rightToLeft:true,state:'frozen',ySplit:5}]});
  const h5=['اليوم','اسم العمال','الأرض','كم دبل','المبلغ','المدفوع','القائم بالدفع','المتبقي'];
  xlBand(ws5,'العمالة ('+lab.length+')',h5.length);
+ if(lab.length)xlTable(ws5,'TBL_LABOR',R+lab.length-1,h5.length,h5);
  xlHeadRow(ws5,5,h5);
  lab.forEach((e,i)=>{const r=R+i;const row=ws5.getRow(r);
   row.getCell(1).value=shortD(e.date);row.getCell(2).value=e.name||'';
@@ -1363,7 +1368,6 @@ async function exportAllXlsx(){
  xlBody(ws5,R,Math.max(R,last5),8,[4,5,6,8]);
  if(lab.length){
   xlTotals(ws5,last5+1,'الإجمالي',8,{5:'=SUM(E'+R+':E'+last5+')',6:'=SUM(F'+R+':F'+last5+')',8:'=SUM(H'+R+':H'+last5+')'});
-  try{ws5.addTable({name:'TBL_LABOR',ref:'A5:H'+(last5+1),headerRow:true,style:{theme:'TableStyleMedium4',showRowStripes:false},columns:h5.map(h=>({name:h,filterButton:true}))});}catch(e){}
  }
  ws5.columns=[{width:12},{width:22},{width:16},{width:8},{width:13},{width:13},{width:18},{width:13}];
 
@@ -1371,6 +1375,7 @@ async function exportAllXlsx(){
  const ws6=wb.addWorksheet('مصاريف',{views:[{rightToLeft:true,state:'frozen',ySplit:5}]});
  const h6=['اليوم','البيان','الأرض','القائم بالدفع','المبلغ'];
  xlBand(ws6,'المصاريف ('+exp.length+')',h6.length);
+ if(exp.length)xlTable(ws6,'TBL_EXP',R+exp.length-1,h6.length,h6);
  xlHeadRow(ws6,5,h6);
  exp.forEach((e,i)=>{const r=R+i;const row=ws6.getRow(r);
   row.getCell(1).value=shortD(e.date);row.getCell(2).value=e.name||'';
@@ -1381,7 +1386,6 @@ async function exportAllXlsx(){
  xlBody(ws6,R,Math.max(R,last6),5,[5]);
  if(exp.length){
   xlTotals(ws6,last6+1,'إجمالي المصروفات',5,{5:'=SUM(E'+R+':E'+last6+')'});
-  try{ws6.addTable({name:'TBL_EXP',ref:'A5:E'+(last6+1),headerRow:true,style:{theme:'TableStyleMedium4',showRowStripes:false},columns:h6.map(h=>({name:h,filterButton:true}))});}catch(e){}
  }
  ws6.columns=[{width:12},{width:28},{width:16},{width:18},{width:14}];
 
@@ -1389,6 +1393,7 @@ async function exportAllXlsx(){
  const ws7=wb.addWorksheet('دفعات الأرض',{views:[{rightToLeft:true,state:'frozen',ySplit:5}]});
  const h7=['اليوم','الأرض','بوسطه','الاسم','من بوسطه','ملحوظة'];
  xlBand(ws7,'دفعات الأرض ('+lp.length+')',h7.length);
+ if(lp.length)xlTable(ws7,'TBL_LANDPAY',R+lp.length-1,h7.length,h7);
  xlHeadRow(ws7,5,h7);
  lp.forEach((e,i)=>{const r=R+i;const row=ws7.getRow(r);
   row.getCell(1).value=shortD(e.date);row.getCell(2).value=e.land||'';
@@ -1399,7 +1404,6 @@ async function exportAllXlsx(){
  xlBody(ws7,R,Math.max(R,last7),6,[3]);
  if(lp.length){
   xlTotals(ws7,last7+1,'الإجمالي',6,{3:'=SUM(C'+R+':C'+last7+')'});
-  try{ws7.addTable({name:'TBL_LANDPAY',ref:'A5:F'+(last7+1),headerRow:true,style:{theme:'TableStyleMedium4',showRowStripes:false},columns:h7.map(h=>({name:h,filterButton:true}))});}catch(e){}
  }
  ws7.columns=[{width:12},{width:18},{width:14},{width:20},{width:18},{width:22}];
 
