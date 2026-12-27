@@ -72,6 +72,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid #14532d33;border-color
 .badge{background:#e8f1eb;color:#14532d;border-radius:6px;padding:1px 6px;font-size:10.5px;font-weight:600}
 .badge.w{background:#fdeceb;color:#c0392b}
 .badge.g{background:#eef0f2;color:#6b7280}
+.totpair{display:flex}
+.totpair .tot{flex:1}
 .tot{display:flex;justify-content:space-between;padding:7px 12px;font-size:12.5px;border-bottom:1px solid #eef1f4}
 .tot:last-child{border-bottom:0}
 .tot b{font-weight:700}
@@ -181,15 +183,15 @@ table.st tr:active td{background:#e8f2ec}
 .pd2tot .bx{flex:1;border-radius:8px;padding:10px 12px;color:#fff}
 .pd2tot .bx span{display:block;font-size:10px;opacity:.92;margin-bottom:5px;line-height:1.35}
 .pd2tot .bx b{font-size:15px;font-variant-numeric:tabular-nums}
-.pd2rows{margin:16px 26px 0;border:1px solid #dfe6e2;border-radius:8px;overflow:hidden;background:#fff}
-.pd2rows>div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;font-size:12.5px;border-bottom:1px solid #eef2ef}
-.pd2rows>div:last-child{border-bottom:0}
+.pd2rows{margin:16px 26px 0;display:grid;grid-template-columns:1fr 1fr;gap:8px;background:none;border:0}
+.pd2rows>div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;font-size:12.5px;border:1px solid #dfe6e2;border-radius:8px;background:#fff}
+.pd2rows>div:nth-child(3){grid-column:1/-1}
 .pd2rows>div span{font-weight:700;color:#25333d}
 .pd2rows>div b{font-size:14.5px;font-variant-numeric:tabular-nums}
 .pd2rows .r1{border-right:5px solid #177a45}.pd2rows .r1 b{color:#177a45}
 .pd2rows .r2{border-right:5px solid #b07d1a}.pd2rows .r2 b{color:#b07d1a}
 .pd2rows .r3{border-right:5px solid #8f3a2f;background:#fdf3f1}.pd2rows .r3 b{color:#8f3a2f}
-#pdwrap .pd2rows{margin:12px 14px 0}
+#pdwrap .pd2rows{margin:12px 14px 0;grid-template-columns:1fr 1fr}
 #pdwrap .pd2rows>div{padding:8px 10px;font-size:11.5px}
 #pdwrap .pd2rows>div b{font-size:13px}
 .pd2tot .b1{background:#177a45}.pd2tot .b2{background:#b07d1a}.pd2tot .b3{background:#8f3a2f}.pd2tot .b4{background:#2f6b8f}
@@ -235,7 +237,7 @@ table.st tr:active td{background:#e8f2ec}
 </head>
 <body>
 <div class="hd">
-  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 38</i></span></div>
+  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 39</i></span></div>
   <div style="display:flex;gap:6px;align-items:center"><button id="btnReload" title="تحديث">🔄</button><button id="btnMenu">☰ القائمة</button></div>
 </div>
 
@@ -953,7 +955,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 
 </script>
 <script>
-const LS='tamatim_v1', V='38';
+const LS='tamatim_v1', V='39';
 let hadLS=false, S=load(), editing=null, curStmt=null, kindFilter='', stmtView='table', editingExp=null, editingEid=null, curBal=null, editingMoney=null, editingArd=null;
 
 function norm(o){if(!o||!o.moves)return null;o.kinds=o.kinds&&o.kinds.length?o.kinds:['دبل','دبابة'];o.srcs=o.srcs||[];o.parties=o.parties||[];o.moves=o.moves||[];o.seq=o.seq||(o.moves.length+1);o.landCost=o.landCost||{};o.expenses=o.expenses||[];o.eid=o.eid||[];o.money=o.money||[];o.landPay=o.landPay||[];return o;}
@@ -1370,10 +1372,11 @@ function pdfBalances(){
  const rows0=moneyRows().filter(r=>!pickName.bal||r.name===pickName.bal);const rows=[];let tot=0,tAdd=0,tSub=0;
  rows0.forEach(r=>{const list=(S.money||[]).filter(e=>(e.name||'').trim()===r.name).sort((a,b)=>(a.date||'').localeCompare(b.date||''));let run=0;
   list.forEach(e=>{run+=(e.type==='sub'?-(+e.amount||0):(+e.amount||0));if(!inRng(e.date))return;
-   rows.push([e.date?shortD(e.date):'',r.name,money(e.amount),(e.type==='sub'?'فلوس واصلة من عيد':'بوسطه ليد عيد'),e.note||'',money(run)]);});
+   const isSub=e.type==='sub';
+   rows.push([e.date?shortD(e.date):'',r.name,isSub?'':money(e.amount),isSub?money(e.amount):'',e.note||'',money(run)]);});
   tot+=r.bal;});
  (S.money||[]).forEach(e=>{if(!inRng(e.date))return;if(pickName.bal&&(e.name||'').trim()!==pickName.bal)return;if(e.type==='sub')tSub+=(+e.amount||0);else tAdd+=(+e.amount||0);});
- previewDoc(rngTitle('الأرصدة'),'⚖️ الأرصدة',rows.length+' حركة',['اليوم','اسم العميل','بوسطه','النوع','ملحوظة','الرصيد'],rows,[['بوسطه ليد عيد',money(tAdd)],['فلوس واصلة من عيد',money(tSub)],['الصافي',money(tAdd-tSub)]],['12%','22%','14%','18%','20%','14%'],(pickName.bal||'كل العملاء'),exportBal,'rows');
+ previewDoc(rngTitle('الأرصدة'),'⚖️ الأرصدة',rows.length+' حركة',['اليوم','اسم العميل','بوسطه ليد عيد','فلوس واصلة من عيد','ملحوظة','الرصيد'],rows,[['بوسطه ليد عيد',money(tAdd)],['فلوس واصلة من عيد',money(tSub)],['الصافي',money(tAdd-tSub)]],['12%','20%','15%','15%','22%','16%'],(pickName.bal||'كل العملاء'),exportBal,'rows');
 }
 function xlsHead(title){return [['محاسب محمد سيد عبدالسلام 01111408856'],['إدارة الحاج عيد ابو جبل'],[],[title+(rngLabel()?' — '+rngLabel():'')],[]];}
 function exportLand(){
@@ -1718,8 +1721,8 @@ function renderBal(){
  if(br){
   let tA=0,tS=0;
   (S.money||[]).forEach(e=>{if(!inRng(e.date))return;if(pickName.bal&&(e.name||'').trim()!==pickName.bal)return;if(e.type==='sub')tS+=(+e.amount||0);else tA+=(+e.amount||0);});
-  br.innerHTML='<div class="tot"><span>الفلوس بوسطه ليد عيد</span><b class="good">'+money(tA)+'</b></div>'+
-   '<div class="tot"><span>الفلوس الواصلة من عيد</span><b class="bad">'+money(tS)+'</b></div>'+
+  br.innerHTML='<div class="totpair"><div class="tot"><span>بوسطه ليد عيد</span><b class="good">'+money(tA)+'</b></div>'+
+   '<div class="tot"><span>واصلة من عيد</span><b class="bad">'+money(tS)+'</b></div></div>'+
    '<div class="tot" style="background:#f7faf8"><span>الصافي</span><b class="'+moneyCls(tA-tS)+'">'+money(tA-tS)+'</b></div>';
  }
  if(!detail){
@@ -1741,23 +1744,25 @@ function renderBal(){
   '<div class="tot"><span>إجمالي بوسطه ليد عيد</span><b class="good">'+money(tAdd)+'</b></div>'+
   '<div class="tot"><span>إجمالي فلوس واصلة من عيد</span><b class="bad">'+money(tSub)+'</b></div>'+
   '<div class="tot" style="background:#f7faf8"><span>الرصيد</span><b class="'+moneyCls(run)+'">'+money(run)+'</b></div>';
- let h='<div style="margin:0 8px"><table class="st fit"><colgroup><col style="width:62px"><col style="width:60px"><col style="width:48px"><col style="width:30px"><col style="width:50px"><col style="width:50px"></colgroup><thead><tr><th>اليوم</th><th>اسم العميل</th><th>بوسطه</th><th>النوع</th><th>ملحوظة</th><th>الرصيد</th></tr></thead><tbody>';
+ let h='<div style="margin:0 8px"><table class="st fit"><colgroup><col style="width:58px"><col style="width:52px"><col style="width:44px"><col style="width:44px"><col style="width:40px"><col style="width:48px"></colgroup><thead><tr><th>اليوم</th><th>اسم العميل</th><th>بوسطه<br>ليد عيد</th><th>واصلة<br>من عيد</th><th>ملحوظة</th><th>الرصيد</th></tr></thead><tbody>';
  if(!r2.length)h+='<tr><td colspan="6" style="padding:16px;color:#8a949e">مفيش حركات للعميل ده.</td></tr>';
  r2.forEach(x=>{const e=x.e;
-  h+='<tr onclick="openMoney(\''+e.id+'\')"><td>'+shortD(e.date)+'</td><td class="cut" style="text-align:right">'+esc(e.name||'')+'</td><td>'+money(e.amount)+'</td><td class="cut" style="font-size:9px">'+(e.type==='sub'?'من عيد':'ليد عيد')+'</td><td class="cut" style="text-align:right">'+esc(e.note||'')+'</td><td class="'+moneyCls(x.rb)+'" style="font-weight:700">'+money(x.rb)+'</td></tr>';});
+  const isSub=e.type==='sub';
+  h+='<tr onclick="openMoney(\''+e.id+'\')"><td>'+shortD(e.date)+'</td><td class="cut" style="text-align:right">'+esc(e.name||'')+'</td><td class="good">'+(isSub?'':money(e.amount))+'</td><td class="bad">'+(isSub?money(e.amount):'')+'</td><td class="cut" style="text-align:right">'+esc(e.note||'')+'</td><td class="'+moneyCls(x.rb)+'" style="font-weight:700">'+money(x.rb)+'</td></tr>';});
  h+='</tbody></table></div>';
  document.getElementById('bLedger').innerHTML=h;
 }
 function exportBal(){
  const rows=moneyRows().filter(r=>!pickName.bal||r.name===pickName.bal);
  const wb=XLSX.utils.book_new();
- const hdr=['اليوم','اسم العميل','بوسطه','النوع','ملحوظة','الرصيد'];
+ const hdr=['اليوم','اسم العميل','بوسطه ليد عيد','فلوس واصلة من عيد','ملحوظة','الرصيد'];
  const out=[['محاسب محمد سيد عبدالسلام 01111408856'],['إدارة الحاج عيد ابو جبل'],[],['الأرصدة'+(rngLabel()?' — '+rngLabel():'')],[],hdr];
  rows.forEach(r=>{
   const list=(S.money||[]).filter(e=>(e.name||'').trim()===r.name).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
   let run=0;
   list.forEach(e=>{run+=(e.type==='sub'?-(+e.amount||0):(+e.amount||0));if(!inRng(e.date))return;
-   out.push([e.date?shortD(e.date):'',r.name,+e.amount||0,(e.type==='sub'?'فلوس واصلة من عيد للعميل':'بوسطه ليد عيد ابو جبل'),e.note||'',run]);});
+   const isSub=e.type==='sub';
+   out.push([e.date?shortD(e.date):'',r.name,isSub?'':(+e.amount||0),isSub?(+e.amount||0):'',e.note||'',run]);});
  });
  const tot=rows.reduce((a,r)=>a+r.bal,0);
  let tA2=0,tS2=0;
