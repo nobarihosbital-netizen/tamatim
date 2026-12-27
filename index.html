@@ -274,7 +274,7 @@ table.st tr:active td{background:#e8f2ec}
 </head>
 <body>
 <div class="hd">
-  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 90</i></span></div>
+  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 91</i></span></div>
   <div style="display:flex;gap:6px;align-items:center"><button id="btnReload" title="تحديث">↻ تحديث</button><button id="btnMenu">☰ القائمة</button></div>
 </div>
 
@@ -1136,7 +1136,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
  */function n(e){return e>=65&&e<=90||95===e||e>=97&&e<=122||e>=192&&e<=214||e>=216&&e<=246||e>=248&&e<=767||e>=880&&e<=893||e>=895&&e<=8191||e>=8204&&e<=8205||e>=8304&&e<=8591||e>=11264&&e<=12271||e>=12289&&e<=55295||e>=63744&&e<=64975||e>=65008&&e<=65533||e>=65536&&e<=983039}Object.defineProperty(r,"__esModule",{value:!0}),r.NC_NAME_START_CHAR="A-Z_a-z\xc0-\xd6\xd8-\xf6\xf8-\u02ff\u0370-\u037d\u037f-\u1fff\u200c-\u200d\u2070-\u218f\u2c00-\u2fef\u3001-\ud7ff\uf900-\ufdcf\ufdf0-\ufffd\ud800\udc00-\udb7f\udfff",r.NC_NAME_CHAR="-"+r.NC_NAME_START_CHAR+".0-9\xb7\u0300-\u036f\u203f-\u2040",r.NC_NAME_START_CHAR_RE=new RegExp("^["+r.NC_NAME_START_CHAR+"]$","u"),r.NC_NAME_CHAR_RE=new RegExp("^["+r.NC_NAME_CHAR+"]$","u"),r.NC_NAME_RE=new RegExp("^["+r.NC_NAME_START_CHAR+"]["+r.NC_NAME_CHAR+"]*$","u"),r.isNCNameStartChar=n,r.isNCNameChar=function(e){return n(e)||45===e||46===e||e>=48&&e<=57||183===e||e>=768&&e<=879||e>=8255&&e<=8256}},{}]},{},[15])(15)}));
 //# sourceMappingURL=exceljs.min.js.map</script>
 <script>
-const LS='tamatim_v1', V='90';
+const LS='tamatim_v1', V='91';
 let hadLS=false, S=load(), editing=null, curStmt=null, kindFilter='', stmtView='table', editingExp=null, editingEid=null, curBal=null, editingMoney=null, editingArd=null;
 
 function norm(o){if(!o||!o.moves)return null;o.kinds=o.kinds&&o.kinds.length?o.kinds:['دبل','دبابة'];o.srcs=o.srcs||[];o.parties=o.parties||[];o.moves=o.moves||[];o.seq=o.seq||(o.moves.length+1);o.landCost=o.landCost||{};o.expenses=o.expenses||[];o.eid=o.eid||[];o.money=o.money||[];o.landPay=o.landPay||[];return o;}
@@ -1783,7 +1783,7 @@ function parseKind(txt,qty){
 }
 function addKindIfNew(k){if(k&&!S.kinds.includes(k))S.kinds.push(k);}
 
-let pdfName='', pdfFileName='', pdfXlsFn=null, rng={from:'',to:''}, rngCb=null;
+let pdfName='', pdfFileName='', pdfLandscape=false, pdfXlsFn=null, rng={from:'',to:''}, rngCb=null;
 function rngLabel(){
  if(!rng.from&&!rng.to)return '';
  const f=rng.from?shortD(rng.from):'البداية', t=rng.to?shortD(rng.to):'النهاردة';
@@ -1828,10 +1828,11 @@ function rngQuick(kind){
 function askRange(cb){if(cb)cb();}
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1800);}
 function pdfXlsRun(){if(pdfXlsFn){try{pdfXlsFn();}catch(e){toast('تعذر التصدير');}}else toast('مفيش إكسل للتقرير ده');}
-function previewDoc(name,title,sub,head,rows,totals,widths,who,xls,style,fname){
+function previewDoc(name,title,sub,head,rows,totals,widths,who,xls,style,fname,land){
  pdfXlsFn=xls||null;
  pdfName=name;
  pdfFileName=fname||'';
+ pdfLandscape=!!land;
  if(!pdfFileName){const wn=String(who||'').trim();if(wn&&wn!=='—'){const keep=wn.split('—').map(x=>x.trim()).filter(Boolean).filter(x=>!/^كل/.test(x));if(keep.length)pdfFileName='كشف حساب '+keep.join(' - ');}}
  const cg=widths?'<colgroup>'+widths.map(w=>'<col style="width:'+w+'">').join('')+'</colgroup>':'';
  const bi=head.length-1, balCol=/رصيد|المتبقي|الصافي/.test(String(head[bi]||''));
@@ -1883,18 +1884,19 @@ function buildPdfBlob(){
  if(!src)return Promise.reject(new Error('no doc'));
  const st=document.createElement('div');
  st.id='pdfStage';
- st.style.cssText='position:fixed;left:-20000px;top:0;width:794px;background:#fff;padding:0 0 16px;overflow:visible';
+ const PW=pdfLandscape?1123:794, PHMIN=pdfLandscape?794:1123;
+ st.style.cssText='position:fixed;left:-20000px;top:0;width:'+PW+'px;background:#fff;padding:0 0 16px;overflow:visible';
  const cl=src.cloneNode(true);
- cl.style.width='794px';cl.style.maxWidth='none';
- cl.style.minHeight='1123px';cl.style.display='flex';cl.style.flexDirection='column';
+ cl.style.width=PW+'px';cl.style.maxWidth='none';
+ cl.style.minHeight=PHMIN+'px';cl.style.display='flex';cl.style.flexDirection='column';
  const ft=cl.querySelector('.pd2ft');if(ft)ft.style.marginTop='auto';
  st.appendChild(cl);document.body.appendChild(st);
  const done=()=>{try{st.remove();}catch(e){}};
  const H=Math.ceil(st.scrollHeight)+2;
- return html2canvas(st,{scale:2,backgroundColor:'#ffffff',windowWidth:794,windowHeight:H,width:794,height:H,scrollX:0,scrollY:0,useCORS:true}).then(cv=>{
+ return html2canvas(st,{scale:2,backgroundColor:'#ffffff',windowWidth:PW,windowHeight:H,width:PW,height:H,scrollX:0,scrollY:0,useCORS:true}).then(cv=>{
   const J=window.jspdf&&window.jspdf.jsPDF;
   if(!J)throw new Error('no jspdf');
-  const pdf=new J({unit:'pt',format:'a4',compress:true});
+  const pdf=new J({unit:'pt',format:'a4',orientation:(pdfLandscape?'landscape':'portrait'),compress:true});
   const pw=pdf.internal.pageSize.getWidth(), ph=pdf.internal.pageSize.getHeight();
   const ih=cv.height*pw/cv.width;
   const img=cv.toDataURL('image/jpeg',0.92);
@@ -2015,7 +2017,7 @@ function pdfStatement(pid){
  const totals=[];
  if(rngLabel())totals.push(['رصيد افتتاحي',money(st.open)]);
  totals.push(['إجمالي التكلفة',money(st.tC)],['إجمالي البوسطه',money(st.tP)],['الرصيد',money(st.open+st.tC-st.tP)]);
- previewDoc(rngTitle('كشف حساب - '+st.p.name),'🧾 كشف حساب','عدد الحركات: '+st.rows.length,['اليوم','اسم العميل','البيان','الارض','نوع الحمولة','العدد','التكلفة','بوسطه','تاريخ البوسطه','الرصيد'],st.rows,totals,['9%','12%','15%','9%','9%','5%','10%','10%','9%','12%'],st.p.name,()=>exportStmt(pid));
+ previewDoc(rngTitle('كشف حساب - '+st.p.name),'🧾 كشف حساب','عدد الحركات: '+st.rows.length,['اليوم','اسم العميل','البيان','الارض','نوع الحمولة','العدد','التكلفة','بوسطه','تاريخ البوسطه','الرصيد'],st.rows,totals,['9%','12%','15%','9%','9%','5%','10%','10%','9%','12%'],st.p.name,()=>exportStmt(pid),null,'',true);
 }
 function pdfBalances(){
  const rows0=moneyRows().filter(r=>!pickName.bal||r.name===pickName.bal);const rows=[];let tot=0,tAdd=0,tSub=0;
