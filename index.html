@@ -267,7 +267,7 @@ td.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 <div class="sheet" id="shMoney"><div class="in">
   <h3 id="mTitle">حركة فلوس</h3>
   <div class="lbl">النوع</div>
-  <select id="mType"><option value="add">بوسطه ليد عيد ابو جبل (تضاف لرصيد العميل)</option><option value="sub">فلوس واصلة من العميل (تخصم)</option></select>
+  <select id="mType"><option value="add">بوسطه ليد عيد ابو جبل (تضاف لرصيد العميل)</option><option value="sub">فلوس واصلة من عيد للعميل (تخصم)</option></select>
   <div class="lbl">اليوم</div><input type="date" id="mDate">
   <div class="lbl">اسم العميل</div><input id="mName" list="dlNames" placeholder="اكتب أو اختار العميل" autocomplete="off"><datalist id="dlNames"></datalist>
   <div class="lbl">بوسطه</div><input type="number" inputmode="decimal" id="mAmount" placeholder="0">
@@ -304,13 +304,13 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 </script>
 <script>
 const LS='tamatim_v1', V='1';
-let S=load(), editing=null, curStmt=null, kindFilter='', stmtView='table', editingExp=null, editingEid=null, curBal=null, editingMoney=null;
+let hadLS=false, S=load(), editing=null, curStmt=null, kindFilter='', stmtView='table', editingExp=null, editingEid=null, curBal=null, editingMoney=null;
 
 function norm(o){if(!o||!o.moves)return null;o.kinds=o.kinds&&o.kinds.length?o.kinds:['دبل','دبابة'];o.srcs=o.srcs||[];o.parties=o.parties||[];o.moves=o.moves||[];o.seq=o.seq||(o.moves.length+1);o.landCost=o.landCost||{};o.expenses=o.expenses||[];o.eid=o.eid||[];o.money=o.money||[];return o;}
 function emptyState(){return {v:1,parties:[],moves:[],kinds:['دبل','دبابة'],srcs:[],seq:1,landCost:{},expenses:[],eid:[],money:[]};}
 function load(){
  for(const k of ['tamatim_v1','tamatim_v1_bak','tamatim','tamatim_v2']){
-  try{const r=localStorage.getItem(k);if(r){const o=norm(JSON.parse(r));if(o&&o.moves.length)return o;}}catch(e){}
+  try{const r=localStorage.getItem(k);if(r){const o=norm(JSON.parse(r));if(o&&(o.moves.length||(o.money||[]).length||(o.eid||[]).length||(o.expenses||[]).length)){hadLS=true;return o;}}}catch(e){}
  }
  return emptyState();
 }
@@ -663,10 +663,35 @@ function renderBal(){
   h+='<div style="margin:0 8px"><table class="st fit"><colgroup><col style="width:46px"><col><col style="width:58px"><col style="width:60px"><col style="width:60px"></colgroup><thead><tr><th>اليوم</th><th>اسم العميل</th><th>بوسطه</th><th>النوع</th><th>الرصيد بعده</th></tr></thead><tbody>';
   if(!r2.length)h+='<tr><td colspan="5" style="padding:16px;color:#8a949e">مفيش حركات للعميل ده.</td></tr>';
   r2.forEach(x=>{const e=x.e;
-   h+='<tr onclick="openMoney(\''+e.id+'\')"><td>'+shortD(e.date)+'</td><td class="cut" style="text-align:right">'+esc(e.name||'')+'</td><td>'+money(e.amount)+'</td><td class="cut" style="font-size:9px">'+(e.type==='sub'?'واصلة من عميل':'ليد عيد')+'</td><td class="'+moneyCls(x.rb)+'" style="font-weight:700">'+money(x.rb)+'</td></tr>';});
+   h+='<tr onclick="openMoney(\''+e.id+'\')"><td>'+shortD(e.date)+'</td><td class="cut" style="text-align:right">'+esc(e.name||'')+'</td><td>'+money(e.amount)+'</td><td class="cut" style="font-size:9px">'+(e.type==='sub'?'واصلة من عيد':'ليد عيد')+'</td><td class="'+moneyCls(x.rb)+'" style="font-weight:700">'+money(x.rb)+'</td></tr>';});
   h+='</tbody></table></div>';
+  const tAdd=list.reduce((a,e)=>a+(e.type==='sub'?0:(+e.amount||0)),0);
+  const tSub=list.reduce((a,e)=>a+(e.type==='sub'?(+e.amount||0):0),0);
+  h+='<div class="card" style="padding:0;margin-top:8px">'+
+   '<div class="tot"><span>إجمالي بوسطه ليد عيد</span><b class="good">'+money(tAdd)+'</b></div>'+
+   '<div class="tot"><span>إجمالي فلوس واصلة من عيد</span><b class="bad">'+money(tSub)+'</b></div>'+
+   '<div class="tot" style="background:#f7faf8"><span>المتبقي</span><b class="'+moneyCls(run)+'">'+money(run)+'</b></div></div>';
+  h+='<div style="padding:8px 10px 0"><button class="btn2" onclick="exportBal()">⬇️ تصدير إكسل (نفس الأعمدة)</button></div>';
  }else{h='<div class="empty">مفيش بيانات.</div>';}
  led.innerHTML=h;
+}
+function exportBal(){
+ const rows=moneyRows();
+ const wb=XLSX.utils.book_new();
+ const hdr=['اليوم','اسم العميل','بوسطه','النوع','الرصيد بعده'];
+ const out=[hdr];
+ rows.forEach(r=>{
+  const list=(S.money||[]).filter(e=>(e.name||'').trim()===r.name).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  let run=0;
+  list.forEach(e=>{run+=(e.type==='sub'?-(+e.amount||0):(+e.amount||0));
+   out.push([e.date?shortD(e.date):'',r.name,+e.amount||0,(e.type==='sub'?'فلوس واصلة من عيد للعميل':'بوسطه ليد عيد ابو جبل'),run]);});
+ });
+ const tot=rows.reduce((a,r)=>a+r.bal,0);
+ out.push([]);out.push(['','الإجمالي والمتبقي','', '', tot]);
+ const ws=XLSX.utils.aoa_to_sheet(out);
+ ws['!cols']=[{wch:12},{wch:20},{wch:12},{wch:26},{wch:12}];
+ XLSX.utils.book_append_sheet(wb,ws,'الأرصدة');
+ XLSX.writeFile(wb,'أرصدة العملاء.xlsx');
 }
 function openMoney(id){
  editingMoney=id||null;const e=id?(S.money||[]).find(x=>x.id===id):null;
@@ -825,8 +850,8 @@ function init(){
  document.getElementById('fKind').onchange=e=>{if(e.target.value==='__new'){const v=prompt('اسم نوع الحمولة الجديد:');if(v&&v.trim()){if(!S.kinds.includes(v.trim()))S.kinds.push(v.trim());save();fillSelects();e.target.value=v.trim();}else{e.target.value=S.kinds[0]||'';}}};
  document.querySelectorAll('.sheet').forEach(s=>s.onclick=e=>{if(e.target===s)s.classList.remove('on');});
  renderAll();
- if(!S.moves.length){
-  idbGet().then(v=>{try{const o=norm(JSON.parse(v));if(o&&o.moves.length){S=o;save();renderAll();alert('تم استرجاع بياناتك المحفوظة ('+S.moves.length+' حركة).');}}catch(e){}});
+ if(!hadLS){
+  idbGet().then(v=>{try{const o=norm(JSON.parse(v));if(o&&(o.moves.length||(o.money||[]).length||(o.eid||[]).length)){S=o;save();renderAll();alert('تم استرجاع بياناتك المحفوظة.');}}catch(e){}});
  }
 }
 init();
