@@ -235,7 +235,7 @@ table.st tr:active td{background:#e8f2ec}
 </head>
 <body>
 <div class="hd">
-  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 34</i></span></div>
+  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 35</i></span></div>
   <div style="display:flex;gap:6px;align-items:center"><button id="btnReload" title="تحديث">🔄</button><button id="btnMenu">☰ القائمة</button></div>
 </div>
 
@@ -327,6 +327,7 @@ table.st tr:active td{background:#e8f2ec}
       <div><div style="font-weight:700;color:#14532d" id="dName"></div><div class="mini" id="dSub"></div></div>
       <button class="chip" onclick="balBack()">رجوع</button>
     </div>
+    <div style="padding:8px 10px 0"><button class="btn2" id="btnRenCust" style="margin-top:0">✏️ تعديل اسم العميل</button><button class="btn3" id="btnDelCust" style="margin-top:6px">🗑️ حذف العميل</button></div>
     <div class="card" id="dTotals" style="padding:0"></div>
     <div id="bLedger"></div>
     <div style="padding:8px 10px 0">
@@ -945,7 +946,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 
 </script>
 <script>
-const LS='tamatim_v1', V='34';
+const LS='tamatim_v1', V='35';
 let hadLS=false, S=load(), editing=null, curStmt=null, kindFilter='', stmtView='table', editingExp=null, editingEid=null, curBal=null, editingMoney=null, editingArd=null;
 
 function norm(o){if(!o||!o.moves)return null;o.kinds=o.kinds&&o.kinds.length?o.kinds:['دبل','دبابة'];o.srcs=o.srcs||[];o.parties=o.parties||[];o.moves=o.moves||[];o.seq=o.seq||(o.moves.length+1);o.landCost=o.landCost||{};o.expenses=o.expenses||[];o.eid=o.eid||[];o.money=o.money||[];o.landPay=o.landPay||[];return o;}
@@ -1053,13 +1054,13 @@ function renderStmt(){
  if(kindFilter){h+='<div class="mini" style="padding:0 12px 4px">المعروض: '+shown.length+' حركة — تكلفة '+money(sCost)+' — بوسطه '+money(sPaid)+'</div>';}
  h+='<div class="chips"><button class="chip'+(stmtView==='table'?' on':'')+'" onclick="setView(\'table\')">الجدول</button><button class="chip'+(stmtView==='manual'?' on':'')+'" onclick="setView(\'manual\')">الشكل اليدوي</button></div>';
  if(stmtView==='manual'){
-  h+='<div style="margin:0 8px"><table class="st fit"><colgroup><col style="width:46px"><col><col style="width:56px"><col style="width:52px"><col style="width:60px"><col style="width:58px"></colgroup><thead><tr><th>اليوم</th><th>البيان</th><th>البوسطه</th><th>الواصل له</th><th>الإجمالي</th><th>المتبقي</th></tr></thead><tbody>';
+  h+='<div style="margin:0 8px"><table class="st fit"><colgroup><col style="width:64px"><col><col style="width:52px"><col style="width:50px"><col style="width:58px"><col style="width:56px"></colgroup><thead><tr><th>اليوم</th><th>البيان</th><th>البوسطه</th><th>الواصل له</th><th>الإجمالي</th><th>المتبقي</th></tr></thead><tbody>';
   if(!shown.length)h+='<tr><td colspan="6" style="padding:18px;color:#8a949e">مفيش حركات.</td></tr>';
   shown.forEach(r=>{const m=r.m;const by=m.note||(((m.kind||'')+(m.qty?(' '+m.qty):'')+(m.src?(' — '+m.src):'')).trim());
    h+='<tr onclick="editMove(\''+m.id+'\')"><td>'+shortD(m.d)+'</td><td style="max-width:104px;white-space:normal;text-align:right">'+esc(by)+'</td><td>'+(m.paid?money(m.paid):'')+'</td><td>'+(m.pd?shortD(m.pd):'')+'</td><td>'+money(m.cost)+'</td><td class="'+moneyCls(r.rb)+'" style="font-weight:700">'+money(r.rb)+'</td></tr>';});
   h+='</tbody></table></div>';
  }else{
- h+='<div style="margin:0 8px"><table class="st fit"><colgroup><col style="width:40px"><col style="width:26px"><col style="width:40px"><col style="width:26px"><col style="width:18px"><col style="width:56px"><col style="width:52px"><col style="width:56px"></colgroup><thead><tr><th>التاريخ</th><th>ملحوظة</th><th>الارض</th><th>النوع</th><th>العدد</th><th>التكلفة</th><th>بوسطه</th><th>رصيد</th></tr></thead><tbody>';
+ h+='<div style="margin:0 8px"><table class="st fit"><colgroup><col style="width:62px"><col style="width:24px"><col style="width:38px"><col style="width:24px"><col style="width:16px"><col style="width:52px"><col style="width:48px"><col style="width:54px"></colgroup><thead><tr><th>التاريخ</th><th>ملحوظة</th><th>الارض</th><th>النوع</th><th>العدد</th><th>التكلفة</th><th>بوسطه</th><th>رصيد</th></tr></thead><tbody>';
  if(!shown.length)h+='<tr><td colspan="8" style="padding:18px;color:#8a949e">مفيش حركات'+(kindFilter?' من النوع ده':'')+'.</td></tr>';
  shown.forEach(r=>{const m=r.m;
   h+='<tr onclick="editMove(\''+m.id+'\')"><td>'+shortD(m.d)+'</td><td class="cut">'+esc(m.note||'')+'</td><td class="cut">'+esc(m.src||'')+'</td><td class="cut">'+esc(m.kind||'')+'</td><td>'+(m.qty||'')+'</td><td>'+money(m.cost)+'</td><td>'+(m.paid?money(m.paid):'')+(m.pd?'<div style="font-size:8.5px;color:#7b8794;font-weight:400">'+shortD(m.pd)+'</div>':'')+'</td><td class="'+moneyCls(r.rb)+'" style="font-weight:700">'+money(r.rb)+'</td></tr>';});
@@ -1632,7 +1633,27 @@ function moneyRows(){
   map[n].c++;});
  return Object.keys(map).map(k=>({name:k,add:map[k].add,sub:map[k].sub,c:map[k].c,bal:map[k].add-map[k].sub})).sort((a,b)=>b.bal-a.bal);
 }
-function balBack(){curBal=null;renderBal();}
+function balBack(){curBal=null;renderBal();updateWho();}
+function balParty(){return S.parties.find(p=>(p.name||'').trim()===curBal)||null;}
+function delParty(id){
+ const p=partyById(id);if(!p)return;
+ const nm=S.moves.filter(m=>m.p===id).length;
+ const nmon=(S.money||[]).filter(e=>(e.name||'').trim()===p.name).length;
+ const n=nm+nmon;
+ if(n>0){
+  if(!confirm('«'+p.name+'» عنده '+nm+' حركة و '+nmon+' حركة فلوس.\nلو مسحت العميل هيتمسحوا معاه — تحذف؟'))return;
+ }else{
+  if(!confirm('تحذف العميل «'+p.name+'»؟'))return;
+ }
+ S.moves=S.moves.filter(m=>m.p!==id);
+ S.money=(S.money||[]).filter(e=>(e.name||'').trim()!==p.name);
+ S.parties=S.parties.filter(x=>x.id!==id);
+ if(curStmt===id)curStmt=null;
+ if(curBal===p.name)curBal=null;
+ if(pickName.bal===p.name)pickName.bal='';
+ if(pickName.stmt===p.name)pickName.stmt='';
+ save();renderAll();renderBal();renderCust();updateWho();toast('اتحذف العميل');
+}
 function renderBal(){
  const rows=moneyRows().filter(r=>!pickName.bal||r.name===pickName.bal);
  const tot=rows.reduce((a,r)=>a+r.bal,0);
@@ -1668,7 +1689,7 @@ function renderBal(){
   '<div class="tot"><span>إجمالي بوسطه ليد عيد</span><b class="good">'+money(tAdd)+'</b></div>'+
   '<div class="tot"><span>إجمالي فلوس واصلة من عيد</span><b class="bad">'+money(tSub)+'</b></div>'+
   '<div class="tot" style="background:#f7faf8"><span>الرصيد</span><b class="'+moneyCls(run)+'">'+money(run)+'</b></div>';
- let h='<div style="margin:0 8px"><table class="st fit"><colgroup><col style="width:38px"><col style="width:66px"><col style="width:52px"><col style="width:32px"><col style="width:54px"><col style="width:54px"></colgroup><thead><tr><th>اليوم</th><th>اسم العميل</th><th>بوسطه</th><th>النوع</th><th>ملحوظة</th><th>الرصيد</th></tr></thead><tbody>';
+ let h='<div style="margin:0 8px"><table class="st fit"><colgroup><col style="width:62px"><col style="width:60px"><col style="width:48px"><col style="width:30px"><col style="width:50px"><col style="width:50px"></colgroup><thead><tr><th>اليوم</th><th>اسم العميل</th><th>بوسطه</th><th>النوع</th><th>ملحوظة</th><th>الرصيد</th></tr></thead><tbody>';
  if(!r2.length)h+='<tr><td colspan="6" style="padding:16px;color:#8a949e">مفيش حركات للعميل ده.</td></tr>';
  r2.forEach(x=>{const e=x.e;
   h+='<tr onclick="openMoney(\''+e.id+'\')"><td>'+shortD(e.date)+'</td><td class="cut" style="text-align:right">'+esc(e.name||'')+'</td><td>'+money(e.amount)+'</td><td class="cut" style="font-size:9px">'+(e.type==='sub'?'من عيد':'ليد عيد')+'</td><td class="cut" style="text-align:right">'+esc(e.note||'')+'</td><td class="'+moneyCls(x.rb)+'" style="font-weight:700">'+money(x.rb)+'</td></tr>';});
@@ -1851,7 +1872,7 @@ function renderArd(){
  document.getElementById('aCount').textContent=st.pays.length+' دفعة — مدفوع '+money(st.paid);
  const box=document.getElementById('ardTable');
  const rows=st.pays.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''));
- let h='<div style="margin:0 8px"><table class="st fit"><colgroup><col style="width:36px"><col style="width:46px"><col style="width:56px"><col style="width:48px"><col style="width:50px"><col style="width:42px"></colgroup><thead><tr><th>اليوم</th><th>اسم الارض</th><th>بوسطه</th><th>اسم</th><th>من بوسطه</th><th>ملحوظة</th></tr></thead><tbody>';
+ let h='<div style="margin:0 8px"><table class="st fit"><colgroup><col style="width:62px"><col style="width:42px"><col style="width:52px"><col style="width:44px"><col style="width:48px"><col style="width:40px"></colgroup><thead><tr><th>اليوم</th><th>اسم الارض</th><th>بوسطه</th><th>اسم</th><th>من بوسطه</th><th>ملحوظة</th></tr></thead><tbody>';
  if(!rows.length)h+='<tr><td colspan="6" style="padding:16px;color:#8a949e">مفيش دفعات على الأرض دي.</td></tr>';
  rows.forEach(x=>{h+='<tr onclick="openArd(\''+x.id+'\')"><td>'+shortD(x.date)+'</td><td class="cut" style="text-align:right">'+esc(x.land||'')+'</td><td>'+money(x.amount)+'</td><td class="cut" style="text-align:right">'+esc(x.name||'')+'</td><td class="cut" style="text-align:right">'+esc(x.from||'')+'</td><td class="cut" style="text-align:right">'+esc(x.note||'')+'</td></tr>';});
  h+='</tbody></table></div>';
@@ -2011,6 +2032,8 @@ function init(){
  document.getElementById('mClose').onclick=()=>hide('shMenu');
  pkBindAll();
  document.getElementById('btnRenLand').onclick=renameLand;
+ document.getElementById('btnRenCust').onclick=()=>{const p=balParty();if(p)renameParty(p.id);};
+ document.getElementById('btnDelCust').onclick=()=>{const p=balParty();if(p)delParty(p.id);};
  document.getElementById('btnDelLand').onclick=delLand;
  try{
   if(!sessionStorage.getItem('upd16')){
