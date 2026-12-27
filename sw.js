@@ -1,4 +1,4 @@
-const V='86';
+const V='87';
 const C='tamatim-'+V;
 const HTMLKEY='__html__';
 self.addEventListener('install',e=>{self.skipWaiting();});
