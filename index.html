@@ -84,25 +84,44 @@ table.st.fit td,table.st.fit th{overflow:hidden;text-overflow:ellipsis;padding:6
 table.st.fit th{font-size:9px;letter-spacing:-.2px}
 #printDoc{display:none;position:fixed;inset:0;background:#eef1f4;z-index:60;overflow:auto;padding-bottom:80px}
 #printDoc.on{display:block}
-.pd{background:#fff;margin:0 auto;max-width:820px;padding:18px 16px;min-height:100vh}
-.pdh{text-align:center;border-bottom:2px solid #14532d;padding-bottom:8px}
-.pdh .t1{font-size:16px;font-weight:700;color:#14532d}
-.pdh .t2{font-size:11.5px;color:#4b5563;margin-top:2px}
-.pdt{text-align:center;font-size:15px;font-weight:700;margin:14px 0 2px}
-.pds{text-align:center;font-size:11px;color:#6b7280;margin-bottom:12px}
-.pd table{width:100%;border-collapse:collapse;font-size:11px;margin-top:8px}
-.pd th{background:#14532d;color:#fff;padding:7px 4px;font-size:10.5px}
-.pd td{padding:7px 4px;border-bottom:1px solid #e5e7eb;text-align:center}
-.pd td.r{text-align:right}
-.pd tbody tr:nth-child(even) td{background:#f7faf8}
-.pdtot{margin-top:14px;border-top:2px solid #14532d;padding-top:8px}
-.pdtot div{display:flex;justify-content:space-between;padding:5px 2px;font-size:12.5px}
-.pdtot b{font-size:14px}
-.pdf{margin-top:16px;text-align:center;font-size:10px;color:#9aa3ad}
+.pd{background:#fff;margin:0 auto;max-width:800px;padding:22px 20px 60px;min-height:100vh;font-size:13px;color:#111}
+.pdhead{background:#14532d;color:#fff;border-radius:12px;padding:16px 18px;text-align:right}
+.pdhead .t1{font-size:19px;font-weight:800;letter-spacing:.2px}
+.pdhead .t2{font-size:12.5px;opacity:.9;margin-top:4px}
+.pdhead .t3{font-size:13px;opacity:.95;margin-top:2px;font-weight:600}
+.pdband{background:#fdf6e9;border-radius:12px;padding:14px;text-align:center;margin-top:10px;border:1px solid #f0e4c8}
+.pdkpis{display:flex;gap:8px;margin-top:12px}
+.pdkpis .k{flex:1;background:#fff;border:1px solid #e3e8ec;border-radius:12px;padding:10px 8px;text-align:center}
+.pdkpis .k span{display:block;font-size:10.5px;color:#6b7280;margin-bottom:4px}
+.pdkpis .k b{font-size:16px;font-weight:800;color:#14532d;font-variant-numeric:tabular-nums}
+.pdkpis .k.red b{color:#b3261e}
+.pdkpis .k.cream{background:#fdf6e9;border-color:#f0e4c8}
+.pdh{display:none}
+.pdh .t1{font-size:18px;font-weight:800;color:#14532d}
+.pdh .t2{font-size:12.5px;color:#333;margin-top:3px}
+.pdtitle{font-size:20px;font-weight:800;margin:0;color:#14532d}
+.pdsub{font-size:12.5px;color:#5b6672;margin-top:5px}
+.pd table{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
+.pd th{background:#14532d;color:#fff;padding:10px 6px;font-size:12px;font-weight:700;border:1px solid #14532d;text-align:center}
+.pd td{padding:9px 6px;border:1px solid #cdd7d1;text-align:center;word-wrap:break-word;line-height:1.5}
+.pd tbody tr:nth-child(even) td{background:#f4f8f5}
+.pd td.r{text-align:right;font-weight:600}
+.pd td.num{font-variant-numeric:tabular-nums;font-weight:700}
+.pdtot{margin-top:18px;border:2px solid #14532d;border-radius:8px;padding:10px 14px;background:#f7faf8}
+.pdtot div{display:flex;justify-content:space-between;padding:7px 2px;font-size:14px;border-bottom:1px dashed #c9d6ce}
+.pdtot div:last-child{border-bottom:0}
+.pdtot b{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
+.pdtot b.negv{color:#b3261e}
+.pdfoot{margin-top:22px;padding-top:8px;border-top:1px solid #c9d6ce;display:flex;justify-content:space-between;font-size:11px;color:#5b6672}
 .pdbar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e3e8ec;display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:61}
-.pdbar button{flex:1;border-radius:10px;padding:11px;font-size:13px;font-family:inherit;font-weight:700;border:0;background:#14532d;color:#fff}
+.pdbar button{flex:1;border-radius:10px;padding:12px;font-size:13px;font-family:inherit;font-weight:700;border:0;background:#14532d;color:#fff}
 .pdbar button.sec{background:#fff;color:#14532d;border:1px solid #14532d}
-@media print{body>*{display:none!important}#printDoc{display:block!important;position:static!important;background:#fff!important;padding:0!important;overflow:visible!important}.pdbar{display:none!important}.pd{box-shadow:none!important;padding:0!important;min-height:0!important}}
+.rngbar{display:flex;gap:6px;align-items:flex-end;background:#fff;border-radius:12px;margin:10px;padding:9px 10px;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+.rngbar .rb{flex:1}
+.rngbar .rb span{display:block;font-size:10px;color:#6b7280;margin-bottom:3px;font-weight:600}
+.rngbar input{width:100%;padding:7px 6px;border:1px solid #d5dae0;border-radius:8px;font-size:12px;font-family:inherit;background:#fff}
+.rngbar button{background:#fff;border:1px solid #d5dae0;border-radius:8px;padding:7px 8px;font-size:11px;font-family:inherit;color:#14532d;font-weight:600;white-space:nowrap}
+@media print{@page{size:A4;margin:14mm 12mm 14mm}body>*{display:none!important}#printDoc{display:block!important;position:static!important;background:#fff!important;padding:0!important;overflow:visible!important}.pdbar{display:none!important}.pd{box-shadow:none!important;padding:0!important;min-height:0!important;max-width:none!important}.pd table{font-size:11.5px}.pd th{background:#14532d!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.pd tbody tr:nth-child(even) td{background:#f4f8f5!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 #toast{position:fixed;top:60px;left:50%;transform:translateX(-50%);background:#14532d;color:#fff;padding:9px 16px;border-radius:20px;font-size:12.5px;z-index:70;opacity:0;transition:opacity .25s;pointer-events:none}
 #toast.on{opacity:1}
 .dupw{display:none;background:#fff8e6;border:1px solid #f0dca8;color:#7a5b12;border-radius:9px;padding:7px 9px;font-size:11px;margin-top:5px;line-height:1.6}
@@ -113,7 +132,7 @@ td.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </head>
 <body>
 <div class="hd">
-  <div class="t2"><b>محاسب محمد سيد عبدالسلام</b><span>01111408856</span><span>إدارة الحاج عيد ابو جبل <i class="v" id="ver">6</i></span></div>
+  <div class="t2"><b>محاسب محمد سيد عبدالسلام</b><span>01111408856</span><span>إدارة الحاج عيد ابو جبل <i class="v" id="ver">8</i></span></div>
   <div style="display:flex;gap:6px;align-items:center"><button id="btnReload" title="تحديث">🔄</button><button id="btnMenu">☰ القائمة</button></div>
 </div>
 
@@ -161,6 +180,7 @@ td.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </div>
 
 <div class="page" id="pStmt">
+  <div class="rngbar" data-tab="pStmt"><div class="rb"><span>من</span><input type="date" class="rfrom"></div><div class="rb"><span>إلى</span><input type="date" class="rto"></div><button onclick="rngQuick('month',this)">الشهر ده</button><button onclick="rngQuick('all',this)">كله</button></div>
   <div class="card" style="padding:8px">
     <select id="stmtParty"></select>
   </div>
@@ -185,6 +205,7 @@ td.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </div>
 
 <div class="page" id="pBal">
+  <div class="rngbar" data-tab="pBal"><div class="rb"><span>من</span><input type="date" class="rfrom"></div><div class="rb"><span>إلى</span><input type="date" class="rto"></div><button onclick="rngQuick('month',this)">الشهر ده</button><button onclick="rngQuick('all',this)">كله</button></div>
   <div class="grid">
     <div class="kpi" style="grid-column:1/-1"><div class="t">إجمالي الأرصدة (كل العملاء)</div><div class="n" id="bTotal">0</div></div>
   </div>
@@ -210,6 +231,7 @@ td.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </div>
 
 <div class="page" id="pLand">
+  <div class="rngbar" data-tab="pLand"><div class="rb"><span>من</span><input type="date" class="rfrom"></div><div class="rb"><span>إلى</span><input type="date" class="rto"></div><button onclick="rngQuick('month',this)">الشهر ده</button><button onclick="rngQuick('all',this)">كله</button></div>
   <div class="card" style="padding:8px"><select id="landSel"></select></div>
   <div class="grid">
     <div class="kpi"><div class="t">إجمالي المبيعات</div><div class="n" id="lSales">0</div></div>
@@ -244,6 +266,7 @@ td.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </div>
 
 <div class="page" id="pArd">
+  <div class="rngbar" data-tab="pArd"><div class="rb"><span>من</span><input type="date" class="rfrom"></div><div class="rb"><span>إلى</span><input type="date" class="rto"></div><button onclick="rngQuick('month',this)">الشهر ده</button><button onclick="rngQuick('all',this)">كله</button></div>
   <div class="card" style="padding:8px"><select id="ardSel"></select></div>
   <div class="grid">
     <div class="kpi"><div class="t">قيمة الأرض</div><div class="n" id="aVal">0</div></div>
@@ -390,7 +413,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 
 </script>
 <script>
-const LS='tamatim_v1', V='6';
+const LS='tamatim_v1', V='8';
 let hadLS=false, S=load(), editing=null, curStmt=null, kindFilter='', stmtView='table', editingExp=null, editingEid=null, curBal=null, editingMoney=null, editingArd=null;
 
 function norm(o){if(!o||!o.moves)return null;o.kinds=o.kinds&&o.kinds.length?o.kinds:['دبل','دبابة'];o.srcs=o.srcs||[];o.parties=o.parties||[];o.moves=o.moves||[];o.seq=o.seq||(o.moves.length+1);o.landCost=o.landCost||{};o.expenses=o.expenses||[];o.eid=o.eid||[];o.money=o.money||[];o.landPay=o.landPay||[];return o;}
@@ -479,15 +502,16 @@ function renderStmt(){
  const p=partyById(curStmt);if(!p){box.innerHTML='';return;}
  const all=movesOf(p.id);
  let run=0;const rows=all.map(m=>{run+=(+m.cost||0)-(+m.paid||0);return {m,rb:run};});
- const totCost=all.reduce((a,m)=>a+(+m.cost||0),0), totPaid=all.reduce((a,m)=>a+(+m.paid||0),0);
- const kinds=[];all.forEach(m=>{if(m.kind&&!kinds.includes(m.kind))kinds.push(m.kind);});
- const shown=rows.filter(r=>!kindFilter||r.m.kind===kindFilter);
+ const vis=rows.filter(r=>inRng(r.m.d));
+ const totCost=vis.reduce((a,r)=>a+(+r.m.cost||0),0), totPaid=vis.reduce((a,r)=>a+(+r.m.paid||0),0);
+ const kinds=[];vis.forEach(r=>{if(r.m.kind&&!kinds.includes(r.m.kind))kinds.push(r.m.kind);});
+ const shown=vis.filter(r=>!kindFilter||r.m.kind===kindFilter);
  const sCost=shown.reduce((a,r)=>a+(+r.m.cost||0),0), sPaid=shown.reduce((a,r)=>a+(+r.m.paid||0),0);
  let h='<div class="card" style="padding:0">';
  h+='<div class="tot"><span>إجمالي التكلفة</span><b>'+money(totCost)+'</b></div>';
  h+='<div class="tot"><span>إجمالي البوسطه</span><b>'+money(totPaid)+'</b></div>';
  h+='<div class="tot" style="background:#f7faf8"><span>الرصيد</span><b class="'+moneyCls(totCost-totPaid)+'">'+money(totCost-totPaid)+'</b></div>';
- h+='<div class="tot"><span class="mini">'+all.length+' حركة — من '+shortD(all[0]&&all[0].d)+' إلى '+shortD(all.length?all[all.length-1].d:'')+'</span></div>';
+ h+='<div class="tot"><span class="mini">'+vis.length+' حركة'+(rngLabel()?' في الفترة ('+rngLabel()+')':'')+'</span></div>';
  h+='</div>';
  h+='<div class="chips"><button class="chip'+(kindFilter?'':' on')+'" onclick="setKind(\'\')">كل الحركات</button>';
  kinds.forEach(k=>{h+='<button class="chip'+(kindFilter===k?' on':'')+'" onclick="setKind(\''+esc(k).replace(/'/g,"\\'")+'\')">'+esc(k)+'</button>';});
@@ -625,6 +649,23 @@ function rngMonth(){
  document.getElementById('rngTo').value=y+'-'+String(m+1).padStart(2,'0')+'-'+String(new Date(y,m+1,0).getDate()).padStart(2,'0');
 }
 function rngAll(){document.getElementById('rngFrom').value='';document.getElementById('rngTo').value='';}
+function syncBars(){
+ document.querySelectorAll('.rngbar').forEach(b=>{
+  const f=b.querySelector('.rfrom'),t=b.querySelector('.rto');
+  if(f)f.value=rng.from||'';if(t)t.value=rng.to||'';
+  if(!b.__w){b.__w=true;
+   if(f)f.onchange=()=>{rng.from=f.value;rerenderAll();};
+   if(t)t.onchange=()=>{rng.to=t.value;rerenderAll();};}
+ });
+}
+function rerenderAll(){renderStmt();renderBal();renderLand();renderArd();renderHome();syncBars();}
+function rngQuick(kind,btn){
+ if(kind==='month'){const d=new Date();const y=d.getFullYear(),m=d.getMonth();
+  rng.from=y+'-'+String(m+1).padStart(2,'0')+'-01';
+  rng.to=y+'-'+String(m+1).padStart(2,'0')+'-'+String(new Date(y,m+1,0).getDate()).padStart(2,'0');}
+ else {rng.from='';rng.to='';}
+ rerenderAll();
+}
 function rngApply(){
  rng.from=document.getElementById('rngFrom').value||'';
  rng.to=document.getElementById('rngTo').value||'';
@@ -632,16 +673,20 @@ function rngApply(){
  const cb=rngCb;rngCb=null;if(cb)cb();
 }
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1800);}
-function previewDoc(name,title,sub,head,rows,totals){
+function previewDoc(name,title,sub,head,rows,totals,widths){
  pdfName=name;
+ const cg=widths?'<colgroup>'+widths.map(w=>'<col style="width:'+w+'">').join('')+'</colgroup>':'';
+ const body=rows.map(r=>'<tr>'+r.map((c,i)=>'<td class="'+((i===1)?'r':(i>=r.length-3?'num':''))+'">'+esc(c)+'</td>').join('')+'</tr>').join('');
+ const cards=(totals||[]).slice(-3);
+ const kp=cards.length?'<div class="pdkpis">'+cards.map((c,i)=>'<div class="k '+(i===cards.length-1&&cards.length>1?'red':'')+(i===0?' cream':'')+'"><span>'+esc(c[0])+'</span><b>'+esc(c[1])+'</b></div>').join('')+'</div>':'';
  const h='<div class="pd">'+
-  '<div class="pdh"><div class="t1">محاسب محمد سيد عبدالسلام</div><div class="t2">01111408856</div><div class="t2">إدارة الحاج عيد ابو جبل</div></div>'+
-  '<div class="pdt">'+esc(title)+'</div><div class="pds">'+esc(sub||'')+'</div>'+
-  '<table><thead><tr>'+head.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+
-  rows.map(r=>'<tr>'+r.map((c,i)=>'<td class="'+(i===1?'r':'')+'">'+esc(c)+'</td>').join('')+'</tr>').join('')+
-  '</tbody></table>'+
-  (totals&&totals.length?'<div class="pdtot">'+totals.map(t=>'<div><span>'+esc(t[0])+'</span><b>'+esc(t[1])+'</b></div>').join('')+'</div>':'')+
-  '<div class="pdf">'+new Date().toLocaleDateString('ar-EG')+'</div></div>'+
+  '<div class="pdhead"><div class="t1">محاسب محمد سيد عبدالسلام</div><div class="t2">01111408856</div><div class="t3">إدارة الحاج عيد ابو جبل</div></div>'+
+  '<div class="pdband"><div class="pdtitle">'+esc(title)+'</div><div class="pdsub">'+esc(sub||'')+'</div></div>'+
+  kp+
+  '<table style="margin-top:14px">'+cg+'<thead><tr>'+head.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table>'+
+  (totals&&totals.length?'<div class="pdtot">'+totals.map(t=>'<div><span>'+esc(t[0])+'</span><b class="'+(/^-|-$/.test(String(t[1]).replace(/,/g,''))?'negv':'')+'">'+esc(t[1])+'</b></div>').join('')+'</div>':'')+
+  '<div class="pdfoot"><span>محاسب محمد سيد عبدالسلام — إدارة الحاج عيد ابو جبل</span><span>تاريخ الطباعة: '+new Date().toLocaleDateString('ar-EG')+'</span></div>'+
+  '</div>'+
   '<div class="pdbar"><button onclick="doPrint()">🖨️ حفظ / مشاركة PDF</button><button class="sec" onclick="closeDoc()">إغلاق</button></div>';
  const d=document.getElementById('printDoc');d.innerHTML=h;d.classList.add('on');d.scrollTop=0;
 }
@@ -665,7 +710,7 @@ function pdfStatement(pid){
  const totals=[];
  if(rngLabel())totals.push(['رصيد افتتاحي',money(st.open)]);
  totals.push(['إجمالي التكلفة',money(st.tC)],['إجمالي البوسطه',money(st.tP)],['الرصيد',money(st.open+st.tC-st.tP)]);
- previewDoc(rngTitle('كشف حساب - '+st.p.name),'كشف حساب',rngTitle(st.p.name)+' — '+st.rows.length+' حركة',['اليوم','البيان','الارض','التكلفة','بوسطه','تاريخ البوسطه','الرصيد'],st.rows,totals);
+ previewDoc(rngTitle('كشف حساب - '+st.p.name),'🧾 كشف حساب',rngTitle(st.p.name)+' — '+st.rows.length+' حركة',['اليوم','البيان','الارض','التكلفة','بوسطه','تاريخ البوسطه','الرصيد'],st.rows,totals,['13%','25%','13%','13%','13%','11%','12%']);
 }
 function pdfBalances(){
  const rows0=moneyRows();const rows=[];let tot=0;
@@ -673,7 +718,7 @@ function pdfBalances(){
   list.forEach(e=>{run+=(e.type==='sub'?-(+e.amount||0):(+e.amount||0));if(!inRng(e.date))return;
    rows.push([e.date?shortD(e.date):'',r.name,money(e.amount),(e.type==='sub'?'فلوس واصلة من عيد':'بوسطه ليد عيد'),e.note||'',money(run)]);});
   tot+=r.bal;});
- previewDoc(rngTitle('الأرصدة'),'الأرصدة',rngTitle('كل العملاء')+' — '+rows.length+' حركة',['اليوم','اسم العميل','بوسطه','النوع','ملحوظة','الرصيد'],rows,[['إجمالي الأرصدة',money(tot)]]);
+ previewDoc(rngTitle('الأرصدة'),'⚖️ الأرصدة',rngTitle('كل العملاء')+' — '+rows.length+' حركة',['اليوم','اسم العميل','بوسطه','النوع','ملحوظة','الرصيد'],rows,[['إجمالي الأرصدة',money(tot)]],['12%','22%','14%','18%','20%','14%']);
 }
 function xlsHead(title){return [['محاسب محمد سيد عبدالسلام'],['01111408856'],['إدارة الحاج عيد ابو جبل'],[],[title+(rngLabel()?' — '+rngLabel():'')],[]];}
 function exportLand(){
@@ -689,7 +734,7 @@ function exportLand(){
  exps.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).forEach(e=>{if(!inRng(e.date))return;rows.push([e.date?shortD(e.date):'',e.name,+e.amount||0]);});
  const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:16},{wch:24},{wch:14}];
  setNum(ws,[1]);XLSX.utils.book_append_sheet(wb,ws,'تصفية الارض');
- XLSX.writeFile(wb,'تصفية الارض - '+land+'.xlsx');
+ XLSX.writeFile(wb,'تصفية الارض - '+land+'.xlsx');toast('تم — الملف نزل على تليفونك');
 }
 function exportArd(){
  const land=document.getElementById('ardSel').value;const st=ardStats(land);
@@ -700,7 +745,7 @@ function exportArd(){
  st.pays.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).forEach(x=>{if(!inRng(x.date))return;rows.push([x.date?shortD(x.date):'',land,+x.amount||0,x.name||'',x.from||'',x.note||'']);});
  const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:12},{wch:14},{wch:12},{wch:18},{wch:18},{wch:20}];
  setNum(ws,[2]);XLSX.utils.book_append_sheet(wb,ws,'الأراضي');
- XLSX.writeFile(wb,'الأراضي - '+land+'.xlsx');
+ XLSX.writeFile(wb,'الأراضي - '+land+'.xlsx');toast('تم — الملف نزل على تليفونك');
 }
 function pdfLand(){
  const land=curLand();const mv=S.moves.filter(m=>m.src===land);
@@ -709,13 +754,13 @@ function pdfLand(){
  const expT=exps.reduce((a,e)=>a+(+e.amount||0),0);
  const lc=(S.landCost||{})[land]||0;
  const rows=exps.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(e=>[e.date?shortD(e.date):'',e.name,money(e.amount)]);
- previewDoc(rngTitle('تصفية الارض - '+land),'تصفية الأرض',rngTitle(land),['اليوم','المصروف','المبلغ'],rows,
+ previewDoc(rngTitle('تصفية الارض - '+land),'🌱 تصفية الأرض',rngTitle(land),['اليوم','المصروف','المبلغ'],rows,
   [['إجمالي المبيعات',money(sales)],['إجمالي المصروفات',money(expT)],['تكلفة الأرض',money(lc)],['الصافي',money(sales-expT-lc)]]);
 }
 function pdfArd(){
  const land=document.getElementById('ardSel').value;const st=ardStats(land);
  const rows=st.pays.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(x=>[x.date?shortD(x.date):'',land,money(x.amount),x.name||'',x.from||'',x.note||'']);
- previewDoc(rngTitle('الأراضي - '+land),'دفعات الأرض',rngTitle(land),['اليوم','اسم الارض','بوسطه','اسم','من بوسطه','ملحوظة'],rows,
+ previewDoc(rngTitle('الأراضي - '+land),'🏞️ دفعات الأرض',rngTitle(land),['اليوم','اسم الارض','بوسطه','اسم','من بوسطه','ملحوظة'],rows,
   [['قيمة الأرض',money(st.val)],['المدفوع',money(st.paid)],['المتبقي',money(st.left)]]);
 }
 function pdfMoves(){
@@ -724,7 +769,7 @@ function pdfMoves(){
   movesOf(p.id).forEach(m=>{run+=(+m.cost||0)-(+m.paid||0);
    rows.push([m.d?shortD(m.d):'',p.name,m.src||'',(m.kind||'')+' '+(m.qty||''),money(m.cost),money(m.paid),money(run)]);});});
  const tot=S.parties.filter(p=>!p.ex).reduce((a,p)=>a+netOf(p.id),0);
- previewDoc(rngTitle('الحركات'),'كل الحركات',rngTitle('كل العملاء'),['اليوم','اسم العميل','الارض','نوع الحمولة','التكلفة','بوسطه','الرصيد'],rows,[['صافي الحسابات',money(tot)]]);
+ previewDoc(rngTitle('الحركات'),'📄 كل الحركات',rngTitle('كل العملاء'),['اليوم','اسم العميل','الارض','نوع الحمولة','التكلفة','بوسطه','الرصيد'],rows,[['صافي الحسابات',money(tot)]],['12%','20%','14%','14%','14%','13%','13%']);
 }
 function moneyInput(el){
  const pos=el.selectionStart||0;
@@ -804,7 +849,7 @@ function exportWB(kind,pid){
   XLSX.utils.book_append_sheet(wb,ws2,'صافي');
  }
  const name=kind==='stmt'?('كشف حساب '+(pname(pid)||'')).trim():'حسابات الطماطم';
- XLSX.writeFile(wb,name+'.xlsx');
+ XLSX.writeFile(wb,name+'.xlsx');toast('تم — الملف نزل على تليفونك');
 }
 function exportStmt(pid){exportWB('stmt',pid);}
 
@@ -928,7 +973,7 @@ function renderBal(){
   return;
  }
  document.getElementById('dName').textContent=curBal;
- const list=(S.money||[]).filter(e=>(e.name||'').trim()===curBal).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+ const list=(S.money||[]).filter(e=>(e.name||'').trim()===curBal&&inRng(e.date)).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
  document.getElementById('dSub').textContent=list.length+' حركة';
  let run=0;const r2=list.map(e=>{run+=(e.type==='sub'?-(+e.amount||0):(+e.amount||0));return {e:e,rb:run};});
  const tAdd=list.reduce((a,e)=>a+(e.type==='sub'?0:(+e.amount||0)),0);
@@ -961,7 +1006,7 @@ function exportBal(){
  ws['!cols']=[{wch:12},{wch:20},{wch:12},{wch:26},{wch:20},{wch:12}];
  setNum(ws,[2,5]);
  XLSX.utils.book_append_sheet(wb,ws,'الأرصدة');
- XLSX.writeFile(wb,'أرصدة العملاء.xlsx');
+ XLSX.writeFile(wb,'أرصدة العملاء.xlsx');toast('تم — الملف نزل على تليفونك');
 }
 function openMoney(id){
  editingMoney=id||null;const e=id?(S.money||[]).find(x=>x.id===id):null;
@@ -997,7 +1042,7 @@ function fillLandSel(id,val){
  if(val&&landList().includes(val))el.value=val;
 }
 function ardStats(land){
- const pays=(S.landPay||[]).filter(x=>x.land===land);
+ const pays=(S.landPay||[]).filter(x=>x.land===land&&inRng(x.date));
  const paid=pays.reduce((a,x)=>a+(+x.amount||0),0);
  const val=(S.landCost||{})[land]||0;
  return {pays:pays,paid:paid,val:val,left:val-paid};
@@ -1060,9 +1105,9 @@ function renderLand(){
  sel.innerHTML=(S.srcs||[]).map(x=>'<option>'+esc(x)+'</option>').join('')||'<option value="">مفيش أراضي</option>';
  if(cur&&(S.srcs||[]).includes(cur))sel.value=cur;
  const land=sel.value;
- const mv=S.moves.filter(m=>m.src===land);
+ const mv=S.moves.filter(m=>m.src===land&&inRng(m.d));
  const sales=mv.reduce((a,m)=>a+(+m.cost||0),0);
- const exps=(S.expenses||[]).filter(e=>e.land===land);
+ const exps=(S.expenses||[]).filter(e=>e.land===land&&inRng(e.date));
  const expT=exps.reduce((a,e)=>a+(+e.amount||0),0);
  const lc=(S.landCost||{})[land]||0;
  const net=sales-expT-lc;
@@ -1140,7 +1185,7 @@ function saveEid(){
 }
 function delEid(){if(!editingEid)return;if(!confirm('حذف الحركة؟'))return;S.eid=S.eid.filter(x=>x.id!==editingEid);save();editingEid=null;hide('shEid');renderEid();}
 
-function go(p){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('on',x.id===p));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));if(p==='pSearch')renderSearch();if(p==='pCust')renderCust();if(p==='pHome')renderHome();if(p==='pBal')renderBal();if(p!=='pBal')curBal=null;if(p==='pBalOld')renderBalOld();if(p==='pLand')renderLand();if(p==='pEid')renderEid();if(p==='pArd')renderArd();window.scrollTo(0,0);}
+function go(p){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('on',x.id===p));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));if(p==='pSearch')renderSearch();if(p==='pCust')renderCust();if(p==='pHome')renderHome();if(p==='pBal')renderBal();if(p!=='pBal')curBal=null;if(p==='pBalOld')renderBalOld();if(p==='pLand')renderLand();if(p==='pEid')renderEid();if(p==='pArd')renderArd();syncBars();window.scrollTo(0,0);}
 function show(id){document.getElementById(id).classList.add('on');}
 function hide(id){document.getElementById(id).classList.remove('on');}
 
@@ -1198,6 +1243,7 @@ function init(){
  document.getElementById('fKind').onchange=e=>{if(e.target.value==='__new'){const v=prompt('اسم نوع الحمولة الجديد:');if(v&&v.trim()){if(!S.kinds.includes(v.trim()))S.kinds.push(v.trim());save();fillSelects();e.target.value=v.trim();}else{e.target.value=S.kinds[0]||'';}}};
  document.querySelectorAll('.sheet').forEach(s=>s.onclick=e=>{if(e.target===s)s.classList.remove('on');});
  renderAll();
+ syncBars();
  bindDups();
  bindMoney();
  if(!hadLS){
