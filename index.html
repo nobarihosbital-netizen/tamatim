@@ -271,7 +271,7 @@ table.st tr:active td{background:#e8f2ec}
 </head>
 <body>
 <div class="hd">
-  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 69</i></span></div>
+  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 70</i></span></div>
   <div style="display:flex;gap:6px;align-items:center"><button id="btnReload" title="تحديث">🔄</button><button id="btnMenu">☰ القائمة</button></div>
 </div>
 
@@ -617,7 +617,8 @@ table.st tr:active td{background:#e8f2ec}
   <div class="lbl">الأرض</div><select id="ardLand"></select>
   <div class="lbl">اليوم</div><input type="date" id="ardDate">
   <div class="lbl">بوسطه</div><input type="text" inputmode="numeric" id="ardAmount" placeholder="0">
-  <div class="lbl">اسم</div><input id="ardName" list="dlPayNames" placeholder="اللي اتدفع له" autocomplete="off"><datalist id="dlPayNames"></datalist>
+  <div class="lbl">اسم العميل</div><select id="ardCust"></select>
+  <div class="mini">بتختار من عملاء تاب العملاء — الدفعة بتتحسب على حسابه وتظهر في كشفه.</div>
   <div class="lbl">من بوسطه</div><input id="ardFrom" list="dlFroms" placeholder="الجهة أو الحساب اللي اتدفع منه" autocomplete="off"><datalist id="dlFroms"></datalist>
   <div class="lbl">ملحوظة</div><input id="ardNote" placeholder="اختياري">
   <div class="sticky"><button class="btn" id="ardSaveBtn">حفظ</button><button class="btn3" id="ardDel" style="display:none">حذف الدفعة</button><button class="btn2" id="ardClose">إغلاق</button></div>
@@ -1132,7 +1133,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
  */function n(e){return e>=65&&e<=90||95===e||e>=97&&e<=122||e>=192&&e<=214||e>=216&&e<=246||e>=248&&e<=767||e>=880&&e<=893||e>=895&&e<=8191||e>=8204&&e<=8205||e>=8304&&e<=8591||e>=11264&&e<=12271||e>=12289&&e<=55295||e>=63744&&e<=64975||e>=65008&&e<=65533||e>=65536&&e<=983039}Object.defineProperty(r,"__esModule",{value:!0}),r.NC_NAME_START_CHAR="A-Z_a-z\xc0-\xd6\xd8-\xf6\xf8-\u02ff\u0370-\u037d\u037f-\u1fff\u200c-\u200d\u2070-\u218f\u2c00-\u2fef\u3001-\ud7ff\uf900-\ufdcf\ufdf0-\ufffd\ud800\udc00-\udb7f\udfff",r.NC_NAME_CHAR="-"+r.NC_NAME_START_CHAR+".0-9\xb7\u0300-\u036f\u203f-\u2040",r.NC_NAME_START_CHAR_RE=new RegExp("^["+r.NC_NAME_START_CHAR+"]$","u"),r.NC_NAME_CHAR_RE=new RegExp("^["+r.NC_NAME_CHAR+"]$","u"),r.NC_NAME_RE=new RegExp("^["+r.NC_NAME_START_CHAR+"]["+r.NC_NAME_CHAR+"]*$","u"),r.isNCNameStartChar=n,r.isNCNameChar=function(e){return n(e)||45===e||46===e||e>=48&&e<=57||183===e||e>=768&&e<=879||e>=8255&&e<=8256}},{}]},{},[15])(15)}));
 //# sourceMappingURL=exceljs.min.js.map</script>
 <script>
-const LS='tamatim_v1', V='69';
+const LS='tamatim_v1', V='70';
 let hadLS=false, S=load(), editing=null, curStmt=null, kindFilter='', stmtView='table', editingExp=null, editingEid=null, curBal=null, editingMoney=null, editingArd=null;
 
 function norm(o){if(!o||!o.moves)return null;o.kinds=o.kinds&&o.kinds.length?o.kinds:['دبل','دبابة'];o.srcs=o.srcs||[];o.parties=o.parties||[];o.moves=o.moves||[];o.seq=o.seq||(o.moves.length+1);o.landCost=o.landCost||{};o.expenses=o.expenses||[];o.eid=o.eid||[];o.money=o.money||[];o.landPay=o.landPay||[];return o;}
@@ -1185,10 +1186,14 @@ function partyEntries(pid){
   id:'nt-'+e.id,_nt:true,d:e.date,cost:(e.dir==='out'?(+e.amount||0):0),paid:(e.dir==='in'?(+e.amount||0):0),
   pd:(e.dir==='in'?e.date:''),note:'كناشة: '+(e.name||''),kind:'',qty:'',src:e.land||''
  }));
- return mv.concat(nt).sort((a,b)=>(a.d||'').localeCompare(b.d||''));
+ const lp=(S.landPay||[]).filter(x=>(x.cust||'').trim()===nm&&nm).map(x=>({
+  id:'lp-'+x.id,_lp:true,d:x.date,cost:0,paid:(+x.amount||0),pd:x.date,note:'دفعة أرض: '+(x.land||''),kind:'',qty:'',src:x.land||''
+ }));
+ return mv.concat(nt,lp).sort((a,b)=>(a.d||'').localeCompare(b.d||''));
 }
 function rowOpen(id){
  if(String(id).indexOf('nt-')===0){openNote(String(id).slice(3));return;}
+ if(String(id).indexOf('lp-')===0){openArd(String(id).slice(3));return;}
  editMove(id);
 }
 function netOf(pid){let n=0;partyEntries(pid).forEach(m=>{n+=(+m.cost||0)-(+m.paid||0);});return n;}
@@ -1489,7 +1494,7 @@ function dayRows(dd){
   if(m.d===d)R.push({k:'حمولة',cls:'cost',desc:pname(m.p)+(m.kind?(' — '+m.kind):'')+(m.qty?(' '+m.qty):'')+(m.src?(' — '+m.src):''),amt:+m.cost||0,open:'editMove',id:m.id,o:i});
   if((+m.paid||0)>0&&(m.pd||m.d)===d)R.push({k:'بوسطه',cls:'pay',desc:pname(m.p)+(m.src?(' — '+m.src):''),amt:+m.paid||0,open:'editMove',id:m.id,o:i+0.5});
  });
- (S.landPay||[]).forEach((x,i)=>{if(x.date===d)R.push({k:'بوسطه أرض',cls:'pay',desc:(x.land||'')+(x.name?(' — '+x.name):'')+(x.from?(' — من '+x.from):''),amt:+x.amount||0,open:'openArd',id:x.id,o:1000+i});});
+ (S.landPay||[]).forEach((x,i)=>{if(x.date===d)R.push({k:'بوسطه أرض',cls:'pay',desc:(x.land||'')+((x.cust||x.name)?(' — '+(x.cust||x.name)):'')+(x.from?(' — من '+x.from):''),amt:+x.amount||0,open:'openArd',id:x.id,o:1000+i});});
  (S.note||[]).forEach((e,i)=>{if(e.date!==d)return;const isIn=e.dir==='in';
   R.push({k:isIn?'كناشة مقبوض':'كناشة مدفوع',cls:isIn?'in':'out',desc:(e.name||'')+(e.party?(' — عميل: '+e.party):'')+(e.land?(' — '+e.land):''),amt:+e.amount||0,open:'openNote',id:e.id,o:2000+i});});
  (S.labor||[]).forEach((e,i)=>{if(e.date!==d)return;if((+e.paid||0)>0)R.push({k:'عمالة مدفوع',cls:'out',desc:(e.name||'')+(e.land?(' — '+e.land):'')+(e.payer?(' — '+e.payer):''),amt:+e.paid||0,open:'openLabor',id:e.id,o:3000+i});});
@@ -1644,7 +1649,7 @@ async function renameParty(id){const p=partyById(id);if(!p)return;const v=await 
   const oldName=p.name;
   p.name=nm;
   (S.money||[]).forEach(e=>{if((e.name||'').trim()===oldName)e.name=nm;});
-  (S.landPay||[]).forEach(x=>{if((x.name||'').trim()===oldName)x.name=nm;if((x.from||'').trim()===oldName)x.from=nm;});
+  (S.landPay||[]).forEach(x=>{if((x.name||'').trim()===oldName)x.name=nm;if((x.from||'').trim()===oldName)x.from=nm;if((x.cust||'').trim()===oldName)x.cust=nm;});
   if(pickName.bal===oldName)pickName.bal=nm;
   if(pickName.stmt===oldName)pickName.stmt=nm;
   if(pickName.ard===oldName)pickName.ard=nm;
@@ -2037,7 +2042,7 @@ function exportArd(){
  const rows=xlsHead('الأراضي - '+land);
  rows.push(['قيمة الأرض',st.val],['المدفوع',st.paid],['المتبقي',st.left],[]);
  rows.push(['اليوم','اسم الارض','بوسطه','اسم','من بوسطه','ملحوظة']);
- st.pays.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).forEach(x=>{if(!inRng(x.date))return;rows.push([x.date?shortD(x.date):'',land,+x.amount||0,x.name||'',x.from||'',x.note||'']);});
+ st.pays.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).forEach(x=>{if(!inRng(x.date))return;rows.push([x.date?shortD(x.date):'',land,+x.amount||0,x.cust||x.name||'',x.from||'',x.note||'']);});
  const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:12},{wch:14},{wch:12},{wch:18},{wch:18},{wch:20}];
  setNum(ws,[2]);XLSX.utils.book_append_sheet(wb,ws,'الأراضي');
  saveWorkbook(wb,'الأراضي - '+land+'.xlsx');
@@ -2055,7 +2060,7 @@ function pdfLand(){
 }
 function pdfArd(){
  const land=document.getElementById('ardSel').value;const st=ardStats(land);
- const rows=st.pays.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(x=>[x.date?shortD(x.date):'',land,money(x.amount),x.name||'',x.from||'',x.note||'']);
+ const rows=st.pays.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(x=>[x.date?shortD(x.date):'',land,money(x.amount),x.cust||x.name||'',x.from||'',x.note||'']);
  previewDoc(rngTitle('الأراضي - '+land),'🏞️ دفعات الأرض',rngTitle(land),['اليوم','اسم الارض','بوسطه','اسم','من بوسطه','ملحوظة'],rows,
   [['قيمة الأرض',money(st.val)],['المدفوع',money(st.paid)],['المتبقي',money(st.left)]],null,land+(pickName.ard?' — '+pickName.ard:''),exportArd);
 }
@@ -2114,7 +2119,6 @@ function dupUse(id,name){const el=document.getElementById(id);if(!el)return;el.v
 function bindDups(){
  dupBind('fParty',()=>S.parties.map(p=>p.name));
  dupBind('mName',()=>[...new Set((S.money||[]).map(e=>e.name).concat(S.parties.map(p=>p.name)))].filter(Boolean));
- dupBind('ardName',()=>[...new Set((S.landPay||[]).map(x=>x.name).filter(Boolean))]);
  dupBind('ardFrom',()=>[...new Set((S.landPay||[]).map(x=>x.from).filter(Boolean))]);
  dupBind('expName',()=>[...new Set((S.expenses||[]).map(x=>x.name).filter(Boolean))]);
 }
@@ -2316,7 +2320,7 @@ async function renBalName(){
   if(p){S.moves.forEach(m=>{if(m.p===p.id)m.p=dup.id;});S.parties=S.parties.filter(x=>x.id!==p.id);}
  }else if(p){p.name=nm;}
  (S.money||[]).forEach(e=>{if((e.name||'').trim()===old)e.name=nm;});
- (S.landPay||[]).forEach(x=>{if((x.name||'').trim()===old)x.name=nm;if((x.from||'').trim()===old)x.from=nm;});
+ (S.landPay||[]).forEach(x=>{if((x.name||'').trim()===old)x.name=nm;if((x.from||'').trim()===old)x.from=nm;if((x.cust||'').trim()===old)x.cust=nm;});
  if(pickName.bal===old)pickName.bal=nm;
  if(pickName.stmt===old)pickName.stmt=nm;
  if(pickName.ard===old)pickName.ard=nm;
@@ -2590,7 +2594,7 @@ function renderArd(){
  let h='<div style="margin:0 8px"><table class="st fit"><colgroup><col style="width:62px"><col style="width:42px"><col style="width:52px"><col style="width:44px"><col style="width:48px"><col style="width:40px"></colgroup><thead><tr><th>اليوم</th><th>اسم الارض</th><th>بوسطه</th><th>اسم</th><th>من بوسطه</th><th>ملحوظة</th></tr></thead><tbody>';
  if(!rows.length)h+='<tr><td colspan="6" style="padding:16px;color:#8a949e">مفيش دفعات على الأرض دي.</td></tr>';
  rows.forEach(x=>{const act=x.fromMove?('editMove(\''+x.id+'\')'):(x.fromNote?('openNote(\''+x.id+'\')'):(x.fromLabor?('openLabor(\''+x.id+'\')'):(x.fromExp?('openExp(\''+x.id+'\')'):('openArd(\''+x.id+'\')'))));
-  h+='<tr onclick="'+act+'"><td>'+shortD(x.date)+'</td><td class="cut" style="text-align:right">'+esc(x.land||'')+'</td><td>'+money(x.amount)+'</td><td class="cut" style="text-align:right">'+esc(x.name||'')+(x.fromMove?' <span class="badge">حركة</span>':(x.fromNote?' <span class="badge">كناشة</span>':(x.fromLabor?' <span class="badge">عمالة</span>':(x.fromExp?' <span class="badge">مصروف</span>':''))))+'</td><td class="cut" style="text-align:right">'+esc(x.from||'')+'</td><td class="cut" style="text-align:right">'+esc(x.note||'')+'</td></tr>';});
+  h+='<tr onclick="'+act+'"><td>'+shortD(x.date)+'</td><td class="cut" style="text-align:right">'+esc(x.land||'')+'</td><td>'+money(x.amount)+'</td><td class="cut" style="text-align:right">'+esc(x.cust||x.name||'')+(x.fromMove?' <span class="badge">حركة</span>':(x.fromNote?' <span class="badge">كناشة</span>':(x.fromLabor?' <span class="badge">عمالة</span>':(x.fromExp?' <span class="badge">مصروف</span>':''))))+'</td><td class="cut" style="text-align:right">'+esc(x.from||'')+'</td><td class="cut" style="text-align:right">'+esc(x.note||'')+'</td></tr>';});
  h+='</tbody></table></div>';
  box.innerHTML=h;
  let tv=0,tp=0;landList().forEach(x=>{const s2=ardStats(x);tv+=s2.val;tp+=s2.paid;});
@@ -2605,7 +2609,15 @@ function openArd(id){
  document.getElementById('ardTitle').textContent=x?'تعديل دفعة':'دفعة على الأرض';
  document.getElementById('ardDate').value=x?(x.date||today()):today();
  setMoneyVal('ardAmount',x?x.amount:'');
- document.getElementById('ardName').value=x?(x.name||''):'';
+ const cs=document.getElementById('ardCust');
+ if(cs){
+  const cur=x?(x.cust||''):'';
+  const names=(S.parties||[]).map(p=>p.name).filter(Boolean).sort((a,b)=>a.localeCompare(b,'ar'));
+  let opts='<option value="">— بدون عميل —</option>';
+  if(x&&(x.name||'')&&names.indexOf(x.name)<0)opts+='<option value="'+esc(x.name)+'"'+(cur===x.name?' selected':'')+'>'+esc(x.name)+' (اسم قديم)</option>';
+  opts+=names.map(n=>'<option'+(n===cur?' selected':'')+'>'+esc(n)+'</option>').join('');
+  cs.innerHTML=opts;
+ }
  document.getElementById('ardFrom').value=x?(x.from||''):'';
  document.getElementById('ardNote').value=x?(x.note||''):'';
  document.getElementById('ardDel').style.display=x?'block':'none';
@@ -2619,13 +2631,15 @@ function saveArd(){
  const amount=num(document.getElementById('ardAmount').value);
  if(land==='__new'){alert('ضيف الأرض الأول من القائمة');return;}
  if(!amount){alert('اكتب المبلغ');return;}
- const rec={land:land,date:document.getElementById('ardDate').value||today(),amount:amount,name:document.getElementById('ardName').value.trim(),from:document.getElementById('ardFrom').value.trim(),note:document.getElementById('ardNote').value.trim()};
+ const cs2=document.getElementById('ardCust');
+ const cust=(cs2?cs2.value:'').trim();
+ const rec={land:land,date:document.getElementById('ardDate').value||today(),amount:amount,cust:cust,from:document.getElementById('ardFrom').value.trim(),note:document.getElementById('ardNote').value.trim()};
  S.landPay=S.landPay||[];
  if(editingArd){const i=S.landPay.findIndex(y=>y.id===editingArd);if(i>=0)S.landPay[i]=Object.assign({},S.landPay[i],rec);}
  else{rec.id=uid();S.landPay.push(rec);}
- save();editingArd=null;hide('shArd');document.getElementById('ardSel').value=land;renderArd();
+ save();editingArd=null;hide('shArd');document.getElementById('ardSel').value=land;renderArd();renderStmt();renderBal();renderHome();renderDay();
 }
-async function delArd(){if(!editingArd)return;if(!(await uiConfirm('هل تتأكد من حذف الدفعة؟','تأكيد الحذف')))return;S.landPay=S.landPay.filter(y=>y.id!==editingArd);save();editingArd=null;hide('shArd');renderArd();}
+async function delArd(){if(!editingArd)return;if(!(await uiConfirm('هل تتأكد من حذف الدفعة؟','تأكيد الحذف')))return;S.landPay=S.landPay.filter(y=>y.id!==editingArd);save();editingArd=null;hide('shArd');renderArd();renderStmt();renderBal();renderHome();renderDay();}
 
 function curLand(){const el=document.getElementById('landSel');return el?el.value:'';}
 function renderLand(){
