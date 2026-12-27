@@ -234,7 +234,7 @@ table.st tr:active td{background:#e8f2ec}
 </head>
 <body>
 <div class="hd">
-  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 32</i></span></div>
+  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 33</i></span></div>
   <div style="display:flex;gap:6px;align-items:center"><button id="btnReload" title="تحديث">🔄</button><button id="btnMenu">☰ القائمة</button></div>
 </div>
 
@@ -944,7 +944,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 
 </script>
 <script>
-const LS='tamatim_v1', V='32';
+const LS='tamatim_v1', V='33';
 let hadLS=false, S=load(), editing=null, curStmt=null, kindFilter='', stmtView='table', editingExp=null, editingEid=null, curBal=null, editingMoney=null, editingArd=null;
 
 function norm(o){if(!o||!o.moves)return null;o.kinds=o.kinds&&o.kinds.length?o.kinds:['دبل','دبابة'];o.srcs=o.srcs||[];o.parties=o.parties||[];o.moves=o.moves||[];o.seq=o.seq||(o.moves.length+1);o.landCost=o.landCost||{};o.expenses=o.expenses||[];o.eid=o.eid||[];o.money=o.money||[];o.landPay=o.landPay||[];return o;}
@@ -968,7 +968,7 @@ function num(x){if(x===null||x===undefined||x==='')return 0;if(typeof x==='numbe
 function money(n){n=Math.round((+n||0)*100)/100;return n.toLocaleString('en-US',{maximumFractionDigits:2});}
 function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function isoOf(d){if(!d)return '';if(typeof d==='string'){const m=d.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return m[1]+'-'+m[2]+'-'+m[3];return '';}if(d instanceof Date&&!isNaN(d))return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');return '';}
-function shortD(d){const p=(d||'').split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0].slice(2):(d||'');}
+function shortD(d){const p=(d||'').split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:(d||'');}
 function fullD(d){const p=(d||'').split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:(d||'');}
 function rngLong(){if(!rng.from&&!rng.to)return 'كل الفترات';return 'من '+(rng.from?fullD(rng.from):'البداية')+' إلى '+(rng.to?fullD(rng.to):'النهاردة');}
 function netOf(pid){let n=0;S.moves.forEach(m=>{if(m.p===pid)n+=(+m.cost||0)-(+m.paid||0);});return n;}
@@ -1229,7 +1229,7 @@ function previewDoc(name,title,sub,head,rows,totals,widths,who,xls,style){
   (sub?'<div class="pd2sub">'+esc(sub)+'</div>':'')+
   '<table>'+cg+'<thead><tr>'+head.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table>'+
   moreH+totH+
-  '<div class="pd2ft"><span>محاسب محمد سيد عبدالسلام — إدارة الحاج عيد ابو جبل</span><span>تاريخ الطباعة: '+new Date().toLocaleDateString('ar-EG')+'</span></div>'+
+  '<div class="pd2ft"><span>محاسب محمد سيد عبدالسلام — إدارة الحاج عيد ابو جبل</span><span>تاريخ الطباعة: '+fullD(new Date().toISOString().slice(0,10))+'</span></div>'+
   '</div>'+
   '<div class="pdbar"><button class="xl" onclick="pdfXlsRun()">⬇️ حفظ إكسل</button><button id="pdSave" onclick="doPrint()">🖨️ حفظ / مشاركة PDF</button><button class="sec" onclick="closeDoc()">إغلاق</button></div>';
  const d=document.getElementById('printDoc');
