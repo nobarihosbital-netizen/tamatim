@@ -223,7 +223,7 @@ table.st tr:active td{background:#e8f2ec}
 </head>
 <body>
 <div class="hd">
-  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 26</i></span></div>
+  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 27</i></span></div>
   <div style="display:flex;gap:6px;align-items:center"><button id="btnReload" title="تحديث">🔄</button><button id="btnMenu">☰ القائمة</button></div>
 </div>
 
@@ -930,7 +930,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 
 </script>
 <script>
-const LS='tamatim_v1', V='26';
+const LS='tamatim_v1', V='27';
 let hadLS=false, S=load(), editing=null, curStmt=null, kindFilter='', stmtView='table', editingExp=null, editingEid=null, curBal=null, editingMoney=null, editingArd=null;
 
 function norm(o){if(!o||!o.moves)return null;o.kinds=o.kinds&&o.kinds.length?o.kinds:['دبل','دبابة'];o.srcs=o.srcs||[];o.parties=o.parties||[];o.moves=o.moves||[];o.seq=o.seq||(o.moves.length+1);o.landCost=o.landCost||{};o.expenses=o.expenses||[];o.eid=o.eid||[];o.money=o.money||[];o.landPay=o.landPay||[];return o;}
@@ -1339,7 +1339,7 @@ function pdfBalances(){
    rows.push([e.date?shortD(e.date):'',r.name,money(e.amount),(e.type==='sub'?'فلوس واصلة من عيد':'بوسطه ليد عيد'),e.note||'',money(run)]);});
   tot+=r.bal;});
  (S.money||[]).forEach(e=>{if(!inRng(e.date))return;if(e.type==='sub')tSub+=(+e.amount||0);else tAdd+=(+e.amount||0);});
- previewDoc(rngTitle('الأرصدة'),'⚖️ الأرصدة',rows.length+' حركة',['اليوم','اسم العميل','بوسطه','النوع','ملحوظة','الرصيد'],rows,[['بوسطه ليد عيد',money(tAdd)],['فلوس واصلة من عيد',money(tSub)],['الصافي',money(tAdd-tSub)]],['12%','22%','14%','18%','20%','14%'],'عدد العملاء: '+rows0.length,exportBal,'rows');
+ previewDoc(rngTitle('الأرصدة'),'⚖️ الأرصدة',rows.length+' حركة',['اليوم','اسم العميل','بوسطه','النوع','ملحوظة','الرصيد'],rows,[['بوسطه ليد عيد',money(tAdd)],['فلوس واصلة من عيد',money(tSub)],['الصافي',money(tAdd-tSub)]],['12%','22%','14%','18%','20%','14%'],'كل العملاء',exportBal,'rows');
 }
 function xlsHead(title){return [['محاسب محمد سيد عبدالسلام 01111408856'],['إدارة الحاج عيد ابو جبل'],[],[title+(rngLabel()?' — '+rngLabel():'')],[]];}
 function exportLand(){
