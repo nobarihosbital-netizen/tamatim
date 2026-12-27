@@ -113,7 +113,7 @@ td.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </head>
 <body>
 <div class="hd">
-  <div class="t2"><b>محاسب محمد سيد عبدالسلام</b><span>إدارة الحاج عبد ابو جبل <i class="v" id="ver">2</i></span></div>
+  <div class="t2"><b>محاسب محمد سيد عبدالسلام</b><span>إدارة الحاج عبد ابو جبل <i class="v" id="ver">3</i></span></div>
   <div style="display:flex;gap:6px;align-items:center"><button id="btnReload" title="تحديث">🔄</button><button id="btnMenu">☰ القائمة</button></div>
 </div>
 
@@ -149,9 +149,9 @@ td.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
       <div><div class="lbl">نوع الحمولة</div><select id="fKind"></select></div>
       <div style="max-width:110px"><div class="lbl">العدد</div><input type="number" inputmode="numeric" id="fQty" value="1" min="0"></div>
     </div>
-    <div class="lbl">التكلفة</div><input type="number" inputmode="decimal" id="fCost" placeholder="0">
+    <div class="lbl">التكلفة</div><input type="text" inputmode="numeric" id="fCost" placeholder="0">
     <div class="flexr">
-      <div><div class="lbl">بوسطه</div><input type="number" inputmode="decimal" id="fPaid" placeholder="0"></div>
+      <div><div class="lbl">بوسطه</div><input type="text" inputmode="numeric" id="fPaid" placeholder="0"></div>
       <div><div class="lbl">تاريخ البوسطه</div><input type="date" id="fPaidDate"></div>
     </div>
     <div class="lbl">الارض</div><select id="fSrc"></select>
@@ -206,7 +206,7 @@ td.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   </div>
   <div class="card">
     <div class="lbl">تكلفة الأرض (رقم ثابت)</div>
-    <div class="flexr"><input type="number" inputmode="decimal" id="landCostIn" placeholder="0"><button class="btn2" style="max-width:92px;margin:0" id="landCostSave">حفظ</button></div>
+    <div class="flexr"><input type="text" inputmode="numeric" id="landCostIn" placeholder="0"><button class="btn2" style="max-width:92px;margin:0" id="landCostSave">حفظ</button></div>
   </div>
   <div class="sech"><span>مصروفات الأرض</span><span class="mini" id="expTotal"></span></div>
   <div class="list" id="expList"></div>
@@ -239,7 +239,7 @@ td.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   </div>
   <div class="card">
     <div class="lbl">قيمة الأرض (تتدخل مرة واحدة)</div>
-    <div class="flexr"><input type="number" inputmode="decimal" id="ardValIn" placeholder="0"><button class="btn2" style="max-width:92px;margin:0" id="ardValSave">حفظ</button></div>
+    <div class="flexr"><input type="text" inputmode="numeric" id="ardValIn" placeholder="0"><button class="btn2" style="max-width:92px;margin:0" id="ardValSave">حفظ</button></div>
     <div class="mini" style="margin-top:6px">نفس الرقم اللي في تاب «تصفية الأرض» — بيتكتب مرة واحدة وبيظهر في الاتنين.</div>
   </div>
   <div class="sech"><span>دفعات الأرض</span><span class="mini" id="aCount"></span></div>
@@ -296,7 +296,7 @@ td.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   <h3 id="expTitle">مصروف الأرض</h3>
   <div class="lbl">اسم المصروف</div><input id="expName" list="dlExpNames" placeholder="مثال: نقل / عمالة / تقاوي" autocomplete="off"><datalist id="dlExpNames"></datalist>
   <div class="flexr">
-    <div><div class="lbl">المبلغ</div><input type="number" inputmode="decimal" id="expAmount" placeholder="0"></div>
+    <div><div class="lbl">المبلغ</div><input type="text" inputmode="numeric" id="expAmount" placeholder="0"></div>
     <div><div class="lbl">التاريخ</div><input type="date" id="expDate"></div>
   </div>
   <div class="sticky"><button class="btn" id="expSave">حفظ المصروف</button><button class="btn3" id="expDel" style="display:none">حذف المصروف</button><button class="btn2" id="expClose">إغلاق</button></div>
@@ -318,7 +318,7 @@ td.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   <select id="mType"><option value="add">بوسطه ليد عيد ابو جبل (تضاف لرصيد العميل)</option><option value="sub">فلوس واصلة من عيد للعميل (تخصم)</option></select>
   <div class="lbl">اليوم</div><input type="date" id="mDate">
   <div class="lbl">اسم العميل</div><input id="mName" list="dlNames" placeholder="اكتب أو اختار العميل" autocomplete="off"><datalist id="dlNames"></datalist>
-  <div class="lbl">بوسطه</div><input type="number" inputmode="decimal" id="mAmount" placeholder="0">
+  <div class="lbl">بوسطه</div><input type="text" inputmode="numeric" id="mAmount" placeholder="0">
   <div class="lbl">ملحوظة</div><input id="mNote" placeholder="اختياري">
   <div class="sticky"><button class="btn" id="mSave">حفظ</button><button class="btn3" id="mDel" style="display:none">حذف الحركة</button><button class="btn2" id="mClose">إغلاق</button></div>
 </div></div>
@@ -327,7 +327,7 @@ td.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   <h3 id="ardTitle">دفعة على الأرض</h3>
   <div class="lbl">الأرض</div><select id="ardLand"></select>
   <div class="lbl">اليوم</div><input type="date" id="ardDate">
-  <div class="lbl">بوسطه</div><input type="number" inputmode="decimal" id="ardAmount" placeholder="0">
+  <div class="lbl">بوسطه</div><input type="text" inputmode="numeric" id="ardAmount" placeholder="0">
   <div class="lbl">اسم</div><input id="ardName" list="dlPayNames" placeholder="اللي اتدفع له" autocomplete="off"><datalist id="dlPayNames"></datalist>
   <div class="lbl">من بوسطه</div><input id="ardFrom" list="dlFroms" placeholder="الجهة أو الحساب اللي اتدفع منه" autocomplete="off"><datalist id="dlFroms"></datalist>
   <div class="lbl">ملحوظة</div><input id="ardNote" placeholder="اختياري">
@@ -366,7 +366,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 
 </script>
 <script>
-const LS='tamatim_v1', V='2';
+const LS='tamatim_v1', V='3';
 let hadLS=false, S=load(), editing=null, curStmt=null, kindFilter='', stmtView='table', editingExp=null, editingEid=null, curBal=null, editingMoney=null, editingArd=null;
 
 function norm(o){if(!o||!o.moves)return null;o.kinds=o.kinds&&o.kinds.length?o.kinds:['دبل','دبابة'];o.srcs=o.srcs||[];o.parties=o.parties||[];o.moves=o.moves||[];o.seq=o.seq||(o.moves.length+1);o.landCost=o.landCost||{};o.expenses=o.expenses||[];o.eid=o.eid||[];o.money=o.money||[];o.landPay=o.landPay||[];return o;}
@@ -506,8 +506,8 @@ function openAdd(pid,id){
  const kf=document.getElementById('fKind');
  kf.value=m&&m.kind&&S.kinds.includes(m.kind)?m.kind:(S.kinds[0]||'');
  document.getElementById('fQty').value=m?(m.qty||1):1;
- document.getElementById('fCost').value=m?(m.cost||''):'';
- document.getElementById('fPaid').value=m?(m.paid||''):'';
+ setMoneyVal('fCost',m?m.cost:'');
+ setMoneyVal('fPaid',m?m.paid:'');
  document.getElementById('fPaidDate').value=m?(m.pd||''):'';
  document.getElementById('fSrc').value=m?(m.src||''):'';
  go('pAdd');window.scrollTo(0,0);
@@ -640,6 +640,26 @@ function pdfMoves(){
    rows.push([m.d?shortD(m.d):'',p.name,m.src||'',(m.kind||'')+' '+(m.qty||''),money(m.cost),money(m.paid),money(run)]);});});
  const tot=S.parties.filter(p=>!p.ex).reduce((a,p)=>a+netOf(p.id),0);
  previewDoc('الحركات','كل الحركات','كل العملاء — '+S.moves.length+' حركة',['اليوم','اسم العميل','الارض','نوع الحمولة','التكلفة','بوسطه','الرصيد'],rows,[['صافي الحسابات',money(tot)]]);
+}
+function moneyInput(el){
+ const pos=el.selectionStart||0;
+ const digitsBefore=(el.value.slice(0,pos).match(/\d/g)||[]).length;
+ let v=el.value.replace(/[^\d.]/g,'');
+ const parts=v.split('.');
+ let int=(parts[0]||'').replace(/^0+(?=\d)/,'');
+ let out=int.replace(/\B(?=(\d{3})+(?!\d))/g,',');
+ if(parts.length>1)out+='.'+parts[1].slice(0,2);
+ el.value=out;
+ let count=0,i=0;
+ for(;i<out.length;i++){if(/\d/.test(out[i])){count++;if(count>=digitsBefore){i++;break;}}}
+ try{el.setSelectionRange(digitsBefore?i:0,digitsBefore?i:0);}catch(e){}
+}
+function setMoneyVal(id,val){const el=document.getElementById(id);if(!el)return;el.value=val?money(val):'';}
+function bindMoney(){
+ ['fCost','fPaid','landCostIn','expAmount','mAmount','ardValIn','ardAmount'].forEach(id=>{
+  const el=document.getElementById(id);if(!el||el.__mf)return;el.__mf=true;
+  el.addEventListener('input',()=>moneyInput(el));
+ });
 }
 function normName(s){return (s||'').replace(/[\u064B-\u0652]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim();}
 function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let prev=new Array(n+1);for(let j=0;j<=n;j++)prev[j]=j;for(let i=1;i<=m;i++){let cur=[i];for(let j=1;j<=n;j++){cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));}prev=cur;}return prev[n];}
@@ -864,7 +884,7 @@ function openMoney(id){
  document.getElementById('mType').value=e?(e.type||'add'):'add';
  document.getElementById('mDate').value=e?(e.date||today()):today();
  document.getElementById('mName').value=e?(e.name||''):(curBal||'');
- document.getElementById('mAmount').value=e?(e.amount||''):'';
+ setMoneyVal('mAmount',e?e.amount:'');
  document.getElementById('mNote').value=e?(e.note||''):'';
  document.getElementById('mDel').style.display=e?'block':'none';
  show('shMoney');
@@ -903,7 +923,7 @@ function renderArd(){
  document.getElementById('aVal').textContent=money(st.val);
  document.getElementById('aPaid').textContent=money(st.paid);
  const l=document.getElementById('aLeft');l.textContent=money(st.left);l.className='n '+(st.left>0?'bad':(st.left<0?'good':'zero'));
- document.getElementById('ardValIn').value=st.val||'';
+ setMoneyVal('ardValIn',st.val);
  document.getElementById('aCount').textContent=st.pays.length+' دفعة — مدفوع '+money(st.paid);
  const box=document.getElementById('ardTable');
  const rows=st.pays.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''));
@@ -923,7 +943,7 @@ function openArd(id){
  fillLandSel('ardLand',x?x.land:document.getElementById('ardSel').value);
  document.getElementById('ardTitle').textContent=x?'تعديل دفعة':'دفعة على الأرض';
  document.getElementById('ardDate').value=x?(x.date||today()):today();
- document.getElementById('ardAmount').value=x?(x.amount||''):'';
+ setMoneyVal('ardAmount',x?x.amount:'');
  document.getElementById('ardName').value=x?(x.name||''):'';
  document.getElementById('ardFrom').value=x?(x.from||''):'';
  document.getElementById('ardNote').value=x?(x.note||''):'';
@@ -962,7 +982,7 @@ function renderLand(){
  document.getElementById('lExp').textContent=money(expT);
  document.getElementById('lCost').textContent=money(lc);
  const ln=document.getElementById('lNet');ln.textContent=money(net);ln.className='n '+(net>0?'good':(net<0?'bad':'zero'));
- document.getElementById('landCostIn').value=lc||'';
+ setMoneyVal('landCostIn',lc);
  document.getElementById('expTotal').textContent=exps.length+' بند — '+money(expT);
  const list=document.getElementById('expList');list.innerHTML='';
  if(!exps.length)list.innerHTML='<div class="empty">مفيش مصروفات على الأرض دي.</div>';
@@ -976,7 +996,7 @@ function openExp(id){
  editingExp=id||null;const e=id?(S.expenses||[]).find(x=>x.id===id):null;
  document.getElementById('expTitle').textContent=e?'تعديل مصروف':'مصروف جديد — '+(curLand()||'');
  document.getElementById('expName').value=e?(e.name||''):'';
- document.getElementById('expAmount').value=e?(e.amount||''):'';
+ setMoneyVal('expAmount',e?e.amount:'');
  document.getElementById('expDate').value=e?(e.date||today()):today();
  document.getElementById('expDel').style.display=e?'block':'none';
  const den=document.getElementById('dlExpNames');if(den)den.innerHTML=[...new Set((S.expenses||[]).map(y=>y.name).filter(Boolean))].map(n=>'<option value="'+esc(n)+'">').join('');
@@ -1089,6 +1109,7 @@ function init(){
  document.querySelectorAll('.sheet').forEach(s=>s.onclick=e=>{if(e.target===s)s.classList.remove('on');});
  renderAll();
  bindDups();
+ bindMoney();
  if(!hadLS){
   idbGet().then(v=>{try{const o=norm(JSON.parse(v));if(o&&(o.moves.length||(o.money||[]).length||(o.eid||[]).length)){S=o;save();renderAll();alert('تم استرجاع بياناتك المحفوظة.');}}catch(e){}});
  }
