@@ -274,7 +274,7 @@ table.st tr:active td{background:#e8f2ec}
 </head>
 <body>
 <div class="hd">
-  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 84</i></span></div>
+  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span class="mgr">إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 85</i></span></div>
   <div style="display:flex;gap:6px;align-items:center"><button id="btnReload" title="تحديث">↻ تحديث</button><button id="btnMenu">☰ القائمة</button></div>
 </div>
 
@@ -1136,7 +1136,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
  */function n(e){return e>=65&&e<=90||95===e||e>=97&&e<=122||e>=192&&e<=214||e>=216&&e<=246||e>=248&&e<=767||e>=880&&e<=893||e>=895&&e<=8191||e>=8204&&e<=8205||e>=8304&&e<=8591||e>=11264&&e<=12271||e>=12289&&e<=55295||e>=63744&&e<=64975||e>=65008&&e<=65533||e>=65536&&e<=983039}Object.defineProperty(r,"__esModule",{value:!0}),r.NC_NAME_START_CHAR="A-Z_a-z\xc0-\xd6\xd8-\xf6\xf8-\u02ff\u0370-\u037d\u037f-\u1fff\u200c-\u200d\u2070-\u218f\u2c00-\u2fef\u3001-\ud7ff\uf900-\ufdcf\ufdf0-\ufffd\ud800\udc00-\udb7f\udfff",r.NC_NAME_CHAR="-"+r.NC_NAME_START_CHAR+".0-9\xb7\u0300-\u036f\u203f-\u2040",r.NC_NAME_START_CHAR_RE=new RegExp("^["+r.NC_NAME_START_CHAR+"]$","u"),r.NC_NAME_CHAR_RE=new RegExp("^["+r.NC_NAME_CHAR+"]$","u"),r.NC_NAME_RE=new RegExp("^["+r.NC_NAME_START_CHAR+"]["+r.NC_NAME_CHAR+"]*$","u"),r.isNCNameStartChar=n,r.isNCNameChar=function(e){return n(e)||45===e||46===e||e>=48&&e<=57||183===e||e>=768&&e<=879||e>=8255&&e<=8256}},{}]},{},[15])(15)}));
 //# sourceMappingURL=exceljs.min.js.map</script>
 <script>
-const LS='tamatim_v1', V='84';
+const LS='tamatim_v1', V='85';
 let hadLS=false, S=load(), editing=null, curStmt=null, kindFilter='', stmtView='table', editingExp=null, editingEid=null, curBal=null, editingMoney=null, editingArd=null;
 
 function norm(o){if(!o||!o.moves)return null;o.kinds=o.kinds&&o.kinds.length?o.kinds:['دبل','دبابة'];o.srcs=o.srcs||[];o.parties=o.parties||[];o.moves=o.moves||[];o.seq=o.seq||(o.moves.length+1);o.landCost=o.landCost||{};o.expenses=o.expenses||[];o.eid=o.eid||[];o.money=o.money||[];o.landPay=o.landPay||[];return o;}
@@ -1188,10 +1188,10 @@ function partyEntries(pid){
  const mv=movesOf(pid).slice();
  const nt=(S.note||[]).filter(e=>(e.party||'').trim()===nm&&nm).map(e=>({
   id:'nt-'+e.id,_nt:true,d:e.date,cost:(e.dir==='out'?(+e.amount||0):0),paid:(e.dir==='in'?(+e.amount||0):0),
-  pd:(e.dir==='in'?e.date:''),note:'كناشة: '+(e.name||''),kind:'',qty:'',src:e.land||''
+  pd:(e.dir==='in'?e.date:''),note:'كناشة: '+(e.name||''),kind:'',qty:'',src:e.land||'',cust:((e.payer||'').trim()||nm)
  }));
  const lp=(S.landPay||[]).filter(x=>(x.cust||'').trim()===nm&&nm).map(x=>({
-  id:'lp-'+x.id,_lp:true,d:x.date,cost:0,paid:(+x.amount||0),pd:x.date,note:'دفعة أرض: '+(x.land||''),kind:'',qty:'',src:x.land||''
+  id:'lp-'+x.id,_lp:true,d:x.date,cost:0,paid:(+x.amount||0),pd:x.date,note:'دفعة أرض: '+(x.land||''),kind:'',qty:'',src:x.land||'',cust:(x.cust||x.name||nm)
  }));
  return mv.concat(nt,lp).sort((a,b)=>(a.d||'').localeCompare(b.d||''));
 }
@@ -1635,10 +1635,10 @@ function renderStmt(){
    h+='<tr onclick="rowOpen(\''+m.id+'\')"><td>'+shortD(m.d)+'</td><td style="max-width:104px;white-space:normal;text-align:right">'+esc(by)+'</td><td>'+(m.paid?money(m.paid):'')+'</td><td>'+(m.pd?shortD(m.pd):'')+'</td><td>'+money(m.cost)+'</td><td class="'+moneyCls(r.rb)+'" style="font-weight:700">'+money(r.rb)+'</td></tr>';});
   h+='</tbody></table></div>';
  }else{
- h+='<div style="margin:0 8px"><table class="st fit"><colgroup><col style="width:62px"><col style="width:24px"><col style="width:38px"><col style="width:24px"><col style="width:16px"><col style="width:52px"><col style="width:48px"><col style="width:54px"></colgroup><thead><tr><th>التاريخ</th><th>ملحوظة</th><th>الارض</th><th>النوع</th><th>العدد</th><th>التكلفة</th><th>بوسطه</th><th>رصيد</th></tr></thead><tbody>';
- if(!shown.length)h+='<tr><td colspan="8" style="padding:18px;color:#8a949e">مفيش حركات'+(kindFilter?' من النوع ده':'')+'.</td></tr>';
+ h+='<div style="margin:0 4px"><table class="st fit" style="font-size:9.5px"><colgroup><col style="width:52px"><col style="width:56px"><col style="width:44px"><col style="width:34px"><col style="width:22px"><col style="width:14px"><col style="width:44px"><col style="width:42px"><col style="width:40px"></colgroup><thead><tr><th>التاريخ</th><th>اسم العميل</th><th>ملحوظة</th><th>الارض</th><th>النوع</th><th>العدد</th><th>التكلفة</th><th>بوسطه</th><th>رصيد</th></tr></thead><tbody>';
+ if(!shown.length)h+='<tr><td colspan="9" style="padding:18px;color:#8a949e">مفيش حركات'+(kindFilter?' من النوع ده':'')+'.</td></tr>';
  shown.forEach(r=>{const m=r.m;
-  h+='<tr onclick="rowOpen(\''+m.id+'\')"><td>'+shortD(m.d)+'</td><td class="cut">'+esc(m.note||'')+'</td><td class="cut">'+esc(m.src||'')+'</td><td class="cut">'+esc(m.kind||'')+'</td><td>'+(m.qty||'')+'</td><td>'+money(m.cost)+'</td><td>'+(m.paid?money(m.paid):'')+(m.pd?'<div style="font-size:8.5px;color:#7b8794;font-weight:400">'+shortD(m.pd)+'</div>':'')+'</td><td class="'+moneyCls(r.rb)+'" style="font-weight:700">'+money(r.rb)+'</td></tr>';});
+  h+='<tr onclick="rowOpen(\''+m.id+'\')"><td>'+shortD(m.d)+'</td><td class="cut" style="text-align:right">'+esc(((m.cust||pname(m.p)||'')+'').trim())+'</td><td class="cut">'+esc(m.note||'')+'</td><td class="cut">'+esc(m.src||'')+'</td><td class="cut">'+esc(m.kind||'')+'</td><td>'+(m.qty||'')+'</td><td>'+money(m.cost)+'</td><td>'+(m.paid?money(m.paid):'')+(m.pd?'<div style="font-size:8.5px;color:#7b8794;font-weight:400">'+shortD(m.pd)+'</div>':'')+'</td><td class="'+moneyCls(r.rb)+'" style="font-weight:700">'+money(r.rb)+'</td></tr>';});
  h+='</tbody></table></div>';}
  h+='<div style="padding:0 10px"><button class="btn2" onclick="openAdd(\''+p.id+'\')">+ حركة للعميل ده</button>';
  h+='<button class="btn2" onclick="askRange(()=>pdfStatement(\''+p.id+'\'))">🖨️ حفظ PDF</button>';
@@ -2006,7 +2006,7 @@ function stmtRange(pid){
  let run=open,tC=0,tP=0;const rows=[];
  all.forEach(m=>{if(!inRng(m.d))return;
   tC+=(+m.cost||0);tP+=(+m.paid||0);run+=(+m.cost||0)-(+m.paid||0);
-  rows.push([m.d?shortD(m.d):'',((m.note||'')+' '+(m.kind||'')+' '+(m.qty||'')).trim(),m.src||'',m.cost?money(m.cost):'',m.paid?money(m.paid):'',m.pd?shortD(m.pd):'',money(run)]);});
+  rows.push([m.d?shortD(m.d):'',((m.cust||pname(m.p)||'')+'').trim(),((m.note||'')+' '+(m.kind||'')+' '+(m.qty||'')).trim(),m.src||'',m.cost?money(m.cost):'',m.paid?money(m.paid):'',m.pd?shortD(m.pd):'',money(run)]);});
  return {p:p,open:open,rows:rows,tC:tC,tP:tP};
 }
 function pdfStatement(pid){
@@ -2014,7 +2014,7 @@ function pdfStatement(pid){
  const totals=[];
  if(rngLabel())totals.push(['رصيد افتتاحي',money(st.open)]);
  totals.push(['إجمالي التكلفة',money(st.tC)],['إجمالي البوسطه',money(st.tP)],['الرصيد',money(st.open+st.tC-st.tP)]);
- previewDoc(rngTitle('كشف حساب - '+st.p.name),'🧾 كشف حساب','عدد الحركات: '+st.rows.length,['اليوم','البيان','الارض','التكلفة','بوسطه','تاريخ البوسطه','الرصيد'],st.rows,totals,['13%','25%','13%','13%','13%','11%','12%'],st.p.name,()=>exportStmt(pid));
+ previewDoc(rngTitle('كشف حساب - '+st.p.name),'🧾 كشف حساب','عدد الحركات: '+st.rows.length,['اليوم','اسم العميل','البيان','الارض','التكلفة','بوسطه','تاريخ البوسطه','الرصيد'],st.rows,totals,['10%','15%','20%','11%','10%','10%','10%','14%'],st.p.name,()=>exportStmt(pid));
 }
 function pdfBalances(){
  const rows0=moneyRows().filter(r=>!pickName.bal||r.name===pickName.bal);const rows=[];let tot=0,tAdd=0,tSub=0;
