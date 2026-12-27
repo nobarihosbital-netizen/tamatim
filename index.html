@@ -75,6 +75,9 @@ input:focus,select:focus,textarea:focus{outline:2px solid #14532d33;border-color
 .flexr{display:flex;gap:8px}
 .flexr>*{flex:1}
 .sticky{position:sticky;bottom:0;background:#eef1f4;padding:10px 0 0}
+table.st.fit{table-layout:fixed;width:100%}
+table.st.fit td,table.st.fit th{overflow:hidden;text-overflow:ellipsis;padding:6px 1px;font-size:10px}
+td.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -329,16 +332,16 @@ function renderStmt(){
  if(kindFilter){h+='<div class="mini" style="padding:0 12px 4px">المعروض: '+shown.length+' حركة — تكلفة '+money(sCost)+' — بوسطه '+money(sPaid)+'</div>';}
  h+='<div class="chips"><button class="chip'+(stmtView==='table'?' on':'')+'" onclick="setView(\'table\')">الجدول</button><button class="chip'+(stmtView==='manual'?' on':'')+'" onclick="setView(\'manual\')">الشكل اليدوي</button></div>';
  if(stmtView==='manual'){
-  h+='<div style="overflow-x:auto;margin:0 10px"><table class="st"><thead><tr><th>اليوم</th><th>البيان</th><th>البوسطه</th><th>الواصل له</th><th>الإجمالي</th><th>المتبقي</th></tr></thead><tbody>';
+  h+='<div style="margin:0 8px"><table class="st fit"><colgroup><col style="width:46px"><col><col style="width:56px"><col style="width:52px"><col style="width:60px"><col style="width:58px"></colgroup><thead><tr><th>اليوم</th><th>البيان</th><th>البوسطه</th><th>الواصل له</th><th>الإجمالي</th><th>المتبقي</th></tr></thead><tbody>';
   if(!shown.length)h+='<tr><td colspan="6" style="padding:18px;color:#8a949e">مفيش حركات.</td></tr>';
   shown.forEach(r=>{const m=r.m;const by=m.note||(((m.kind||'')+(m.qty?(' '+m.qty):'')+(m.src?(' — '+m.src):'')).trim());
    h+='<tr onclick="editMove(\''+m.id+'\')"><td>'+shortD(m.d)+'</td><td style="max-width:104px;white-space:normal;text-align:right">'+esc(by)+'</td><td>'+(m.paid?money(m.paid):'')+'</td><td>'+(m.pd?shortD(m.pd):'')+'</td><td>'+money(m.cost)+'</td><td class="'+moneyCls(r.rb)+'" style="font-weight:700">'+money(r.rb)+'</td></tr>';});
   h+='</tbody></table></div>';
  }else{
- h+='<div style="overflow-x:auto;margin:0 10px"><table class="st"><thead><tr><th>التاريخ</th><th>ملحوظة</th><th>الارض</th><th>نوع الحمولة</th><th>العدد</th><th>التكلفة</th><th>بوسطه</th><th>تاريخ بوسطه</th><th>رصيد</th></tr></thead><tbody>';
- if(!shown.length)h+='<tr><td colspan="9" style="padding:18px;color:#8a949e">مفيش حركات'+(kindFilter?' من النوع ده':'')+'.</td></tr>';
+ h+='<div style="margin:0 8px"><table class="st fit"><colgroup><col style="width:44px"><col style="width:32px"><col style="width:46px"><col style="width:32px"><col style="width:18px"><col style="width:52px"><col style="width:46px"><col style="width:50px"></colgroup><thead><tr><th>التاريخ</th><th>ملحوظة</th><th>الارض</th><th>النوع</th><th>العدد</th><th>التكلفة</th><th>بوسطه</th><th>رصيد</th></tr></thead><tbody>';
+ if(!shown.length)h+='<tr><td colspan="8" style="padding:18px;color:#8a949e">مفيش حركات'+(kindFilter?' من النوع ده':'')+'.</td></tr>';
  shown.forEach(r=>{const m=r.m;
-  h+='<tr onclick="editMove(\''+m.id+'\')"><td>'+shortD(m.d)+'</td><td style="max-width:46px;overflow:hidden;text-overflow:ellipsis">'+esc(m.note||'')+'</td><td style="max-width:58px;overflow:hidden;text-overflow:ellipsis">'+esc(m.src||'')+'</td><td>'+esc(m.kind||'')+'</td><td>'+(m.qty||'')+'</td><td>'+money(m.cost)+'</td><td>'+(m.paid?money(m.paid):'')+'</td><td>'+(m.pd?shortD(m.pd):'')+'</td><td class="'+moneyCls(r.rb)+'" style="font-weight:700">'+money(r.rb)+'</td></tr>';});
+  h+='<tr onclick="editMove(\''+m.id+'\')"><td>'+shortD(m.d)+'</td><td class="cut">'+esc(m.note||'')+'</td><td class="cut">'+esc(m.src||'')+'</td><td class="cut">'+esc(m.kind||'')+'</td><td>'+(m.qty||'')+'</td><td>'+money(m.cost)+'</td><td>'+(m.paid?money(m.paid):'')+(m.pd?'<div style="font-size:8.5px;color:#7b8794;font-weight:400">'+shortD(m.pd)+'</div>':'')+'</td><td class="'+moneyCls(r.rb)+'" style="font-weight:700">'+money(r.rb)+'</td></tr>';});
  h+='</tbody></table></div>';}
  h+='<div style="padding:0 10px"><button class="btn2" onclick="openAdd(\''+p.id+'\')">+ حركة للعميل ده</button>';
  h+='<button class="btn2" onclick="exportStmt(\''+p.id+'\')">⬇️ تصدير كشف الإكسل</button>';
