@@ -204,10 +204,31 @@ td.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   <div style="height:10px"></div>
 </div>
 
+<div class="page" id="pArd">
+  <div class="card" style="padding:8px"><select id="ardSel"></select></div>
+  <div class="grid">
+    <div class="kpi"><div class="t">قيمة الأرض</div><div class="n" id="aVal">0</div></div>
+    <div class="kpi"><div class="t">المدفوع</div><div class="n good" id="aPaid">0</div></div>
+    <div class="kpi" style="grid-column:1/-1"><div class="t">المتبقي من قيمة الأرض</div><div class="n" id="aLeft">0</div></div>
+  </div>
+  <div class="card">
+    <div class="lbl">قيمة الأرض (تتدخل مرة واحدة)</div>
+    <div class="flexr"><input type="number" inputmode="decimal" id="ardValIn" placeholder="0"><button class="btn2" style="max-width:92px;margin:0" id="ardValSave">حفظ</button></div>
+    <div class="mini" style="margin-top:6px">نفس الرقم اللي في تاب «تصفية الأرض» — بيتكتب مرة واحدة وبيظهر في الاتنين.</div>
+  </div>
+  <div class="sech"><span>دفعات الأرض</span><span class="mini" id="aCount"></span></div>
+  <div id="ardTable"></div>
+  <div style="padding:8px 10px 0"><button class="btn" id="btnNewArd">+ دفعة على الأرض</button></div>
+  <div class="sech"><span>إجمالي كل الأراضي</span></div>
+  <div class="card" id="ardTotals" style="padding:0"></div>
+  <div style="height:10px"></div>
+</div>
+
 <div class="tabs">
   <button data-p="pHome" class="on"><span class="ic">🏠</span>الرئيسية</button>
   <button data-p="pBal"><span class="ic">⚖️</span>الأرصدة</button>
-  <button data-p="pLand"><span class="ic">🌱</span>تصفية الأرض</button>
+  <button data-p="pLand"><span class="ic">🌱</span>التصفية</button>
+  <button data-p="pArd"><span class="ic">🏞️</span>الأراضي</button>
   <button data-p="pCust"><span class="ic">👥</span>العملاء</button>
   <button data-p="pAdd"><span class="ic">➕</span>إضافة حركة</button>
   <button data-p="pStmt"><span class="ic">📄</span>كشف حساب</button>
@@ -275,6 +296,17 @@ td.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   <div class="sticky"><button class="btn" id="mSave">حفظ</button><button class="btn3" id="mDel" style="display:none">حذف الحركة</button><button class="btn2" id="mClose">إغلاق</button></div>
 </div></div>
 
+<div class="sheet" id="shArd"><div class="in">
+  <h3 id="ardTitle">دفعة على الأرض</h3>
+  <div class="lbl">الأرض</div><select id="ardLand"></select>
+  <div class="lbl">اليوم</div><input type="date" id="ardDate">
+  <div class="lbl">بوسطه</div><input type="number" inputmode="decimal" id="ardAmount" placeholder="0">
+  <div class="lbl">اسم</div><input id="ardName" placeholder="اللي اتدفع له">
+  <div class="lbl">من بوسطه</div><input id="ardFrom" placeholder="الجهة أو الحساب اللي اتدفع منه">
+  <div class="lbl">ملحوظة</div><input id="ardNote" placeholder="اختياري">
+  <div class="sticky"><button class="btn" id="ardSaveBtn">حفظ</button><button class="btn3" id="ardDel" style="display:none">حذف الدفعة</button><button class="btn2" id="ardClose">إغلاق</button></div>
+</div></div>
+
 <input type="file" id="fileIn" accept=".xlsx,.xls,.csv,.json,.txt" style="display:none">
 <script>
 /*! xlsx.js (C) 2013-present SheetJS -- http://sheetjs.com */
@@ -305,10 +337,10 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 </script>
 <script>
 const LS='tamatim_v1', V='1';
-let hadLS=false, S=load(), editing=null, curStmt=null, kindFilter='', stmtView='table', editingExp=null, editingEid=null, curBal=null, editingMoney=null;
+let hadLS=false, S=load(), editing=null, curStmt=null, kindFilter='', stmtView='table', editingExp=null, editingEid=null, curBal=null, editingMoney=null, editingArd=null;
 
-function norm(o){if(!o||!o.moves)return null;o.kinds=o.kinds&&o.kinds.length?o.kinds:['دبل','دبابة'];o.srcs=o.srcs||[];o.parties=o.parties||[];o.moves=o.moves||[];o.seq=o.seq||(o.moves.length+1);o.landCost=o.landCost||{};o.expenses=o.expenses||[];o.eid=o.eid||[];o.money=o.money||[];return o;}
-function emptyState(){return {v:1,parties:[],moves:[],kinds:['دبل','دبابة'],srcs:[],seq:1,landCost:{},expenses:[],eid:[],money:[]};}
+function norm(o){if(!o||!o.moves)return null;o.kinds=o.kinds&&o.kinds.length?o.kinds:['دبل','دبابة'];o.srcs=o.srcs||[];o.parties=o.parties||[];o.moves=o.moves||[];o.seq=o.seq||(o.moves.length+1);o.landCost=o.landCost||{};o.expenses=o.expenses||[];o.eid=o.eid||[];o.money=o.money||[];o.landPay=o.landPay||[];return o;}
+function emptyState(){return {v:1,parties:[],moves:[],kinds:['دبل','دبابة'],srcs:[],seq:1,landCost:{},expenses:[],eid:[],money:[],landPay:[]};}
 function load(){
  for(const k of ['tamatim_v1','tamatim_v1_bak','tamatim','tamatim_v2']){
   try{const r=localStorage.getItem(k);if(r){const o=norm(JSON.parse(r));if(o&&(o.moves.length||(o.money||[]).length||(o.eid||[]).length||(o.expenses||[]).length)){hadLS=true;return o;}}}catch(e){}
@@ -337,7 +369,7 @@ function movesOf(pid){return S.moves.filter(m=>m.p===pid).sort(cmpMv);}
 function ensureParty(name){name=(name||'').trim().replace(/\s+/g,' ');if(!name)return null;let p=S.parties.find(x=>x.name.trim()===name);if(!p){p={id:uid(),name:name,ex:false};S.parties.push(p);}return p;}
 function moneyCls(n){return n>0?'pos':(n<0?'neg':'zero');}
 
-function renderAll(){renderHome();renderBal();renderBalOld();renderCust();fillSelects();renderStmt();renderKinds();renderLand();}
+function renderAll(){renderHome();renderBal();renderBalOld();renderArd();renderCust();fillSelects();renderStmt();renderKinds();renderLand();}
 
 function renderHome(){
  const act=S.parties.filter(p=>!p.ex);
@@ -721,6 +753,67 @@ function saveMoney(){
 }
 function delMoney(){if(!editingMoney)return;if(!confirm('حذف الحركة؟'))return;S.money=S.money.filter(x=>x.id!==editingMoney);save();editingMoney=null;hide('shMoney');renderBal();}
 
+function landList(){return (S.srcs||[]).slice();}
+function fillLandSel(id,val){
+ const el=document.getElementById(id);if(!el)return;
+ el.innerHTML=landList().map(x=>'<option>'+esc(x)+'</option>').join('')+'<option value="__new">+ أرض جديدة</option>';
+ if(val&&landList().includes(val))el.value=val;
+}
+function ardStats(land){
+ const pays=(S.landPay||[]).filter(x=>x.land===land);
+ const paid=pays.reduce((a,x)=>a+(+x.amount||0),0);
+ const val=(S.landCost||{})[land]||0;
+ return {pays:pays,paid:paid,val:val,left:val-paid};
+}
+function renderArd(){
+ const sel=document.getElementById('ardSel');const cur=sel.value;
+ fillLandSel('ardSel',cur);
+ const land=sel.value&&sel.value!=='__new'?sel.value:(landList()[0]||'');
+ if(land&&sel.value!==land)sel.value=land;
+ const st=ardStats(land);
+ document.getElementById('aVal').textContent=money(st.val);
+ document.getElementById('aPaid').textContent=money(st.paid);
+ const l=document.getElementById('aLeft');l.textContent=money(st.left);l.className='n '+(st.left>0?'bad':(st.left<0?'good':'zero'));
+ document.getElementById('ardValIn').value=st.val||'';
+ document.getElementById('aCount').textContent=st.pays.length+' دفعة — مدفوع '+money(st.paid);
+ const box=document.getElementById('ardTable');
+ const rows=st.pays.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+ let h='<div style="margin:0 8px"><table class="st fit"><colgroup><col style="width:40px"><col style="width:54px"><col style="width:46px"><col style="width:54px"><col style="width:54px"><col style="width:46px"></colgroup><thead><tr><th>اليوم</th><th>اسم الارض</th><th>بوسطه</th><th>اسم</th><th>من بوسطه</th><th>ملحوظة</th></tr></thead><tbody>';
+ if(!rows.length)h+='<tr><td colspan="6" style="padding:16px;color:#8a949e">مفيش دفعات على الأرض دي.</td></tr>';
+ rows.forEach(x=>{h+='<tr onclick="openArd(\''+x.id+'\')"><td>'+shortD(x.date)+'</td><td class="cut" style="text-align:right">'+esc(x.land||'')+'</td><td>'+money(x.amount)+'</td><td class="cut" style="text-align:right">'+esc(x.name||'')+'</td><td class="cut" style="text-align:right">'+esc(x.from||'')+'</td><td class="cut" style="text-align:right">'+esc(x.note||'')+'</td></tr>';});
+ h+='</tbody></table></div>';
+ box.innerHTML=h;
+ let tv=0,tp=0;landList().forEach(x=>{const s2=ardStats(x);tv+=s2.val;tp+=s2.paid;});
+ document.getElementById('ardTotals').innerHTML=
+  '<div class="tot"><span>إجمالي قيمة الأراضي</span><b>'+money(tv)+'</b></div>'+
+  '<div class="tot"><span>إجمالي المدفوع</span><b class="good">'+money(tp)+'</b></div>'+
+  '<div class="tot" style="background:#f7faf8"><span>إجمالي المتبقي</span><b class="'+(tv-tp>0?'bad':'good')+'">'+money(tv-tp)+'</b></div>';
+}
+function openArd(id){
+ editingArd=id||null;const x=id?(S.landPay||[]).find(y=>y.id===id):null;
+ fillLandSel('ardLand',x?x.land:document.getElementById('ardSel').value);
+ document.getElementById('ardTitle').textContent=x?'تعديل دفعة':'دفعة على الأرض';
+ document.getElementById('ardDate').value=x?(x.date||today()):today();
+ document.getElementById('ardAmount').value=x?(x.amount||''):'';
+ document.getElementById('ardName').value=x?(x.name||''):'';
+ document.getElementById('ardFrom').value=x?(x.from||''):'';
+ document.getElementById('ardNote').value=x?(x.note||''):'';
+ document.getElementById('ardDel').style.display=x?'block':'none';
+ show('shArd');
+}
+function saveArd(){
+ const land=document.getElementById('ardLand').value;
+ const amount=num(document.getElementById('ardAmount').value);
+ if(land==='__new'){alert('ضيف الأرض الأول من القائمة');return;}
+ if(!amount){alert('اكتب المبلغ');return;}
+ const rec={land:land,date:document.getElementById('ardDate').value||today(),amount:amount,name:document.getElementById('ardName').value.trim(),from:document.getElementById('ardFrom').value.trim(),note:document.getElementById('ardNote').value.trim()};
+ S.landPay=S.landPay||[];
+ if(editingArd){const i=S.landPay.findIndex(y=>y.id===editingArd);if(i>=0)S.landPay[i]=Object.assign({},S.landPay[i],rec);}
+ else{rec.id=uid();S.landPay.push(rec);}
+ save();editingArd=null;hide('shArd');document.getElementById('ardSel').value=land;renderArd();
+}
+function delArd(){if(!editingArd)return;if(!confirm('حذف الدفعة؟'))return;S.landPay=S.landPay.filter(y=>y.id!==editingArd);save();editingArd=null;hide('shArd');renderArd();}
+
 function curLand(){const el=document.getElementById('landSel');return el?el.value:'';}
 function renderLand(){
  const sel=document.getElementById('landSel');const cur=sel.value;
@@ -805,7 +898,7 @@ function saveEid(){
 }
 function delEid(){if(!editingEid)return;if(!confirm('حذف الحركة؟'))return;S.eid=S.eid.filter(x=>x.id!==editingEid);save();editingEid=null;hide('shEid');renderEid();}
 
-function go(p){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('on',x.id===p));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));if(p==='pSearch')renderSearch();if(p==='pCust')renderCust();if(p==='pHome')renderHome();if(p==='pBal')renderBal();if(p==='pBalOld')renderBalOld();if(p==='pLand')renderLand();if(p==='pEid')renderEid();window.scrollTo(0,0);}
+function go(p){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('on',x.id===p));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));if(p==='pSearch')renderSearch();if(p==='pCust')renderCust();if(p==='pHome')renderHome();if(p==='pBal')renderBal();if(p==='pBalOld')renderBalOld();if(p==='pLand')renderLand();if(p==='pEid')renderEid();if(p==='pArd')renderArd();window.scrollTo(0,0);}
 function show(id){document.getElementById(id).classList.add('on');}
 function hide(id){document.getElementById(id).classList.remove('on');}
 
@@ -833,6 +926,13 @@ function init(){
  document.getElementById('mEid').onclick=()=>{hide('shMenu');renderEid();go('pEid');};
  document.getElementById('mBalOld').onclick=()=>{hide('shMenu');renderBalOld();go('pBalOld');};
  document.getElementById('btnNewMoney').onclick=()=>openMoney(null);
+ document.getElementById('ardSel').onchange=renderArd;
+ document.getElementById('ardValSave').onclick=()=>{const l=document.getElementById('ardSel').value;if(!l||l==='__new')return;S.landCost=S.landCost||{};S.landCost[l]=num(document.getElementById('ardValIn').value);save();renderArd();renderLand();};
+ document.getElementById('btnNewArd').onclick=()=>openArd(null);
+ document.getElementById('ardSaveBtn').onclick=saveArd;
+ document.getElementById('ardDel').onclick=delArd;
+ document.getElementById('ardClose').onclick=()=>hide('shArd');
+ document.getElementById('ardLand').onchange=e=>{if(e.target.value==='__new'){const v=prompt('اسم الأرض الجديدة:');if(v&&v.trim()){if(!(S.srcs||[]).includes(v.trim())){S.srcs=S.srcs||[];S.srcs.push(v.trim());save();}fillLandSel('ardLand',v.trim());fillLandSel('ardSel',v.trim());fillSelects();e.target.value=v.trim();}else{e.target.value=(S.srcs||[])[0]||'';}}};
  document.getElementById('mSave').onclick=saveMoney;
  document.getElementById('mDel').onclick=delMoney;
  document.getElementById('mClose').onclick=()=>hide('shMoney');
