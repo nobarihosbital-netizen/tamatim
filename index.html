@@ -119,6 +119,7 @@ table.st.fit th{font-size:9px;letter-spacing:-.2px}
 .pdbar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e3e8ec;display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:61}
 .pdbar button{flex:1;border-radius:10px;padding:12px;font-size:13px;font-family:inherit;font-weight:700;border:0;background:#14532d;color:#fff}
 .pdbar button.sec{background:#fff;color:#14532d;border:1px solid #14532d}
+.pdbar button.xl{background:#b07d1a}
 .rngbar{display:flex;gap:6px;align-items:flex-end;flex-wrap:wrap;background:#fff;border-radius:12px;margin:10px;padding:9px 10px;box-shadow:0 1px 3px rgba(0,0,0,.07)}
 .rngbar .rb{flex:1}
 .rngbar .rb span{display:block;font-size:10px;color:#6b7280;margin-bottom:3px;font-weight:600}
@@ -206,7 +207,7 @@ table.st tr:active td{background:#e8f2ec}
 </head>
 <body>
 <div class="hd">
-  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span>إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 17</i></span></div>
+  <div class="t2"><b>محاسب محمد سيد عبدالسلام <span class="ph">01111408856</span></b><span>إدارة الحاج عيد ابو جبل <i class="v" id="ver">نسخة 18</i></span></div>
   <div style="display:flex;gap:6px;align-items:center"><button id="btnReload" title="تحديث">🔄</button><button id="btnMenu">☰ القائمة</button></div>
 </div>
 
@@ -343,7 +344,8 @@ table.st tr:active td{background:#e8f2ec}
 
 <div class="page" id="pArd">
   <div class="rngbar" data-tab="pArd"><div class="rb"><span>من</span><input type="date" class="rfrom"></div><div class="rb"><span>إلى</span><input type="date" class="rto"></div><button data-q="month" onclick="rngQuick('month',this)">الشهر ده</button><button data-q="all" onclick="rngQuick('all',this)">كله</button><div class="rngsum"></div></div>
-  <div class="card" style="padding:8px"><select id="ardSel"></select><button class="btn" id="btnNewLand" style="margin-top:8px">+ أرض جديدة</button></div>
+  <div class="card" style="padding:8px"><select id="ardSel"></select><button class="btn" id="btnNewLand" style="margin-top:8px">+ أرض جديدة</button>
+    <div class="flexr" style="margin-top:8px"><button class="btn2" id="btnRenLand" style="margin-top:0">✏️ تعديل الاسم</button><button class="btn3" id="btnDelLand" style="margin-top:0">🗑️ حذف الأرض</button></div></div>
   <div class="grid">
     <div class="kpi"><div class="t">قيمة الأرض</div><div class="n" id="aVal">0</div></div>
     <div class="kpi"><div class="t">المدفوع</div><div class="n good" id="aPaid">0</div></div>
@@ -909,7 +911,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 
 </script>
 <script>
-const LS='tamatim_v1', V='17';
+const LS='tamatim_v1', V='18';
 let hadLS=false, S=load(), editing=null, curStmt=null, kindFilter='', stmtView='table', editingExp=null, editingEid=null, curBal=null, editingMoney=null, editingArd=null;
 
 function norm(o){if(!o||!o.moves)return null;o.kinds=o.kinds&&o.kinds.length?o.kinds:['دبل','دبابة'];o.srcs=o.srcs||[];o.parties=o.parties||[];o.moves=o.moves||[];o.seq=o.seq||(o.moves.length+1);o.landCost=o.landCost||{};o.expenses=o.expenses||[];o.eid=o.eid||[];o.money=o.money||[];o.landPay=o.landPay||[];return o;}
@@ -1127,7 +1129,7 @@ function parseKind(txt,qty){
 }
 function addKindIfNew(k){if(k&&!S.kinds.includes(k))S.kinds.push(k);}
 
-let pdfName='', rng={from:'',to:''}, rngCb=null;
+let pdfName='', pdfXlsFn=null, rng={from:'',to:''}, rngCb=null;
 function rngLabel(){
  if(!rng.from&&!rng.to)return '';
  const f=rng.from?shortD(rng.from):'البداية', t=rng.to?shortD(rng.to):'النهاردة';
@@ -1170,7 +1172,9 @@ function rngQuick(kind){
 }
 function askRange(cb){if(cb)cb();}
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1800);}
-function previewDoc(name,title,sub,head,rows,totals,widths,who){
+function pdfXlsRun(){if(pdfXlsFn){try{pdfXlsFn();}catch(e){toast('تعذر التصدير');}}else toast('مفيش إكسل للتقرير ده');}
+function previewDoc(name,title,sub,head,rows,totals,widths,who,xls){
+ pdfXlsFn=xls||null;
  pdfName=name;
  const cg=widths?'<colgroup>'+widths.map(w=>'<col style="width:'+w+'">').join('')+'</colgroup>':'';
  const bi=head.length-1, balCol=/رصيد|المتبقي|الصافي/.test(String(head[bi]||''));
@@ -1192,7 +1196,7 @@ function previewDoc(name,title,sub,head,rows,totals,widths,who){
   moreH+totH+
   '<div class="pd2ft"><span>محاسب محمد سيد عبدالسلام — إدارة الحاج عيد ابو جبل</span><span>تاريخ الطباعة: '+new Date().toLocaleDateString('ar-EG')+'</span></div>'+
   '</div>'+
-  '<div class="pdbar"><button id="pdSave" onclick="doPrint()">🖨️ حفظ / مشاركة PDF</button><button class="sec" onclick="closeDoc()">إغلاق</button></div>';
+  '<div class="pdbar"><button class="xl" onclick="pdfXlsRun()">⬇️ حفظ إكسل</button><button id="pdSave" onclick="doPrint()">🖨️ حفظ / مشاركة PDF</button><button class="sec" onclick="closeDoc()">إغلاق</button></div>';
  const d=document.getElementById('printDoc');
  d.innerHTML='<div class="pdscale" id="pdscale"><div class="pdwrap" id="pdwrap">'+h+'</div></div>';
  d.classList.add('on');d.scrollTop=0;
@@ -1300,7 +1304,7 @@ function pdfStatement(pid){
  const totals=[];
  if(rngLabel())totals.push(['رصيد افتتاحي',money(st.open)]);
  totals.push(['إجمالي التكلفة',money(st.tC)],['إجمالي البوسطه',money(st.tP)],['الرصيد',money(st.open+st.tC-st.tP)]);
- previewDoc(rngTitle('كشف حساب - '+st.p.name),'🧾 كشف حساب','عدد الحركات: '+st.rows.length,['اليوم','البيان','الارض','التكلفة','بوسطه','تاريخ البوسطه','الرصيد'],st.rows,totals,['13%','25%','13%','13%','13%','11%','12%'],st.p.name);
+ previewDoc(rngTitle('كشف حساب - '+st.p.name),'🧾 كشف حساب','عدد الحركات: '+st.rows.length,['اليوم','البيان','الارض','التكلفة','بوسطه','تاريخ البوسطه','الرصيد'],st.rows,totals,['13%','25%','13%','13%','13%','11%','12%'],st.p.name,()=>exportStmt(pid));
 }
 function pdfBalances(){
  const rows0=moneyRows();const rows=[];let tot=0;
@@ -1308,7 +1312,7 @@ function pdfBalances(){
   list.forEach(e=>{run+=(e.type==='sub'?-(+e.amount||0):(+e.amount||0));if(!inRng(e.date))return;
    rows.push([e.date?shortD(e.date):'',r.name,money(e.amount),(e.type==='sub'?'فلوس واصلة من عيد':'بوسطه ليد عيد'),e.note||'',money(run)]);});
   tot+=r.bal;});
- previewDoc(rngTitle('الأرصدة'),'⚖️ الأرصدة',rows.length+' حركة',['اليوم','اسم العميل','بوسطه','النوع','ملحوظة','الرصيد'],rows,[['إجمالي الأرصدة',money(tot)]],['12%','22%','14%','18%','20%','14%'],'عدد العملاء: '+rows0.length);
+ previewDoc(rngTitle('الأرصدة'),'⚖️ الأرصدة',rows.length+' حركة',['اليوم','اسم العميل','بوسطه','النوع','ملحوظة','الرصيد'],rows,[['إجمالي الأرصدة',money(tot)]],['12%','22%','14%','18%','20%','14%'],'عدد العملاء: '+rows0.length,exportBal);
 }
 function xlsHead(title){return [['محاسب محمد سيد عبدالسلام 01111408856'],['إدارة الحاج عيد ابو جبل'],[],[title+(rngLabel()?' — '+rngLabel():'')],[]];}
 function exportLand(){
@@ -1345,13 +1349,13 @@ function pdfLand(){
  const lc=(S.landCost||{})[land]||0;
  const rows=exps.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(e=>[e.date?shortD(e.date):'',e.name,money(e.amount)]);
  previewDoc(rngTitle('تصفية الارض - '+land),'🌱 تصفية الأرض',rngTitle(land),['اليوم','المصروف','المبلغ'],rows,
-  [['إجمالي المبيعات',money(sales)],['إجمالي المصروفات',money(expT)],['تكلفة الأرض',money(lc)],['الصافي',money(sales-expT-lc)]],null,land);
+  [['إجمالي المبيعات',money(sales)],['إجمالي المصروفات',money(expT)],['تكلفة الأرض',money(lc)],['الصافي',money(sales-expT-lc)]],null,land,exportLand);
 }
 function pdfArd(){
  const land=document.getElementById('ardSel').value;const st=ardStats(land);
  const rows=st.pays.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(x=>[x.date?shortD(x.date):'',land,money(x.amount),x.name||'',x.from||'',x.note||'']);
  previewDoc(rngTitle('الأراضي - '+land),'🏞️ دفعات الأرض',rngTitle(land),['اليوم','اسم الارض','بوسطه','اسم','من بوسطه','ملحوظة'],rows,
-  [['قيمة الأرض',money(st.val)],['المدفوع',money(st.paid)],['المتبقي',money(st.left)]],null,land);
+  [['قيمة الأرض',money(st.val)],['المدفوع',money(st.paid)],['المتبقي',money(st.left)]],null,land,exportArd);
 }
 function pdfMoves(){
  const rows=[];
@@ -1359,7 +1363,7 @@ function pdfMoves(){
   movesOf(p.id).forEach(m=>{run+=(+m.cost||0)-(+m.paid||0);
    rows.push([m.d?shortD(m.d):'',p.name,m.src||'',(m.kind||'')+' '+(m.qty||''),money(m.cost),money(m.paid),money(run)]);});});
  const tot=S.parties.filter(p=>!p.ex).reduce((a,p)=>a+netOf(p.id),0);
- previewDoc(rngTitle('الحركات'),'📄 كل الحركات','عدد الحركات: '+rows.length,['اليوم','اسم العميل','الارض','نوع الحمولة','التكلفة','بوسطه','الرصيد'],rows,[['صافي الحسابات',money(tot)]],['12%','20%','14%','14%','14%','13%','13%'],'كل العملاء');
+ previewDoc(rngTitle('الحركات'),'📄 كل الحركات','عدد الحركات: '+rows.length,['اليوم','اسم العميل','الارض','نوع الحمولة','التكلفة','بوسطه','الرصيد'],rows,[['صافي الحسابات',money(tot)]],['12%','20%','14%','14%','14%','13%','13%'],'كل العملاء',()=>exportWB('all'));
 }
 function moneyInput(el){
  const pos=el.selectionStart||0;
@@ -1627,6 +1631,36 @@ function delMoney(){if(!editingMoney)return;if(!confirm('حذف الحركة؟')
 
 function landList(){return (S.srcs||[]).slice();}
 let landTarget=null;
+function curArdLand(){const s=document.getElementById('ardSel');return s?s.value:'';}
+function renameLand(){
+ const old=curArdLand();
+ if(!old){toast('اختار أرض الأول');return;}
+ const v=prompt('اسم الأرض الجديد:',old);
+ if(v===null)return;
+ const nm=v.trim();
+ if(!nm||nm===old)return;
+ if(S.srcs.includes(nm)){alert('الاسم ده موجود بالفعل — اختار اسم تاني');return;}
+ S.srcs=S.srcs.map(x=>x===old?nm:x);
+ S.moves.forEach(m=>{if(m.src===old)m.src=nm;});
+ (S.expenses||[]).forEach(e=>{if(e.land===old)e.land=nm;});
+ (S.landPay||[]).forEach(x=>{if(x.land===old)x.land=nm;});
+ if(S.landCost&&Object.prototype.hasOwnProperty.call(S.landCost,old)){S.landCost[nm]=S.landCost[old];delete S.landCost[old];}
+ save();renderAll();renderArd();renderLand();toast('اتغيّر اسم الأرض');
+}
+function delLand(){
+ const land=curArdLand();
+ if(!land){toast('اختار أرض الأول');return;}
+ const nm=S.moves.filter(m=>m.src===land).length;
+ const np=(S.landPay||[]).filter(x=>x.land===land).length;
+ const n=nm+np;
+ if(n>0&&!confirm('«'+land+'» فيها '+n+' حركة مرتبطة.\nلو مسحت الأرض، الحركات هتفضل موجودة بس من غير أرض.\nتحذف؟'))return;
+ S.moves.forEach(m=>{if(m.src===land)m.src='';});
+ (S.landPay||[]).forEach(x=>{if(x.land===land)x.land='';});
+ (S.expenses||[]).forEach(e=>{if(e.land===land)e.land='';});
+ S.srcs=S.srcs.filter(x=>x!==land);
+ if(S.landCost)delete S.landCost[land];
+ save();renderAll();renderArd();renderLand();toast('اتحذفت الأرض');
+}
 function openNewLand(t){
  landTarget=t||null;
  const inp=document.getElementById('landNameIn');inp.value='';
@@ -1813,6 +1847,8 @@ function init(){
  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>go(b.dataset.p));
  document.getElementById('btnMenu').onclick=()=>{const m=document.getElementById('menuRng');if(m)m.innerHTML='الفترة الحالية: <b>'+esc(rngSumText())+'</b><br>بتتغير من الشريط اللي فوق التقرير في كل تاب.';show('shMenu');};
  document.getElementById('mClose').onclick=()=>hide('shMenu');
+ document.getElementById('btnRenLand').onclick=renameLand;
+ document.getElementById('btnDelLand').onclick=delLand;
  try{
   if(!sessionStorage.getItem('upd16')){
    sessionStorage.setItem('upd16','1');
